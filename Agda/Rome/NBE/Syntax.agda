@@ -71,6 +71,8 @@ notRowLiterals? : {Δ : KEnv} {𝒯 : KEnv → Set} →
                   (ρ₂ ρ₁ : SemRow Δ 𝒯 R[ κ ]) → 
                   Dec (NotRowLiteral ρ₂ or NotRowLiteral ρ₁)
 
+infixl 6 _∖_
+infixl 5 _$_
 data SemRow Δ 𝒯 where
   _$_ : (φ : ∀  {Δ' : KEnv} → Renaming Δ Δ' → NeutralType Δ' κ₁ → 𝒯 Δ') → 
           NeutralType Δ R[ κ₁ ] → 

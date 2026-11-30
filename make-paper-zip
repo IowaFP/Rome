@@ -1,1 +1,5 @@
-zip -r RomePaper.zip paper
+
+cd paper;
+rm *.aux *.fdb_latexmk *.out *.fls;
+rm -f ../RomePaper.zip;
+zip -r ../RomePaper.zip .;

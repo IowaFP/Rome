@@ -8,7 +8,7 @@
 \usepackage{centernot}      % center negation over symbols
 \usepackage{enumitem}       % customize list layouts
 \usepackage{ifthen}         % conditional logic in macros
-\usepackage{minted}         % Pygments syntax highlighting
+\usepackage[frozencache]{minted}         % Pygments syntax highlighting
 \usepackage{newunicodechar} % define Unicode chars in TeX
 \usepackage{stmaryrd}       % extra math/logic symbols
 \usepackage{subcaption}     % subfigures and subcaptions
@@ -858,9 +858,9 @@ module Reflect where
 \begin{code}
   reflect : NeutralType Δ κ → SemType Δ κ
   reify   : SemType Δ κ → NormalType Δ κ
-  reflect {κ = ★} τ       = ne τ
-  reflect {κ = L} τ        = ne τ
-  reflect {κ = κ₁ `→ κ₂} φ = λ r v → reflect (ren r φ · reify v)
+  reflect {κ = ★} τ = ne τ
+  reflect {κ = L} τ = ne τ
+  reflect {κ = κ₁ `→ κ₂} φ = λ r V → reflect (ren r φ · reify V)
   reflect {κ = R[ κ ]} ρ   = (λ r → reflect) $ ρ
 \end{code}
 \begin{code}[hide]
@@ -872,7 +872,7 @@ module Reflect where
 \label{fig:reflection}
 \end{figure}
 
-Reflection asserts that neutral forms have semantic representations. We define reflection (\Function[NBE.Normalization]{reflect}, \cref{fig:reflection}) mutually recursively with reification (\Function[NBE.Normalization]{reify}, \cref{fig:reification}). Types at kind $\TypeK$ and $\LabK$ can be promoted straightforwardly with the \Constructor{ne} constructor. Neutral types at arrow kind must be expanded into Kripke functions: The input \Var{v} has type \Type{SemType} $\Delta_2$ $\kappa_1$ and must be reified, while the function \Var{φ} is kinded in environment $\Delta_1$ and so must be renamed to $\Delta_2$, the environment of \Var{v}. Finally, a neutral row (e.g., a row variable) must be expanded into an inert mapping by \Symbol{(}\Op{λ} \Var{r} $\to$ \Term{reflect}\Symbol{)}. This equation implements rule \erule{map$_\mathsf{id}$} for neutral types.
+Reflection asserts that neutral forms have semantic representations. We define reflection (\Function[NBE.Normalization]{reflect}, \cref{fig:reflection}) mutually recursively with reification (\Function[NBE.Normalization]{reify}, \cref{fig:reification}). Types at kind $\TypeK$ and $\LabK$ can be promoted straightforwardly with the \Constructor{ne} constructor. Neutral types at arrow kind must be expanded into Kripke functions: The input \Var{V} has type \Type{SemType} $\Delta_2$ $\kappa_1$ and must be reified, while the function \Var{φ} is kinded in environment $\Delta_1$ and so must be renamed to $\Delta_2$, the environment of \Var{V}. Finally, a neutral row (e.g., a row variable) must be expanded into an inert mapping by \Symbol{(}\Op{λ} \Var{r} $\to$ \Term{reflect}\Symbol{)}. This equation implements rule \erule{map$_\mathsf{id}$} for neutral types.
 
 \subsection{Reification}
 \label{sec:reification}
@@ -909,8 +909,8 @@ module Reify where
   reify {κ = ★} τ = τ
   reify {κ = L} τ = τ
   reify {κ = κ₁ `→ κ₂} φ = `λ (reify (φ S (reflect (` Z))))
-  reify {κ = R[ κ ]} (l ▹ τ) = (l ▹ₙ (reify τ))
-  reify {κ = R[ κ ]} (φ $ τ) =  `λ (reify (φ S (` Z))) $ τ
+  reify {κ = R[ κ ]} (l ▹ V) = (l ▹ₙ reify V)
+  reify {κ = R[ κ ]} (φ $ ρ) =  `λ (reify (φ S (` Z))) $ ρ
   reify {κ = R[ κ ]} ((ρ₂ ∖ ρ₁) {q}) = 
     (reify ρ₂ ∖ reify ρ₁) {fromWitness (reifyNRL q)}
   reify {κ = R[ κ ]} (row ρ ω) = 
@@ -952,7 +952,7 @@ module Reify where
 
 Reification asserts that semantic values have syntactic representations, and is a bit more involved (\cref{fig:reification}). The first two equations are expected ($\tau$ is already in normal form). Functions are reified effectively by $\eta$\--expan\-sion. Here we see why we choose to interpret functions with a Kripke flavor, as the weakening renaming \Constructor[Kinds.Syntax][TVar.S]{S} is crucial to permitting $\phi$ to operate over the just-introduced type variable \Constructor{` Z}. 
 
-The remaining equations describe the reification of the four row cases. In the $\Mapp \phi \tau$ case, we must reify the neutral Kripke function $\phi$ analogously to the reification of type operators. We reify row literals effectively by mapping reification over the contents of each semantic row, reconstructing a list as we go along. A straightforward definition of \Function[NBE.Normalization]{reifyRow} might attempt to induct over the \Type{Row} argument's length (its first component), which Agda's termination checker rejects. This is because the recursive call in the successor case will be over $(n , P \circ \text{fsuc})$, where the second component is not structurally smaller. We bypass this restriction by instead recursing over the curried form \Function[NBE.Normalization]{reifyRow⃗}. In both the row literal and row complement case, some bookkeeping is necessary to ensure that (respectively) reification respects row orderedness and reification does not produce row literals from inert rows.
+The remaining equations describe the reification of the four row cases. In the $\Mapp \phi \rho$ case, we must reify the neutral Kripke function $\phi$ analogously to the reification of type operators. We reify row literals effectively by mapping reification over the contents of each semantic row, reconstructing a list as we go along. A straightforward definition of \Function[NBE.Normalization]{reifyRow} might attempt to induct over the \Type{Row} argument's length (its first component), which Agda's termination checker rejects. This is because the recursive call in the successor case will be over $(n , P \circ \text{fsuc})$, where the second component is not structurally smaller. We bypass this restriction by instead recursing over the curried form \Function[NBE.Normalization]{reifyRow⃗}. In both the row literal and row complement case, some bookkeeping is necessary to ensure that (respectively) reification respects row orderedness and reification does not produce row literals from inert rows.
 
 Finally, the \Datatype{NormalType} constructor \Constructor{ne} stipulates that we may only promote neutral derivations to normal derivations at \emph{ground kind} (rule \kruleNF{ne}). Hence the composition of reflection and reification effectively $\eta$-expands neutral types.
 
@@ -1023,32 +1023,32 @@ We define mapping (\Function[NBE.Normalization][\Underscore⟨$⟩\Underscore]{�
            SemType Δ R[ κ₂ ]
 \end{code}
 \begin{code}[hide]
-  NotRowLiteral$ : {Δ : KEnv} {κ₁ : Kind} {κ₂ : Kind} {F : SemType Δ (κ₁ `→ κ₂)} {ρ₂ ρ₁ : SemRow Δ (λ Δ′ → SemType Δ′ κ₁) R[ κ₁ ]} → 
+  NotRowLiteral$ : {Δ : KEnv} {κ₁ : Kind} {κ₂ : Kind} {φ : SemType Δ (κ₁ `→ κ₂)} {ρ₂ ρ₁ : SemRow Δ (λ Δ′ → SemType Δ′ κ₁) R[ κ₁ ]} → 
                 NotRowLiteral ρ₂ or NotRowLiteral ρ₁ → 
-                NotRowLiteral (F ⟨$⟩ ρ₂) or NotRowLiteral (F ⟨$⟩ ρ₁)
+                NotRowLiteral (φ ⟨$⟩ ρ₂) or NotRowLiteral (φ ⟨$⟩ ρ₁)
 \end{code}
 \begin{code}
-  _⟨$⟩_ {κ₁ = κ₁} {κ₂ = κ₂} F (l ▹ τ) = l ▹ (F ⟨·⟩ τ)
-  F ⟨$⟩ row (n , P) ω = 
-    row (n , map₂ (F id) ∘ P) (orderedMap₂ (F id) ω)
-  F ⟨$⟩ ((ρ₂ ∖ ρ₁) {nr}) = 
-    ((F ⟨$⟩ ρ₂) ∖ (F ⟨$⟩ ρ₁)) {NotRowLiteral$ nr}
-  F ⟨$⟩ (G $ n) = (λ r → F r ∘ G r) $ n
+  _⟨$⟩_ {κ₁ = κ₁} {κ₂ = κ₂} φ (l ▹ V) = l ▹ (φ ⟨·⟩ V)
+  φ ⟨$⟩ row (n , P) ω = 
+    row (n , map₂ (φ id) ∘ P) (orderedMap₂ (φ id) ω)
+  φ ⟨$⟩ ((ρ₂ ∖ ρ₁) {nr}) = 
+    (φ ⟨$⟩ ρ₂ ∖ φ ⟨$⟩ ρ₁) {NotRowLiteral$ nr}
+  φ ⟨$⟩ (ψ $ ν) = (λ r → φ r ∘ ψ r) $ ν
 \end{code}
 \begin{code}[hide]
-  NotRowLiteral$ {F = F} {x₁ ▹ x₂} {ρ₁} (left x) = left tt
-  NotRowLiteral$ {F = F} {ρ₂ ∖ ρ₃} {ρ₁} (left x) = left tt
-  NotRowLiteral$ {F = F} {φ $ n} {ρ₁} (left x) = left tt
+  NotRowLiteral$ {φ = φ} {x₁ ▹ x₂} {ρ₁} (left x) = left tt
+  NotRowLiteral$ {φ = φ} {ρ₂ ∖ ρ₃} {ρ₁} (left x) = left tt
+  NotRowLiteral$ {φ = _} {φ $ n} {ρ₁} (left x) = left tt
   
-  NotRowLiteral$ {F = F} {ρ₂} {x ▹ x₁} (right y) = right tt
-  NotRowLiteral$ {F = F} {ρ₂} {ρ₁ ∖ ρ₃} (right y) = right tt
-  NotRowLiteral$ {F = F} {ρ₂} {φ $ n} (right y) = right tt
+  NotRowLiteral$ {φ = φ} {ρ₂} {x ▹ x₁} (right y) = right tt
+  NotRowLiteral$ {φ = φ} {ρ₂} {ρ₁ ∖ ρ₃} (right y) = right tt
+  NotRowLiteral$ {φ = _} {ρ₂} {φ $ n} (right y) = right tt
 \end{code}
 \end{AgdaAlign}
 
-\Ni The case where $\rho$ is a row literal is interesting in that our choice of representation for row literals as finite maps pays off: we express the mapping of $\phi$ across the row $(n , P)$ by composing $P$ with $F$. (The function \Function{\Name[Data]{Product.Base}{map₂}} maps over a tuple's second component.) This equation, and line 3, implement the equational rule \errule{map}. 
+\Ni The case where $\rho$ is a row literal is interesting in that our choice of representation for row literals as finite maps pays off: we express the mapping of $\phi$ across the row $(n , P)$ by composing $P$ with $\phi$. (The function \Function{\Name[Data]{Product.Base}{map₂}} maps over a tuple's second component.) This equation, and line 3, implement the equational rule \errule{map}. 
 
-The mapping of $\phi$ over a complement is distributive, following rule \errule{map$_{\setminus}$}. Likewise, we follow rule \errule{map$_\circ$} in grouping the nested map $\Mapp {\phi_1} {(\Mapp {phi_2}  n)}$ into a composed map. Here again a functional representation pays off by permitting composition in the semantic domain.
+The mapping of $\phi$ over a complement is distributive, following rule \errule{map$_{\setminus}$}. Likewise, we follow rule \errule{map$_\circ$} in grouping the nested map $\Mapp {\phi} {(\Mapp {\psi}  \nu)}$ into a composed map. Here again a functional representation pays off by permitting composition in the semantic domain.
 
 \paragraph{Semantic complement} The complement of two row-kinded semantic types (\Function[NBE.Normalization][\Underscore∖v\Underscore]{⟨∖⟩}) is always inert when one (or both) are not row literals, and thus constructed simply by the \Constructor[NBE.Syntax][SemRow.\Underscore∖\Underscore]{\Underscore{}∖\Underscore{}} constructor. The interesting case is when we must reduce two row literals to another row literal.
 
@@ -1084,10 +1084,10 @@ We define a semantic version of the flap operator (\Function[NBE.Normalization][
 \begin{AgdaAlign}
 \begin{code}
   apply : SemType Δ κ₁ → SemType Δ ((κ₁ `→ κ₂) `→ κ₂)
-  apply a = λ r F → F ⟨·⟩ (renSem r a)
+  apply V = λ r φ → φ ⟨·⟩ (renSem r V)
   _⟨?⟩_ : SemType Δ R[ κ₁ `→ κ₂ ] → 
            SemType Δ κ₁ → SemType Δ R[ κ₂ ]
-  f ⟨?⟩ a = apply a ⟨$⟩ f 
+  φ ⟨?⟩ V = apply V ⟨$⟩ φ 
 \end{code}
 \end{AgdaAlign}
 
@@ -1097,8 +1097,8 @@ The defining equations for the reduction of $\Pi$ are given below (\Function[NBE
 
 \begin{code}
   ⟨Π⟩ : SemType Δ R[ κ ] → SemType Δ κ 
-  ⟨Π⟩ {κ = ★} x = Π (reify x)
-  ⟨Π⟩ {κ = κ₁ `→ κ₂} F = λ r v → ⟨Π⟩ (renSem r F ⟨?⟩ v)
+  ⟨Π⟩ {κ = ★} ρ = Π (reify ρ)
+  ⟨Π⟩ {κ = κ₁ `→ κ₂} φ = λ r V → ⟨Π⟩ (renSem r φ ⟨?⟩ V)
   ⟨Π⟩ {κ = R[ κ ]} ρ = (λ r → ⟨Π⟩) ⟨$⟩ ρ
 \end{code}
 \begin{code}[hide]
@@ -1372,12 +1372,12 @@ module SoundnessRelation where
   _≈_ : SemType Δ κ → SemType Δ κ → Set
   _≈_ {κ = ★} τ₁ τ₂ = τ₁ ≡ τ₂
   _≈_ {κ = L} τ₁ τ₂ = τ₁ ≡ τ₂
-  _≈_ {κ = R[ κ ]} (l₁ ▹ τ₁) (l₂ ▹ τ₂) = (l₁ ≡ l₂) × τ₁ ≈ τ₂
+  _≈_ {κ = R[ κ ]} (l₁ ▹ V₁) (l₂ ▹ V₂) = (l₁ ≡ l₂) × V₁ ≈ V₂
   _≈_ {κ = R[ κ ]} (ρ₁ ∖ ρ₂) (ρ₃ ∖ ρ₄) = ρ₁ ≈ ρ₃ × ρ₂ ≈ ρ₄
 \end{code}
 \end{AgdaAlign}
 
-\Ni In the arrow case, we assert that the Kripke functions $\phi$ and $\psi$ are \emph{uniform} (\Function[Metatheory.Soundness.Relation]{Uniform}) and \emph{extensionally equivalent} to one another ((\Function[Metatheory.Soundness.Relation]{PointEqual-≈}), \cref{fig:uniformity-and-PE}). 
+\Ni In the arrow case, we assert that the Kripke functions $\phi$ and $\psi$ are \emph{uniform} (\Function[Metatheory.Soundness.Relation]{Uniform}) and \emph{extensionally equivalent} to one another (\Function[Metatheory.Soundness.Relation]{PointEqual-≈}, \cref{fig:uniformity-and-PE}). 
 
 \begin{AgdaAlign}
 \begin{code}
@@ -1408,7 +1408,7 @@ Finally, we relate row literals of equal length by a pointwise relation of their
 
 \begin{AgdaAlign}
 \begin{code}
-  _≈_ {κ = R[ κ ]} (row (n , P) p) (row (m , Q) ω) with 
+  _≈_ {κ = R[ κ ]} (row (n , P) _) (row (m , Q) _) with 
     n ≡ℕ? m 
   ... | yes refl = (i : Fin m) →  P i ≈₂ Q i
     where
