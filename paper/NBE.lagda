@@ -8,7 +8,7 @@
 \usepackage{centernot}      % center negation over symbols
 \usepackage{enumitem}       % customize list layouts
 \usepackage{ifthen}         % conditional logic in macros
-\usepackage[frozencache]{minted}         % Pygments syntax highlighting
+\usepackage{minted}         % Pygments syntax highlighting
 \usepackage{newunicodechar} % define Unicode chars in TeX
 \usepackage{stmaryrd}       % extra math/logic symbols
 \usepackage{subcaption}     % subfigures and subcaptions
@@ -58,6 +58,15 @@
 
 % Check for margin violations
 % \setlength{\overfullrule}{5pt}
+
+% Not sure what's wrong here---getting this error:
+%   ! Package xkeyval Error: `artifact' undefined in families `Gin'.
+% when compiling on my Ubuntu. I suspect some external library is loading
+% some package that is out of date on my local installation.
+\makeatletter
+\define@key{Gin}{artifact}[]{}
+\makeatother
+
 
 % -----------------------------------------------------------------------------
 % ACM Stuff
@@ -201,7 +210,7 @@ Our artifact is free and available on Github~\citep{GithubArtifact} for quick br
 \label{sec:rows-in-action}
 \ifrowsInAction
 
-We begin by illustrating some of the novel type computation features in \Rome. Code excerpts are formatted \ala{} \Rosi~\citep{Rosi}, an experimental implementation of \Rome. The corresponding \Rosi{} terms are given in full online (\href{\RosiCode}{RowsInAction.ro}, \citep{GithubArtifact}).
+We begin by illustrating some of the novel type computation features in \Rome. Code excerpts are formatted \ala{} \Rosi~\citep{Rosi}, an experimental implementation of \Rome. The corresponding \Rosi{} terms are given in full online (\href{\RosiCode}{\textit{RowsInAction.ro}}, \citep{GithubArtifact}).
 
 \paragraph{Row types} Rows in \Rome{} are a type-level representation of record fields and variant constructors.  A \emph{row} is simply an association of labels to types, like so:
 \begin{rosi} 
@@ -1203,7 +1212,7 @@ We describe only the interesting cases of evaluation. The first equation states 
 \label{sec:metatheory}
 \ifmetatheory
 
-This section describes the metatheory of \Rome. A note on nomenclature: what we and some others~\citep{Lindley05, Friedman75, KellerA10} refer to as \emph{soundness} and \emph{consistency} is in some NbE literature~\citep{Statman82, BergerS91, ChapmanKNW19, Abel13} referred to as \emph{completeness} and \emph{soundness}, respectively. The difference amounts to perspective: is the \emph{normalization procedure} sound and complete, or the \emph{equational theory}? Because our motivation is to show that, in contrast to System \RO~\citep{HubersM23}, the equational theory of \Rome{} is complete, we commit to the latter perspective.
+This section describes the metatheory of \Rome. A note on nomenclature: what we and some others~\citep{Lindley05, Friedman75} refer to as \emph{soundness} and \emph{consistency} is in some NbE literature~\citep{Statman82, BergerS91, ChapmanKNW19, Abel13} referred to as \emph{completeness} and \emph{soundness}, respectively. The difference amounts to perspective: is the \emph{normalization procedure} sound and complete, or the \emph{equational theory}? Because our motivation is to show that, in contrast to System \RO~\citep{HubersM23}, the equational theory of \Rome{} is complete, we commit to the latter perspective.
 
 \subsection{Canonicity of Normal Types}
 \begin{AgdaAlign}
@@ -1354,7 +1363,8 @@ module Uniformity where
 \end{figure}
 
 
-The relation is defined compositionally in the cases where $\kappa = \TypeK$, $\kappa = \LabK$, or $\kappa = \RowK \kappa$ and the equated rows are neutral-labeled or inert complements.
+The relation is defined compositionally in the cases where $\kappa = \TypeK$, $\kappa = \LabK$, or $\kappa = \RowK \kappa$ and the equated rows are neutral-labeled or inert complements. 
+
 \begin{AgdaAlign}
 \begin{code}[hide]
 module SoundnessRelation where
@@ -1377,7 +1387,7 @@ module SoundnessRelation where
 \end{code}
 \end{AgdaAlign}
 
-\Ni In the arrow case, we assert that the Kripke functions $\phi$ and $\psi$ are \emph{uniform} (\Function[Metatheory.Soundness.Relation]{Uniform}) and \emph{extensionally equivalent} to one another (\Function[Metatheory.Soundness.Relation]{PointEqual-≈}, \cref{fig:uniformity-and-PE}). 
+\Ni In the arrow case below, we assert that the Kripke functions $\phi$ and $\psi$ are \emph{uniform} (\Function[Metatheory.Soundness.Relation]{Uniform}) and \emph{extensionally equivalent} to one another (\Function[Metatheory.Soundness.Relation]{PointEqual-≈}, \cref{fig:uniformity-and-PE}). 
 
 \begin{AgdaAlign}
 \begin{code}
@@ -1783,7 +1793,7 @@ module DecTyEquiv where
 We conclude with a discussion of design decisions, related row calculi, and other formalization efforts.
 
 \subsection{Notable Consequences of Design}
-\secref{consistency} claims that consistency is equivalently a claim of weak normalization. However, we do not directly show that the embedding of a given normal type $\tau$ takes no further steps (i.e., that \Function{¬} \Function{∃[} \Var{υ} \Function{]} (\Function{⇑} \Var{τ} \Datatype{≡ₜ} \Var{υ})). This is a consequence of having mechanized the full equivalence relation, rather than the reflexive, transitive, and symmetric closure of a step relation. A commitment to the latter may have facilitated a stronger discussion of type reduction as a rewrite theory, and other claims thereof (e.g., confluence). 
+\secref{consistency} claims that consistency is equivalently a claim of weak normalization. However, we mechanize the full equivalence relation (\Datatype{≡ₜ}), rather than the equivalence-closure of some small-step relation (\Datatype{↝ₜ}). Consequently, we do not show that the embedding of a given normal type $\tau$ takes no further steps (i.e., that \Function{¬} \Function{∃[} \Var{υ} \Function{]} (\Function{⇑} \Var{τ} \Datatype{↝ₜ} \Var{υ})). A commitment to a small-step relation first may have facilitated a stronger discussion of type reduction as a rewrite theory, and other claims thereof (e.g., strong normalization or confluence).
 
 Another area worth exploration is reusability, \ala{} \citet{AllaisACMM21} or \citet{Saffrich24}. That is, which definitions and claims require induction, and which could instead be module parameters? Future work could provide a modular interface for metatheory, where the user need only supply the definitions of \emph{some} types and theorems.
 
