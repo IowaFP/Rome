@@ -1,7 +1,0 @@
-name: Paper
-depend: standard-library 
-include : 
-  ./paper
-  ./Agda
-
-flags:

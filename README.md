@@ -1,40 +1,16 @@
-# Rome CPP 2027
-Artifact for Certified Proofs Programs 2027 publication *Normalization by Evaluation of Higher-Order Rows* by Alex Hubers & Garrett Morris.
+# Rome 
+Rωμ (Rome) is Rω with recursive types, terms, and row complements. 
+Some of this work will appear in CPP 2027 (see [Rome-CPP2027](https://github.com/IowaFP/Rome-CPP2027)).
+
+This work is kept separate from [ROmega](https://github.com/IowaFP/ROmega) because ROmega is *denotational*, 
+which requires level indexing of kinds, types, and terms. Although the two repositories have substantial overlap, 
+the net effect of level stratification is two similar but fundamentally incompatible sets of ASTs. Likewise,
+by consequence of the expression problem, the ASTs for Rome have type/term constructors that the ASTs for Rω must admit.
+Each library *could* make use of the same prelude, and some overlapping code, it remains a cleaner option to keep each separate.
 
 ## Artifact & Agda Code
-See [./Agda/Rome/REDME.lagda.md](./Agda/Rome/README.lagda.md) for a summary of the artifact and its claims.
+See [./Agda/Rome/README.lagda.md](./Agda/Rome/README.lagda.md) for a summary of the artifact and its claims.
 
-## Rosi Code
-Section 2 contains a number of example types in Rosi. Working Rosi code is given in [./Rosi](./Rosi/); see the [README](./Rosi/README.md) for more details.
-
-## Paper Requirements
-[NBE.lagda](./paper/NBE.lagda) requires:
-- [Minted](https://github.com/gpoore/minted) (turn on the `shell-escape` flag);
-- [Rosi Pygments](https://github.com/iowaFP/rosi-pygments) for the formatting of Rosi source; and 
-- [Agda](https://agda.readthedocs.io/en/latest/getting-started/installation.html), as this is a [literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) document.
-
-To build in shell (or powershell), run:
-
-```sh
-agda --latex --latex-dir=. NBE.lagda;
-latexmk -pdf NBE.tex
-```
-
-from the [./paper](./paper/) directory.
-
-### VS Code 
-To build on Windows, I've added a [task](./.vscode/tasks.json) "Compile Agda to PDF" for compilation
-via VS Code (open [NBE.lagda](./paper/NBE.lagda), hit ctrl+shift+p and run "Tasks: Run Build Task").
-
-### Emacs
-If you are using [AucTeX](https://www.gnu.org/software/auctex/), add the following to your emacs configuration:
-```lisp
-(add-to-list 'TeX-command-list
-               '("LagdaLaTeX" "agda --latex --latex-dir=. %s && latexmk -c && latexmk --shell-escape -f -pdf %z.tex" TeX-run-command nil t
-                 :help "Generate LaTeX from Literate Agda file"))
-```
-
-which will add "LagdaLaTeX" as an option when building (C-c C-C). 
 
 ## Background
 You can learn more about:
