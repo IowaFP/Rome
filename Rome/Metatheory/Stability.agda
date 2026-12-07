@@ -60,6 +60,7 @@ stability (π ⇒ τ) rewrite stabilityPred π | stability τ = refl
 stability (Π x)  rewrite stability x = refl
 stability (Σ x)  rewrite stability x = refl
 stability (⦅ ρ ⦆ ω)  = cong-⦅ stabilityRow ρ ⦆nf 
+stability (# ξ) = ap # (stability ξ)
 stability (lab l) = refl
 stability ((ρ₂ ∖ ρ₁) {nrl}) with ⟦ (⇑ ρ₂) ⟧ₜ idEnv | ⟦ (⇑ ρ₁) ⟧ₜ idEnv | stability ρ₂ | stability ρ₁
 ... | φ₁ $ n₁ | _ | refl | refl = refl 

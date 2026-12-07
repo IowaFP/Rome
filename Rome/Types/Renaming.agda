@@ -41,6 +41,7 @@ renₜ r (`∀ τ) = `∀ (renₜ (liftₜ r) τ)
 renₜ r (Π {notLabel = nl}) = Π {notLabel = nl}
 renₜ r (Σ {notLabel = nl}) = Σ {notLabel = nl}
 renₜ r (lab x) = lab x
+renₜ r (# ℓ) = # (renₜ r ℓ)
 renₜ r (f $ m) = renₜ r f $ renₜ r m
 renₜ r (⦅ xs ⦆ oxs) = ⦅ renRowₜ r xs ⦆ (fromWitness (orderedRenRowₜ r xs (toWitness oxs)))
 renₜ r (ρ₂ ∖ ρ₁) = renₜ r ρ₂ ∖ renₜ r ρ₁

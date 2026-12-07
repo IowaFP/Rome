@@ -80,6 +80,7 @@ subₜ-cong e ((ρ₁ · ρ₂ ~ ρ₃) ⇒ τ) rewrite
 subₜ-cong e ((ρ₁ ≲ ρ₂) ⇒ τ) rewrite
   subₜ-cong e ρ₁ | subₜ-cong e ρ₂ | subₜ-cong e τ = refl
 subₜ-cong e (lab l) = refl
+subₜ-cong eq (# ξ) rewrite subₜ-cong eq ξ = refl
 subₜ-cong e Π = refl
 subₜ-cong e Σ = refl
 subₜ-cong e (τ $ τ₁) = ap₂ _$_ (subₜ-cong e τ) (subₜ-cong e τ₁)
@@ -107,6 +108,7 @@ sub-id ((ρ₁ · ρ₂ ~ ρ₃) ⇒ τ) rewrite
 sub-id ((ρ₁ ≲ ρ₂) ⇒ τ) rewrite
   sub-id ρ₁ | sub-id ρ₂ | sub-id τ = refl
 sub-id (lab l) = refl
+sub-id (# ξ) rewrite sub-id ξ = refl
 sub-id Π = refl
 sub-id Σ = refl
 sub-id (τ₁ $ τ₂) = ap₂ _$_ (sub-id τ₁) (sub-id τ₂)
@@ -141,6 +143,7 @@ subRowₜ-id ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (sub-id τ)) (sub
   | ↻-subₜ-renₜ {r = r} {σ} r₂ 
   | ↻-subₜ-renₜ {r = r} {σ} τ = refl
 ↻-subₜ-renₜ {r = r} {σ} (lab l) = refl
+↻-subₜ-renₜ {r = r} {σ} (# ξ) = ap # (↻-subₜ-renₜ ξ)
 ↻-subₜ-renₜ {r = r} {σ} Π = refl
 ↻-subₜ-renₜ {r = r} {σ} Σ = refl
 ↻-subₜ-renₜ {r = r} {σ} (τ₁ $ τ₂) = ap₂ _$_ (↻-subₜ-renₜ τ₁) (↻-subₜ-renₜ τ₂) 
@@ -172,6 +175,7 @@ subRowₜ-id ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (sub-id τ)) (sub
   | ↻-renₜ-sub {σ = σ} {r} r₂ 
   | ↻-renₜ-sub {σ = σ} {r} τ = refl
 ↻-renₜ-sub {σ = σ} {r} (lab l) = refl
+↻-renₜ-sub {σ = σ} {r} (# ξ) = ap # (↻-renₜ-sub ξ)
 ↻-renₜ-sub {σ = σ} {r} (τ₁ ▹ τ₂) = ap₂ _▹_ (↻-renₜ-sub τ₁) (↻-renₜ-sub τ₂)
 ↻-renₜ-sub {σ = σ} {r} Π = refl
 ↻-renₜ-sub {σ = σ} {r} Σ = refl
@@ -221,6 +225,7 @@ subₜ-comp {σ₁ = σ₁} {σ₂ = σ₂} ((r₁ ≲ r₂) ⇒ τ) rewrite
   | subₜ-comp {σ₁ = σ₁} {σ₂ = σ₂} r₂ 
   | subₜ-comp {σ₁ = σ₁} {σ₂ = σ₂} τ = refl
 subₜ-comp (lab l) = refl
+subₜ-comp (# ξ) = ap # (subₜ-comp ξ)
 subₜ-comp Π = refl
 subₜ-comp Σ = refl
 subₜ-comp (τ₁ $ τ₂) = ap₂ _$_ (subₜ-comp τ₁) (subₜ-comp τ₂)

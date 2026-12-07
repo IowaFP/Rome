@@ -665,6 +665,7 @@ fund-⟦⟧≈ (μ τ) {σ} {η} e = eq-μ
         (eq-η {f = sub σ τ}) 
         (eq-λ (fund-⟦⟧≈ τ e S eq-refl)))
 fund-⟦⟧≈ (π ⇒ τ) {σ} {η} e = eq-⇒ (fund-⟦⟧≈Pred π e) (fund-⟦⟧≈ τ e)
+fund-⟦⟧≈ (# ξ) {σ} {η} e = eq-# (fund-⟦⟧≈ ξ e)
 fund-⟦⟧≈ (lab l) {σ} {η} e = eq-refl
 fund-⟦⟧≈ (Π {notLabel = nl}) {σ} {η} e = sound-Π {nl = nl}
 fund-⟦⟧≈ Σ {σ} {η} e = sound-Σ

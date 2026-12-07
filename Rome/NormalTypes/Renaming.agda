@@ -35,6 +35,7 @@ renₜNF ρ (π ⇒ τ) = renPredₜNF ρ π ⇒ renₜNF ρ τ
 renₜNF ρ (`∀ τ) = `∀ (renₜNF (liftₜ ρ) τ)
 renₜNF ρ (μ τ) = μ (renₜNF ρ τ)
 renₜNF ρ (lab x) = lab x
+renₜNF ρ (# ℓ) = # (renₜNF ρ ℓ)
 renₜNF ρ (Π τ) = Π (renₜNF ρ τ)
 renₜNF ρ (Σ τ) = Σ (renₜNF ρ τ)
 renₜNF r (⦅ ρ ⦆ ω) = ⦅ renRowₜNF r ρ ⦆ (fromWitness (orderedRenRowₜNF r ρ (toWitness ω)))

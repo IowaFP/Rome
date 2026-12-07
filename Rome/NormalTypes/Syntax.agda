@@ -89,12 +89,18 @@ data NormalType Δ where
         ----------------------
        NormalType Δ R[ κ ]
 
---   -- labels
+  -- labels
   lab :
     
         (l : Label) → 
         --------
         NormalType Δ L
+
+  -- label constant formation
+  # :
+        (τ : NormalType Δ L) →
+        ----------
+        NormalType Δ ★
 
   Π  : 
 
@@ -132,6 +138,7 @@ isNeutral? (μ x) = no λ ()
 isNeutral? (π ⇒ x) = no λ ()
 isNeutral? (⦅ ρ ⦆ ω) = no λ ()
 isNeutral? (lab l) = no λ ()
+isNeutral? (# l) = no λ ()
 isNeutral? (Π x) = no λ ()
 isNeutral? (Σ x) = no λ ()
 isNeutral? (c ∖ c₁) = no λ ()
@@ -149,6 +156,7 @@ isNormal? (μ x) = yes tt
 isNormal? (π ⇒ x) = yes tt
 isNormal? (⦅ ρ ⦆ ω) = yes tt
 isNormal? (lab l) = yes tt
+isNormal? (# l) = yes tt
 isNormal? (Π x) = yes tt
 isNormal? (Σ x) = yes tt
 isNormal? (ρ₂ ∖ ρ₁) = yes tt
@@ -318,6 +326,7 @@ cong-ne {κ = κ} {g₁ = g₁} {g₂} refl rewrite GroundIrrelevant κ g₁ g�
 ⇑ₜ (`∀ τ)        = `∀ (⇑ₜ τ)
 ⇑ₜ (μ τ)      = μ (⇑ₜ τ)
 ⇑ₜ  (lab l)      = lab l
+⇑ₜ  (# l)      = # (⇑ₜ l)
 ⇑ₜ  (Π x)        = Π · ⇑ₜ x
 ⇑ₜ  (Σ x)        = Σ · ⇑ₜ x
 ⇑ₜ  (π ⇒ τ)      = (⇑ₚ π) ⇒ (⇑ₜ τ)

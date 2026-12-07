@@ -50,6 +50,7 @@ renₜNF-cong eq (`∀ τ) rewrite
   renₜNF-cong (liftₜ-cong eq) τ = refl 
 renₜNF-cong eq (μ τ) rewrite renₜNF-cong eq τ = refl
 renₜNF-cong eq (lab x) = refl
+renₜNF-cong eq (# ξ) rewrite renₜNF-cong eq ξ = refl
 renₜNF-cong eq (Π x) rewrite renₜNF-cong eq x = refl
 renₜNF-cong eq (Σ x) rewrite renₜNF-cong eq x = refl
 renₜNF-cong eq (⦅ ρ ⦆ ω) = cong-⦅ renₜNF-cong-row eq ρ ⦆nf
@@ -95,6 +96,7 @@ renₜNF-id (`∀ τ) rewrite
   | renₜNF-id τ = refl
 renₜNF-id (μ τ) rewrite renₜNF-id τ = refl
 renₜNF-id (lab x) = refl
+renₜNF-id (# ξ) rewrite renₜNF-id ξ = refl
 renₜNF-id (Π x)  rewrite renₜNF-id x  = refl 
 renₜNF-id (Σ x)  rewrite renₜNF-id x  = refl 
 renₜNF-id (⦅ ρ ⦆ ω) = cong-⦅ renₜNF-id-row ρ ⦆nf
@@ -139,6 +141,7 @@ renₜNF-comp ρ₁ ρ₂ (`∀ τ) rewrite
   (trans (renₜNF-cong (liftₜ-comp ρ₁ ρ₂) τ) (renₜNF-comp (liftₜ ρ₁) (liftₜ ρ₂) τ)) = refl
 renₜNF-comp ρ₁ ρ₂ (μ τ) rewrite renₜNF-comp ρ₁ ρ₂ τ = refl
 renₜNF-comp ρ₁ ρ₂ (lab x) = refl 
+renₜNF-comp r₁ r₂ (# ξ) rewrite renₜNF-comp r₁ r₂ ξ = refl
 renₜNF-comp ρ₁ ρ₂ (Π x)  rewrite renₜNF-comp ρ₁ ρ₂ x = refl
 renₜNF-comp ρ₁ ρ₂ (Σ x)  rewrite renₜNF-comp ρ₁ ρ₂ x = refl
 renₜNF-comp ρ₁ ρ₂ (⦅ ρ ⦆ ω) = cong-⦅ renₜNF-comp-row ρ₁ ρ₂ ρ ⦆nf
@@ -201,6 +204,7 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 ↻-ren-⇑ ρ (μ τ) = ap μ (↻-ren-⇑ ρ τ)
 ↻-ren-⇑ ρ (π ⇒ τ) = ap₂ _⇒_ (↻-ren-⇑ₚ ρ π) (↻-ren-⇑ ρ τ)
 ↻-ren-⇑ ρ (lab l) = refl
+↻-ren-⇑ ρ (# ξ) = ap # (↻-ren-⇑ ρ ξ)
 ↻-ren-⇑ ρ (l ▹ₙ τ) = ap₂ _▹_ (↻-ren-⇑ₙₑ ρ l) (↻-ren-⇑ ρ τ)
 ↻-ren-⇑ ρ (Π r) = ap (λ x → Π · x) (↻-ren-⇑ ρ r) 
 ↻-ren-⇑ ρ (Σ r)  = ap (λ x → Σ · x) (↻-ren-⇑ ρ r)

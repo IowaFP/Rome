@@ -54,6 +54,7 @@ renₜ-≡ₜ {τ = τ} {υ} r (eq-map {F = F} {ρ = (l , τ') ∷ ρ}) =
         (eq-map) 
         (eq-row (eq-cons refl eq-refl (instᵣ (↻-ren-map r F ρ))))
 renₜ-≡ₜ r (eq-lab refl) = eq-refl
+renₜ-≡ₜ r (eq-# e) = eq-# (renₜ-≡ₜ r e)
 renₜ-≡ₜ r (eq-▹ l τ) = eq-▹ (renₜ-≡ₜ r l) (renₜ-≡ₜ r τ)
 renₜ-≡ₜ r (eq-∖ ρ υ) = eq-∖ (renₜ-≡ₜ r ρ) (renₜ-≡ₜ r υ)
 renₜ-≡ₜ r eq-▹$ = eq-▹$
@@ -108,6 +109,7 @@ subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c ((ρ₁ ≲ ρ₂) ⇒ τ) =
         ((subₜ-cong-≡ₜ c ρ₁) eq-≲ (subₜ-cong-≡ₜ c ρ₂))
         (subₜ-cong-≡ₜ c τ)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (lab l)  = eq-refl
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (# ξ)  = eq-# (subₜ-cong-≡ₜ c ξ)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ ▹ τ₁) = eq-▹ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁) 
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ $ τ₁) = eq-$ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c Π  = eq-refl    
@@ -168,6 +170,7 @@ subₜ-≡ₜ {σ = σ} (eq-map {F = F} {ρ = (l , τ) ∷ ρ}) =
         (eq-row (eq-cons refl eq-refl (instᵣ (↻-sub-map σ F ρ))))
 
 subₜ-≡ₜ {σ = σ} (eq-lab refl) = eq-refl
+subₜ-≡ₜ {σ = σ} (eq-# e) = eq-# (subₜ-≡ₜ e)
 subₜ-≡ₜ {σ = σ} (eq-∖ eq₁ eq₂) = eq-∖ (subₜ-≡ₜ eq₁) (subₜ-≡ₜ eq₂)
 subₜ-≡ₜ {σ = σ} eq-▹$ = eq-▹$
 subₜ-≡ₜ {σ = σ} (eq-labTy eq) = eq-labTy (subₜ-≡ₜ {σ = σ} eq)

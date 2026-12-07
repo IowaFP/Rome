@@ -143,6 +143,7 @@ fund-≈ {η₁ = η₁} {η₂} e (eq-μ {τ = τ} {υ} eq)
   with ⟦ τ ⟧ₜ η₁ | ⟦ υ ⟧ₜ η₂ | fund-≈ e eq
 ... |  y         | y₁        | Unif-F , Unif-G , Ext = 
   ap μ (ap `λ (Ext S refl))
+fund-≈ e (eq-# eq) rewrite fund-≈ e eq = refl
 fund-≈ e (eq-λ {τ = τ} {υ = υ} eq) = 
     (λ ρ₁ ρ₂ V₁ V₂ q → trans-≈ 
       (↻-renSem-eval ρ₂ τ (extend-≈ (λ x → ren-≈ ρ₁ (e x)) q)) 

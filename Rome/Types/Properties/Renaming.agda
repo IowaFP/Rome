@@ -71,6 +71,7 @@ renₜ-cong eq (μ F) rewrite renₜ-cong eq F = refl
 renₜ-cong eq Π = refl 
 renₜ-cong eq Σ = refl 
 renₜ-cong eq (lab _) = refl
+renₜ-cong eq (# ξ) rewrite renₜ-cong eq ξ = refl
 renₜ-cong eq (f $ a) rewrite renₜ-cong eq f | renₜ-cong eq a = refl
 renₜ-cong {r₁ = r₁} {r₂} eq (⦅ ρ ⦆ ω) = cong-⦅ renRowₜ-cong eq ρ ⦆ 
 renₜ-cong eq (ρ₂ ∖ ρ₁) rewrite renₜ-cong eq ρ₂ | renₜ-cong eq ρ₁ = refl
@@ -101,6 +102,7 @@ renₜ-id (μ F) rewrite renₜ-id F = refl
 renₜ-id Π = refl
 renₜ-id Σ = refl
 renₜ-id (lab _) = refl
+renₜ-id (# ξ) rewrite renₜ-id ξ = refl
 renₜ-id (f $ a) rewrite renₜ-id f | renₜ-id a = refl
 renₜ-id (⦅ ρ ⦆ ω)  =  cong-⦅ renRowₜ-id ρ ⦆
 renₜ-id (ρ₂ ∖ ρ₁) rewrite renₜ-id ρ₂ | renₜ-id ρ₁ = refl
@@ -140,6 +142,7 @@ renₜ-comp r₁ r₂ (`∀ τ) rewrite
 renₜ-comp r₁ r₂ (μ F) rewrite
   renₜ-comp r₁ r₂ F = refl
 renₜ-comp r₁ r₂ (lab _) = refl
+renₜ-comp r₁ r₂ (# ξ) rewrite renₜ-comp r₁ r₂ ξ = refl
 renₜ-comp r₁ r₂ (ρ₂ ∖ ρ₁) rewrite renₜ-comp r₁ r₂ ρ₂ | renₜ-comp r₁ r₂ ρ₁ = refl
 renₜ-comp r₁ r₂ (f $ a) rewrite renₜ-comp r₁ r₂ f | renₜ-comp r₁ r₂ a = refl
 renₜ-comp r₁ r₂ (π ⇒ τ) rewrite renPredₜ-comp r₁ r₂ π | renₜ-comp r₁ r₂ τ = refl

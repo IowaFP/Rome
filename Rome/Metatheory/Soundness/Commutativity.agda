@@ -296,6 +296,7 @@ idext-row :  {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
     (reify-≈ (↻-renSem-eval r τ (refl-≈ʳ ∘ e))))
 ↻-renSem-eval r (π ⇒ τ) e = ap₂ _⇒_ (↻-renSem-eval-pred r π e) (↻-renSem-eval r τ e)
 ↻-renSem-eval r (lab l) e = refl
+↻-renSem-eval r (# τ) e = ap # (↻-renSem-eval r τ e)
 ↻-renSem-eval r Π e = Unif-Π , Unif-Π , (λ ρ₁ x → cong-⟨Π⟩ x) 
 ↻-renSem-eval r Σ e = Unif-Σ , Unif-Σ , (λ ρ₁ x → cong-⟨Σ⟩ x) 
 ↻-renSem-eval r (τ₁ $ τ₂) {η₁} {η₂} e = 
@@ -358,6 +359,7 @@ idext {κ = κ} e (`∀ τ) = ap (`∀) (idext (extend-≈ (ren-≈ S ∘ e) (re
 idext {κ = ★} {η₁} {η₂} e (μ τ) with ⟦ τ ⟧ₜ η₁ | ⟦ τ ⟧ₜ η₂ | idext e τ
 ... | F | G | (Unif-F , Unif-G , Ext) = ap μ (ap `λ (Ext S refl))
 idext {κ = κ} e (lab x) = refl
+idext {κ = κ} e (# τ) = ap # (idext e τ)
 idext {κ = R[ κ₁ ] `→ κ₁} {η₁} {η₂} e Π = 
   Unif-Π , 
   Unif-Π , 
@@ -453,6 +455,7 @@ idext-row {η₁ = η₁} e (x ∷ ρ)  with ⟦ ρ ⟧ᵣ η₁ | idext-row e �
 ↻-renₜ-eval r (μ τ) {η₁} {η₂} e = ap μ (reify-≈ (↻-renₜ-eval r τ e))
 ↻-renₜ-eval r (π ⇒ τ) {η₁} {η₂} e = ap₂ _⇒_ (↻-renₜ-eval-pred r π e) (↻-renₜ-eval r τ e)
 ↻-renₜ-eval r (lab l) {η₁} {η₂} e = refl
+↻-renₜ-eval r (# τ) {η₁} {η₂} e = ap # (↻-renₜ-eval r τ e)
 ↻-renₜ-eval r Π {η₁} {η₂} e = Unif-Π , Unif-Π , λ r x → cong-⟨Π⟩ x
 ↻-renₜ-eval r Σ {η₁} {η₂} e = Unif-Σ , Unif-Σ , λ r x → cong-⟨Σ⟩ x
 ↻-renₜ-eval r (τ₁ $ τ₂) {η₁} {η₂} e = cong-$ (↻-renₜ-eval r τ₁ e) (↻-renₜ-eval r τ₂ e)
@@ -538,6 +541,7 @@ idext-row {η₁ = η₁} e (x ∷ ρ)  with ⟦ ρ ⟧ᵣ η₁ | idext-row e �
 ↻-subₜ-eval (μ τ) e σ = ap μ (reify-≈ (↻-subₜ-eval τ e σ))
 ↻-subₜ-eval (π ⇒ τ) e σ = ap₂ _⇒_ (↻-subₜ-eval-pred π e σ) (↻-subₜ-eval τ e σ)
 ↻-subₜ-eval (lab l) e σ = refl
+↻-subₜ-eval (# τ₁) e σ = ap # (↻-subₜ-eval τ₁ e σ)
 ↻-subₜ-eval Π e σ = Unif-Π , Unif-Π , λ r v → cong-⟨Π⟩ v
 ↻-subₜ-eval Σ e σ = Unif-Σ , Unif-Σ , λ r v → cong-⟨Σ⟩ v
 ↻-subₜ-eval (τ₁ $ τ₂) e σ = cong-$ (↻-subₜ-eval τ₁ e σ) (↻-subₜ-eval τ₂ e σ)

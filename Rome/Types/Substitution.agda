@@ -36,6 +36,7 @@ subₜ σ (μ F) = μ (subₜ σ F)
 subₜ σ (Π {notLabel = nl}) = Π {notLabel = nl}
 subₜ σ (Σ {notLabel = nl}) = Σ {notLabel = nl}
 subₜ σ (lab x) = lab x
+subₜ σ (# ℓ) = # (subₜ σ ℓ)
 subₜ σ (f $ a) = subₜ σ f $ subₜ σ a
 subₜ σ (ρ₂ ∖ ρ₁) = subₜ σ ρ₂ ∖ subₜ σ ρ₁
 subₜ σ (⦅ xs ⦆ oxs) = ⦅ subRowₜ σ xs ⦆ (fromWitness (orderedSubRowₜ σ xs (toWitness oxs)))

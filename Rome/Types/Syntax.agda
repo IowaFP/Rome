@@ -103,6 +103,12 @@ data Type Δ where
         --------
         Type Δ L
 
+  -- label constant formation
+  # :
+        (τ : Type Δ L) →
+        ----------
+        Type Δ ★
+
   -- Row formation
   _▹_ :
          (l : Type Δ L) → (τ : Type Δ κ) → 
