@@ -28,7 +28,7 @@ open import Rome.Types.Derivable
 open import Rome.NormalTypes
 
 open import Rome.NormalTypes.Properties
-open import Rome.NBE
+open import Rome.NbE
 
 --------------------------------------------------------------------------------
 -- Metatheory

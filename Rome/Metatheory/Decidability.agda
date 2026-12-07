@@ -9,7 +9,7 @@ open import Rome.Types.Equivalence
 
 open import Rome.NormalTypes
 open import Rome.NormalTypes.Properties
-open import Rome.NBE
+open import Rome.NbE
 
 open import Rome.Metatheory.Soundness
 open import Rome.Metatheory.Completeness

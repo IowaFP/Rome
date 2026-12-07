@@ -8,7 +8,7 @@ open import Rome.Types
 open import Rome.Types.Equivalence
 
 open import Rome.NormalTypes
-open import Rome.NBE
+open import Rome.NbE
 
 open import Data.String.Properties using (_≟_)
 
@@ -100,7 +100,7 @@ ne τ₁ ≡? ne τ₂ with τ₁ ≡NE? τ₂
 ... | yes refl | yes refl = yes (cong-∖ refl refl)
 ... | _     | no q = no (λ { refl → q refl })
 ... | no p  | _ = no (λ { refl → p refl })
-(l ▹ₙ x₁) ≡? (l₁ ▹ₙ y₁) with l ≡NE? l₁ | x₁ ≡? y₁ 
+(l ▹ⁿ x₁) ≡? (l₁ ▹ⁿ y₁) with l ≡NE? l₁ | x₁ ≡? y₁ 
 ... | yes refl | yes refl = yes refl
 ... | no p     | _     = no (λ { refl → p refl }) 
 ... | _        | no q  = no (λ { refl → q refl }) 
@@ -166,16 +166,16 @@ lab l ≡? ne x = no (λ ())
 Σ τ₁ ≡? Π τ₂ = no (λ ())
 Σ τ₁ ≡? # _ = no (λ ())
 ⦅ ρ ⦆ ω ≡? (y₁ ∖ y₂) = no (λ ())
-⦅ ρ ⦆ ω ≡? (l ▹ₙ y₁) = no (λ ())
+⦅ ρ ⦆ ω ≡? (l ▹ⁿ y₁) = no (λ ())
 ⦅ ρ ⦆ ω ≡? (_ $ _) = no (λ ())
 (x₁ ∖ x₂) ≡? ne x₃ = no (λ ())
 (x₁ ∖ x₂) ≡? ⦅ ρ ⦆ ω = no (λ ())
-(x₁ ∖ x₂) ≡? (l ▹ₙ y₁) = no (λ ())
+(x₁ ∖ x₂) ≡? (l ▹ⁿ y₁) = no (λ ())
 (x₁ ∖ x₂) ≡? (_ $ _) = no (λ ())
-(l ▹ₙ x₁) ≡? ne x₂ = no (λ ())
-(l ▹ₙ x₁) ≡? ⦅ ρ ⦆ ω = no (λ ())
-(l ▹ₙ x₁) ≡? (y₁ ∖ y₂) = no (λ ())
-(l ▹ₙ x₁) ≡? (_ $ _) = no (λ ())
+(l ▹ⁿ x₁) ≡? ne x₂ = no (λ ())
+(l ▹ⁿ x₁) ≡? ⦅ ρ ⦆ ω = no (λ ())
+(l ▹ⁿ x₁) ≡? (y₁ ∖ y₂) = no (λ ())
+(l ▹ⁿ x₁) ≡? (_ $ _) = no (λ ())
 _$_ {κ₁} f x ≡? ⦅ ρ ⦆ ω = no (λ ())
 _$_ {κ₁} f x ≡? (τ ∖ τ₁) = no (λ ())
-_$_ {κ₁} f x ≡? (l ▹ₙ τ) = no (λ ())
+_$_ {κ₁} f x ≡? (l ▹ⁿ τ) = no (λ ())

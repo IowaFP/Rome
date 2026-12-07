@@ -14,9 +14,9 @@ open import Rome.Types.Renaming
 open import Rome.NormalTypes.Syntax
 open import Rome.NormalTypes.Renaming
 open import Rome.NormalTypes.Properties.Renaming as NTypeProps
-open import Rome.NBE.Syntax
-open import Rome.NBE.Renaming
-open import Rome.NBE.Normalization
+open import Rome.NbE.Syntax
+open import Rome.NbE.Renaming
+open import Rome.NbE.Normalization
 
 --------------------------------------------------------------------------------
 -- Soundness relation on semantic types
@@ -238,7 +238,7 @@ reify-≈ {κ = ★}  sem-eq = sem-eq
 reify-≈ {κ = L} sem-eq = sem-eq
 reify-≈ {κ = κ₁ `→ κ₂} {F} {G}
   ( unif-F , ( unif-G , ext ) ) = ap `λ (reify-≈  (ext S (reflect-≈ {κ = κ₁} refl)))
-reify-≈ {κ = R[ κ ]} {l₁ ▹ τ₁} {l₂ ▹ τ₂} ((refl , refl) , rel) = (cong₂ _▹ₙ_ refl (reify-≈ rel))
+reify-≈ {κ = R[ κ ]} {l₁ ▹ τ₁} {l₂ ▹ τ₂} ((refl , refl) , rel) = (cong₂ _▹ⁿ_ refl (reify-≈ rel))
 reify-≈ {κ = R[ κ ]} {row (zero , P) _} {row (_ , Q) _} (refl , eq) = refl
 reify-≈ {κ = R[ κ ]} {row (suc n , P) _} {row (_ , Q) _} (refl , eq) = 
   cong-⦅ (reify-≈ᵣ {n = suc n} P Q λ i → eq i) ⦆nf
@@ -246,9 +246,9 @@ reify-≈ {κ = R[ κ ]} {a@(φ₁ $ n₁) ∖ V₂} {b@(φ₂ $ n₂) ∖ V₃}
   cong-∖ (reify-≈ {V₁ = a} {V₂ = b} rel₁) (reify-≈ rel₂)
 
 reify-≈ {κ = R[ κ ]} {(x₁ ▹ x₂) ∖ ρ₁} {(x₃ ▹ x₄) ∖ ρ₃} (((refl , refl) , rel₁) , rel₂) = 
-  cong-∖ (ap (x₁ ▹ₙ_) (reify-≈ rel₁)) (reify-≈ rel₂)
+  cong-∖ (ap (x₁ ▹ⁿ_) (reify-≈ rel₁)) (reify-≈ rel₂)
 reify-≈ {κ = R[ κ ]} {row (n , P) x₁ ∖ (x₃ ▹ x₄)} {row (m , Q) x₂ ∖ (x₅ ▹ x₆)} ((refl , rel₁) , (refl , refl) , rel₂) = 
- cong-∖ (cong-⦅ reify-≈ᵣ P Q rel₁  ⦆nf) (ap (x₃ ▹ₙ_) (reify-≈ rel₂))
+ cong-∖ (cong-⦅ reify-≈ᵣ P Q rel₁  ⦆nf) (ap (x₃ ▹ⁿ_) (reify-≈ rel₂))
 reify-≈ {κ = R[ κ ]} {row ρ x₁ ∖ row ρ₁ x₃} {(row ρ₂ x₂ ∖ row ρ₃ x₄) {left ()}} (rel₁ , rel₂)
 reify-≈ {κ = R[ κ ]} {row ρ x₁ ∖ row ρ₁ x₃} {(row ρ₂ x₂ ∖ row ρ₃ x₄) {right ()}} (rel₁ , rel₂)
 reify-≈ {κ = R[ κ ]} {row (n , P) x₁ ∖ (ρ₁ ∖ ρ₃)} {row (n , Q) x₂ ∖ (ρ₄ ∖ ρ₅)} ((refl , rel₁) , rel₂) = cong-∖ (cong-⦅ reify-≈ᵣ P Q rel₁ ⦆nf) (reify-≈ {V₁ = ρ₁ ∖ ρ₃} {V₂ = ρ₄ ∖ ρ₅} rel₂)
@@ -280,7 +280,7 @@ reify-≈ᵣ {n = suc n} P Q eq =
 ↻-ren-reify-R[κ] : ∀ {Δ₁ : KEnv} (r : Renaming Δ₁ Δ₂) (x y : SemType Δ₁ R[ κ ])  → x ≈ y → ren r (reify x) ≡ reify (renSem r y)
 ↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (φ₁ $ τ₁) (φ₂ $ τ₂) ((refl , _ , Unif-φ₂ , Ext) , (refl , refl)) = 
   ap₂ _$_ (ap `λ (trans (↻-ren-reify {Δ₁ = Δ₁} (liftₜ r) (Ext S (` Z))) (reify-≈ (Unif-φ₂ S (liftₜ r) (` Z))))) refl
-↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (x₁ ▹ x₂) (x₃ ▹ x₄) ((refl , refl) , rel) = (cong₂ (_▹ₙ_) refl (↻-ren-reify {Δ₁ = Δ₁} r rel))
+↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (x₁ ▹ x₂) (x₃ ▹ x₄) ((refl , refl) , rel) = (cong₂ (_▹ⁿ_) refl (↻-ren-reify {Δ₁ = Δ₁} r rel))
 ↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (row (n , P) x₁) (row (m , Q) x₂) (refl , i) = (cong-⦅ ↻-ren-reifyRow {Δ₁ = Δ₁} P Q r i ⦆nf)
 ↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (x₁ ∖ x₂) (y₁ ∖ y₂) (rel₁ , rel₂) = ↻-ren-reify-∖ {Δ₁ = Δ₁} r rel₁ rel₂ 
 

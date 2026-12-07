@@ -15,9 +15,9 @@ open import Rome.NormalTypes.Syntax
 open import Rome.NormalTypes.Substitution
 open import Rome.NormalTypes.Properties.Renaming
 
-open import Rome.NBE.Syntax
-open import Rome.NBE.Renaming
-open import Rome.NBE.Normalization
+open import Rome.NbE.Syntax
+open import Rome.NbE.Renaming
+open import Rome.NbE.Normalization
 
 open import Rome.Metatheory.Soundness
 
@@ -75,8 +75,8 @@ stability ((ρ₂ ∖ ρ₁) {nrl}) with ⟦ (⇑ ρ₂) ⟧ₜ idEnv | ⟦ (⇑
 ... | c ∖ c₁ | row ρ x₁ | refl | refl = refl 
 ... | c ∖ c₁ | d ∖ d₁ | refl | refl = refl 
 ... | c ∖ c₁ | φ $ n | refl | refl = refl
-stability (l ▹ₙ τ) with ⟦ (⇑ₙₑ l) ⟧ₜ idEnv | isNeutral? (⟦ (⇑ₙₑ l) ⟧ₜ idEnv) | stabilityNE l
-... | ne x₁ | yes p | refl = ap (l ▹ₙ_) (stability τ)
+stability (l ▹ⁿ τ) with ⟦ (⇑ₙₑ l) ⟧ₜ idEnv | isNeutral? (⟦ (⇑ₙₑ l) ⟧ₜ idEnv) | stabilityNE l
+... | ne x₁ | yes p | refl = ap (l ▹ⁿ_) (stability τ)
 ... | .(ne l) | no q | refl = ⊥-elim (q tt)
 stability ((φ $ n)) rewrite stabilityNE n = ap₂ _$_ (stability φ) refl
 

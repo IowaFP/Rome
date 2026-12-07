@@ -21,9 +21,9 @@ open import Rome.NormalTypes.Substitution
 open import Rome.NormalTypes.Properties.Renaming
 open import Rome.Types.Properties.Equivalence
 
-open import Rome.NBE.Syntax
-open import Rome.NBE.Normalization
-open import Rome.NBE.Renaming
+open import Rome.NbE.Syntax
+open import Rome.NbE.Normalization
+open import Rome.NbE.Renaming
 
 open import Rome.Metatheory.Soundness
 open import Rome.Metatheory.Consistency
@@ -252,35 +252,6 @@ subₜNF-cong {σ₁ = σ₁} {σ₂} peq τ =
       (↻-subₜNF-ren (liftₜ ρ) (extendₜNF idSubst (ren ρ τ₂)) τ₁))
 
 --------------------------------------------------------------------------------
--- Immediate application of a weakened type has no effect
-
-extendₜNF-weakenₜNF-cancel : ∀ {κ' : Kind} 
-                        (σ : SubstitutionₜNF Δ₁ Δ₂) → 
-                        (τ₁ : NormalType Δ₁ κ) {τ₂ : NormalType Δ₂ κ'} → 
-                        sub (extendₜNF σ τ₂) (weakenₜNF τ₁) ≡ sub σ τ₁
-extendₜNF-weakenₜNF-cancel σ τ₁ {τ₂} = sym (↻-subₜNF-ren S (extendₜNF σ τ₂) τ₁)
-
-extendPredₜNF-weakenPredₜNF-cancel : ∀ {κ' : Kind} 
-                        (σ : SubstitutionₜNF Δ₁ Δ₂) → 
-                        (π : Pred (NormalType Δ₁ R[ κ ])) {τ : NormalType Δ₂ κ'} → 
-                        sub (extendₜNF σ τ) (weakenPredₜNF π) ≡ sub σ π
-extendPredₜNF-weakenPredₜNF-cancel σ (ρ₁ · ρ₂ ~ ρ₃) {τ} = 
-  cong₃ _·_~_ (extendₜNF-weakenₜNF-cancel σ ρ₁) (extendₜNF-weakenₜNF-cancel σ ρ₂) (extendₜNF-weakenₜNF-cancel σ ρ₃)
-extendPredₜNF-weakenPredₜNF-cancel σ (ρ₁ ≲ ρ₂) {τ} = 
-  ap₂ _≲_ (extendₜNF-weakenₜNF-cancel σ ρ₁) (extendₜNF-weakenₜNF-cancel σ ρ₂)
-
-weakenₜNF-β-id   : ∀ {κ' : Kind} (τ : NormalType Δ κ) {τ₂ : NormalType Δ κ'} → τ ≡ (weakenₜNF τ) βₜNF[ τ₂ ]
-weakenₜNF-β-id τ {τ₂} = 
-  trans 
-    (sym (subₜNF-id τ)) 
-    (sym (extendₜNF-weakenₜNF-cancel idSubst τ {τ₂}))
-
-weakenPredₜNF-Β-id : ∀ {κ' : Kind} (π : Pred (NormalType Δ R[ κ ])) {τ₂ : NormalType Δ κ'} → π ≡ sub (extendₜNF (λ x₁ → η-norm (` x₁)) τ₂) (weakenPredₜNF π)
-weakenPredₜNF-Β-id π {τ₂} with mapPredHO id  (λ τ → (weakenₜNF τ) βₜNF[ τ₂ ]) (λ τ → weakenₜNF-β-id τ {τ₂}) π 
-weakenPredₜNF-Β-id (ρ₁ · ρ₂ ~ ρ₃) {τ₂} | c = c
-weakenPredₜNF-Β-id (ρ₁ ≲ ρ₂) {τ₂} | c = c
-
---------------------------------------------------------------------------------
 -- Liftsₜ and liftsₜNF fusion under ≡ₜ
 
 liftsₜ-liftsₜNF≡ₜ : ∀ {σ : SubstitutionₜNF Δ₁ Δ₂} → 
@@ -289,6 +260,14 @@ liftsₜ-liftsₜNF≡ₜ : ∀ {σ : SubstitutionₜNF Δ₁ Δ₂} →
 liftsₜ-liftsₜNF≡ₜ Z = eq-sym ((η-norm-≡ₜ (` Z)))
 liftsₜ-liftsₜNF≡ₜ {σ = σ} (S x) = inst (sym (↻-ren-⇑ S (σ x)))
 
+liftsₜ²-liftsₜNF²≡ₜ : ∀ {σ : SubstitutionₜNF Δ₁ Δ₂} → 
+                   ∀ (x : TVar ((Δ₁ , κ₁) , κ₂) κ) →
+                    liftsₜ (liftsₜ (⇑ ∘ σ)) x ≡ₜ (⇑ ∘ liftsₜNF (liftsₜNF σ)) x
+liftsₜ²-liftsₜNF²≡ₜ Z = η-norm-≡ₜ (` Z) ⁻¹
+liftsₜ²-liftsₜNF²≡ₜ {σ = σ} (S x) = 
+     renₜ-≡ₜ S (liftsₜ-liftsₜNF≡ₜ x)
+   ○ inst (↻-ren-⇑ S (liftsₜNF σ x)) ⁻¹
+
 --------------------------------------------------------------------------------
 -- Substitution of a lifted substitution over τ is eqivalent under _≡ₜ_ to 
 -- substitution of (⇑ ∘ liftsₜNF σ) over τ
@@ -296,6 +275,15 @@ liftsₜ-liftsₜNF≡ₜ {σ = σ} (S x) = inst (sym (↻-ren-⇑ S (σ x)))
 subₜ-liftsₜ-≡ₜ : ∀ {Δ₁ : KEnv} {κ' : Kind} {κ : Kind} (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : Type (Δ₁ , κ') κ) →
                     sub (liftsₜ (⇑ ∘ σ)) τ ≡ₜ sub (⇑ ∘ liftsₜNF σ) τ
 subₜ-liftsₜ-≡ₜ σ τ = subₜ-cong-≡ₜ liftsₜ-liftsₜNF≡ₜ τ
+
+subₜ-liftsₜ²-≡ₜ : {Δ₁ : KEnv} 
+                {κ₁ : Kind} 
+                   {κ : Kind} 
+                (σ : SubstitutionₜNF Δ₁ Δ₂) 
+                (τ : Type ((Δ₁ , κ₁) , κ₂) κ) →
+                   subₜ (liftsₜ (liftsₜ (⇑ ∘ σ)))   τ 
+                ≡ₜ subₜ (⇑ ∘ liftsₜNF (liftsₜNF σ)) τ
+subₜ-liftsₜ²-≡ₜ σ = subₜ-cong-≡ₜ liftsₜ²-liftsₜNF²≡ₜ 
 
 -- The general idea:
 --   idEnv maps ` x ↦ reflect x 
@@ -324,27 +312,113 @@ weaken-⇓² : ∀(τ : Type ((Δ₁ , κ₁) , κ₂) κ₃) →
                   reify (⟦ τ ⟧ₜ (lifte (lifte idEnv))) ≡ ⇓ₜ τ
 weaken-⇓² τ = reify-≈ (idext lifte²-idEnv τ)
 
+
+-------------------------------------------------------------------------------
+-- lifting commutes with weakening
+
+↻-liftsₜNF-weakenₜNF : {κ' : Kind} 
+                      (σ : SubstitutionₜNF Δ₁ Δ₂) 
+                      (τ : NormalType Δ₁ κ) → 
+                        (weakenₜNF τ) [ (liftsₜNF {κ = κ'} σ) ]ₛ 
+                      ≡ weakenₜNF ( τ [ σ ]ₛ)
+↻-liftsₜNF-weakenₜNF {κ' = κ'} σ τ = 
+    ↻-subₜNF-ren S (liftsₜNF σ) τ ⁻¹ 
+  ○ ↻-renₜNF-sub σ S τ 
+
 --------------------------------------------------------------------------------
 -- We often have the nuisance of trying to substitute over a variable 
 -- that is stuck mid η-normalization.
 
-↻-subₜ-η-norm : ∀ (x : TVar Δ₁ κ)
-                  (σ : Substitution Δ₁ Δ₂) → 
+↻-subₜ-η-norm : ∀ (σ : Substitution Δ₁ Δ₂)
+                  (x : TVar Δ₁ κ) → 
                   ⇓ₜ (sub σ (⇑ (η-norm (` x)))) ≡ ⇓ₜ (σ x)
-↻-subₜ-η-norm x σ = soundness (subₜ-≡ₜ (η-norm-≡ₜ (` x)))
+↻-subₜ-η-norm σ x = soundness (subₜ-≡ₜ (η-norm-≡ₜ (` x)))
+
+↻-subₜNF-η-norm : (σ : SubstitutionₜNF Δ₁ Δ₂)
+                  (x : TVar Δ₁ κ) → 
+                  (η-norm (` x)) [ σ ]ₛ ≡ σ x
+↻-subₜNF-η-norm σ =  ↻-subₜ-η-norm (⇑ ∘ σ) ○ (stability ∘ σ)
 
 --------------------------------------------------------------------------------
 -- Substituting a lifted substitution is equivalent to evaluating a lifted environment
 
-↻-lifted-subₜNF-eval      : ∀ {Δ₁ : KEnv} {κ : Kind} 
-                            (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : NormalType (Δ₁ , κ) ★) → 
-                    sub (liftsₜNF σ) τ 
+↻-lifted-subₜNF-eval      : ∀ {Δ₁ : KEnv} {κ₁ κ₂ : Kind}
+                            (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : NormalType (Δ₁ , κ₁) κ₂) → 
+                    subₜNF (liftsₜNF σ) τ 
                   ≡ 
-                    ⟦ (⇑ τ [ liftsₜ (⇑ ∘ σ) ]ₛ) ⟧ₜ  (lifte idEnv)
+                    reify (⟦ subₜ (liftsₜ (⇑ ∘ σ)) (⇑ τ) ⟧ (lifte idEnv))
 ↻-lifted-subₜNF-eval  σ τ = 
+    reify-≈ (sym-≈ (fund-≈ idEnv-≈ (subₜ-liftsₜ-≡ₜ σ (⇑ τ)))) 
+  ○ weaken-⇓ₜ (⇑ τ [ liftsₜ (⇑ ∘ σ) ]ₛ) ⁻¹
+
+
+-- The doubly lifted case 
+module _ where
+  open ≡-Reasoning
+  ↻-lifted²-subₜNF-eval : {Δ₁ : KEnv} 
+                          {κ₁ : Kind} 
+                          {κ₂ : Kind}
+                          {κ₃ : Kind}
+                        (σ : SubstitutionₜNF Δ₁ Δ₂) 
+                        (τ : NormalType ((Δ₁ , κ₁) , κ₂) κ₃) → 
+                          τ [ (liftsₜNF (liftsₜNF σ)) ]ₛ
+                        ≡ reify 
+                           (⟦ (⇑ τ) [ (liftsₜ (liftsₜ (⇑ ∘ σ))) ]ₛ ⟧  
+                            (lifte (lifte idEnv)))
+  ↻-lifted²-subₜNF-eval  σ τ = begin 
+    (τ [ (liftsₜNF (liftsₜNF σ)) ]ₛ)
+      ≡⟨ reify-≈ (sym-≈ (fund-≈ idEnv-≈ (subₜ-liftsₜ²-≡ₜ σ (⇑ τ)))) ⟩ 
+    (⇓ (⇑ τ [ liftsₜ (liftsₜ (⇑ ∘ σ)) ]ₛ)) 
+      ≡⟨ weaken-⇓² (⇑ τ [ liftsₜ (liftsₜ (⇑ ∘ σ)) ]ₛ) ⁻¹ ⟩ 
+    reify 
+      (⟦ (⇑ τ) [ (liftsₜ (liftsₜ (⇑ ∘ σ))) ]ₛ ⟧ (lifte (lifte idEnv))) ∎ 
+    
+--------------------------------------------------------------------------------
+-- Immediate application of a weakened type has no effect
+
+extendₜNF-weakenₜNF-cancel : ∀ {κ' : Kind} 
+                        (σ : SubstitutionₜNF Δ₁ Δ₂) → 
+                        (τ₁ : NormalType Δ₁ κ) {τ₂ : NormalType Δ₂ κ'} → 
+                        subₜNF (extendₜNF σ τ₂) (weakenₜNF τ₁) ≡ subₜNF σ τ₁
+extendₜNF-weakenₜNF-cancel σ τ₁ {τ₂} = sym (↻-subₜNF-ren S (extendₜNF σ τ₂) τ₁)
+
+extendPredₜNF-weakenPredₜNF-cancel : ∀ {κ' : Kind} 
+                        (σ : SubstitutionₜNF Δ₁ Δ₂) → 
+                        (π : Pred (NormalType Δ₁ R[ κ ])) {τ : NormalType Δ₂ κ'} → 
+                        subPredₜNF (extendₜNF σ τ) (weakenPredₜNF π) ≡ subPredₜNF σ π
+extendPredₜNF-weakenPredₜNF-cancel σ (ρ₁ · ρ₂ ~ ρ₃) {τ} = 
+  ap₃ _·_~_ (extendₜNF-weakenₜNF-cancel σ ρ₁) (extendₜNF-weakenₜNF-cancel σ ρ₂) (extendₜNF-weakenₜNF-cancel σ ρ₃)
+extendPredₜNF-weakenPredₜNF-cancel σ (ρ₁ ≲ ρ₂) {τ} = 
+  ap₂ _≲_ (extendₜNF-weakenₜNF-cancel σ ρ₁) (extendₜNF-weakenₜNF-cancel σ ρ₂)
+
+weakenₜNF-β-id   : ∀ {κ' : Kind} (τ : NormalType Δ κ) {τ₂ : NormalType Δ κ'} → 
+                   τ ≡ (weakenₜNF τ) βₜNF[ τ₂ ]
+weakenₜNF-β-id τ {τ₂} = 
   trans 
-    (fund-≈ idEnv-≈ (eq-sym (subₜ-liftsₜ-≡ₜ σ (⇑ τ))))
-    (sym (weaken-⇓ₜ (sub (liftsₜ (⇑ ∘ σ)) (⇑ τ))))
+    (sym (subₜNF-id τ)) 
+    (sym (extendₜNF-weakenₜNF-cancel idSubst τ {τ₂}))
+
+weakenPredₜNF-Β-id : ∀ {κ' : Kind} (π : Pred (NormalType Δ R[ κ ])) {τ₂ : NormalType Δ κ'} → 
+                     π ≡ subPredₜNF (extendₜNF (λ x₁ → η-norm (` x₁)) τ₂) (weakenPredₜNF π)
+weakenPredₜNF-Β-id π {τ₂} with mapPredHO id  (λ τ → (weakenₜNF τ) βₜNF[ τ₂ ]) (λ τ → weakenₜNF-β-id τ {τ₂}) π 
+weakenPredₜNF-Β-id (ρ₁ · ρ₂ ~ ρ₃) {τ₂} | c = c
+weakenPredₜNF-Β-id (ρ₁ ≲ ρ₂) {τ₂} | c = c
+
+-- the lifted case
+liftsₜ-extendₜNF-weakenₜNF-cancel : 
+  ∀ {κ₁ : Kind} {κ₂ : Kind} {κ₃ : Kind}
+    (υ : NormalType Δ₁ κ₁) (τ : NormalType Δ₁ κ₂) → 
+      (weakenₜNF {κ₁ = κ₃} (weakenₜNF {κ₁ = κ₁} τ)) [ liftsₜNF (extendₜNF idSubst υ) ]ₛ 
+    ≡ weakenₜNF τ
+liftsₜ-extendₜNF-weakenₜNF-cancel υ τ = 
+    ↻-lifted-subₜNF-eval (extendₜNF idSubst υ) (weakenₜNF (weakenₜNF τ)) 
+  ○ weaken-⇓ₜ (⇑ (weakenₜNF (weakenₜNF τ)) [ liftsₜ (⇑ ∘ extendₜNF idSubst υ) ]ₛ) 
+  ○ ap (⇓ ∘ (subₜ (liftsₜ (⇑ ∘ extendₜNF idSubst υ)))) ((↻-ren-⇑ S (weakenₜNF τ) ○ (ap (renₜ S) (↻-ren-⇑ S τ)))) 
+  ○ ap ⇓ (↻-liftsₜ-weaken (⇑ ∘ extendₜNF idSubst υ) (renₜ S (⇑ τ))) 
+  ○ ↻-ren-⇓ₜ S (subₜ (⇑ ∘ extendₜNF idSubst υ) (renₜ S (⇑ τ))) ⁻¹ 
+  ○ ap (λ x → renₜNF S (⇓ (subₜ (⇑ ∘ extendₜNF idSubst υ) x))) (↻-ren-⇑ S τ ⁻¹)
+  ○ ap (renₜNF S) (extendₜNF-weakenₜNF-cancel idSubst τ {υ})
+  ○ ap weakenₜNF (subₜNF-id τ) 
 
 --------------------------------------------------------------------------------
 -- Substitution commutes with β reduction (again, but actually useful declaration).
@@ -496,7 +570,7 @@ stability-map-⦅⦆ f xs oxs = cong-⦅  (sym (stability-map f xs)) ⦆nf
 -- ↻-⇑-$ φ (ρ $ x) = {!!}
 -- ↻-⇑-$ φ (⦅ ρ ⦆ ω) = eq-trans eq-map (eq-row {!!})
 -- ↻-⇑-$ φ (ρ ∖ ρ₁) = {!!} -- eq-trans {!eq-!} {!!}
--- ↻-⇑-$ φ (l ▹ₙ ρ) = {!!}
+-- ↻-⇑-$ φ (l ▹ⁿ ρ) = {!!}
 
 --------------------------------------------------------------------------------
 -- Ordering is preserved by substitution and embedding

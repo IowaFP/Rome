@@ -9,7 +9,7 @@ open import Rome.Types.Substitution
 
 open import Rome.NormalTypes.Syntax
 open import Rome.NormalTypes.Renaming
-open import Rome.NBE.Normalization
+open import Rome.NbE.Normalization
 
 open import Rome.Metatheory.Soundness
 open import Rome.Types.Equivalence

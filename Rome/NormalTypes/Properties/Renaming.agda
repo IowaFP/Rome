@@ -13,7 +13,7 @@ open import Rome.Types.Renaming
 open import Rome.NormalTypes.Syntax
 open import Rome.NormalTypes.Renaming
 
-open import Rome.NBE
+open import Rome.NbE
  
 
 
@@ -55,7 +55,7 @@ renₜNF-cong eq (Π x) rewrite renₜNF-cong eq x = refl
 renₜNF-cong eq (Σ x) rewrite renₜNF-cong eq x = refl
 renₜNF-cong eq (⦅ ρ ⦆ ω) = cong-⦅ renₜNF-cong-row eq ρ ⦆nf
 renₜNF-cong eq (ρ₂ ∖ ρ₁) = cong-∖ (renₜNF-cong eq ρ₂) (renₜNF-cong eq ρ₁) 
-renₜNF-cong eq (l ▹ₙ τ) = ap₂ _▹ₙ_ (renₜNE-cong eq l) (renₜNF-cong eq τ) 
+renₜNF-cong eq (l ▹ⁿ τ) = ap₂ _▹ⁿ_ (renₜNE-cong eq l) (renₜNF-cong eq τ) 
 renₜNF-cong eq ((x $ τ) ) = ap₂ _$_ (renₜNF-cong eq x) (renₜNE-cong eq τ)
 
 renₜNF-cong-pred eq (ρ₁ · ρ₂ ~ ρ₃) 
@@ -101,7 +101,7 @@ renₜNF-id (Π x)  rewrite renₜNF-id x  = refl
 renₜNF-id (Σ x)  rewrite renₜNF-id x  = refl 
 renₜNF-id (⦅ ρ ⦆ ω) = cong-⦅ renₜNF-id-row ρ ⦆nf
 renₜNF-id (ρ₂ ∖ ρ₁) = cong-∖ (renₜNF-id ρ₂) (renₜNF-id ρ₁)
-renₜNF-id (l ▹ₙ τ) = ap₂ _▹ₙ_ (renₜNE-id l) (renₜNF-id τ)
+renₜNF-id (l ▹ⁿ τ) = ap₂ _▹ⁿ_ (renₜNE-id l) (renₜNF-id τ)
 renₜNF-id ((x $ τ) ) = ap₂ _$_ (renₜNF-id x) (renₜNE-id τ)
 
 renₜNF-id-pred (ρ₁ · ρ₂ ~ ρ₃) 
@@ -146,7 +146,7 @@ renₜNF-comp ρ₁ ρ₂ (Π x)  rewrite renₜNF-comp ρ₁ ρ₂ x = refl
 renₜNF-comp ρ₁ ρ₂ (Σ x)  rewrite renₜNF-comp ρ₁ ρ₂ x = refl
 renₜNF-comp ρ₁ ρ₂ (⦅ ρ ⦆ ω) = cong-⦅ renₜNF-comp-row ρ₁ ρ₂ ρ ⦆nf
 renₜNF-comp r₁ r₂ (ρ₂ ∖ ρ₁) = cong-∖ (renₜNF-comp r₁ r₂ ρ₂) (renₜNF-comp r₁ r₂ ρ₁)
-renₜNF-comp r₁ r₂ (l ▹ₙ τ) = ap₂ _▹ₙ_ (renₜNE-comp r₁ r₂ l) (renₜNF-comp r₁ r₂ τ)
+renₜNF-comp r₁ r₂ (l ▹ⁿ τ) = ap₂ _▹ⁿ_ (renₜNE-comp r₁ r₂ l) (renₜNF-comp r₁ r₂ τ)
 renₜNF-comp ρ₁ ρ₂ ((x $ τ) ) = ap₂ _$_ (renₜNF-comp ρ₁ ρ₂ x) (renₜNE-comp ρ₁ ρ₂ τ)
 
 renₜNF-comp-pred ρ ρ' (ρ₁ · ρ₂ ~ ρ₃) 
@@ -156,6 +156,42 @@ renₜNF-comp-pred ρ ρ' (ρ₁ ≲ ρ₂)
 
 renₜNF-comp-row r₁ r₂ [] = refl
 renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ | renₜNF-comp-row r₁ r₂ ρ = refl
+
+
+--------------------------------------------------------------------------------
+-- weakening commutes with lifted renaming
+
+↻-weakenₜNF-liftₜ-renₜNF  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (τ : NormalType Δ₁ κ) → 
+                renₜNF (liftₜ {κ = κ'} ρ) (weakenₜNF τ) ≡ weakenₜNF (renₜNF ρ τ)
+↻-weakenₜNF-liftₜ-renₜNF  {κ' = κ'} ρ τ = 
+  trans 
+    (sym (renₜNF-comp (S {κ₂ = κ'}) (liftₜ ρ) τ)) 
+    (renₜNF-comp ρ (S {κ₂ = κ'}) τ)
+
+↻-weakenₜNE-liftₜ-renₜNE  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
+                      renₜNE (liftₜ {κ = κ'} ρ) (renₜNE S τ) ≡ renₜNE S (renₜNE ρ τ)  
+↻-weakenₜNE-liftₜ-renₜNE ρ τ = trans (sym (renₜNE-comp S (liftₜ ρ) τ)) (renₜNE-comp ρ S τ)                        
+
+↻-weakenPredₜNF-liftₜ-renPredₜNF  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (π : Pred (NormalType Δ₁ R[ κ ])) → 
+                renPredₜNF (liftₜ {κ = κ'} ρ) (renPredₜNF S π) ≡ renPredₜNF S (renPredₜNF ρ π)
+↻-weakenPredₜNF-liftₜ-renPredₜNF {κ' = κ'} ρ (ρ₁ · ρ₂ ~ ρ₃) 
+  rewrite 
+    ↻-weakenₜNF-liftₜ-renₜNF {κ' = κ'} ρ ρ₁ 
+  | ↻-weakenₜNF-liftₜ-renₜNF {κ' = κ'} ρ ρ₂ 
+  | ↻-weakenₜNF-liftₜ-renₜNF {κ' = κ'} ρ ρ₃ = refl
+↻-weakenPredₜNF-liftₜ-renPredₜNF {κ' = κ'} ρ (ρ₁ ≲ ρ₂)
+  rewrite 
+    ↻-weakenₜNF-liftₜ-renₜNF {κ' = κ'} ρ ρ₁ 
+  | ↻-weakenₜNF-liftₜ-renₜNF {κ' = κ'} ρ ρ₂ = refl
+
+-- the doubly-lifted case (pops up in renaming over ana/syn)
+↻-weakenₜNF-liftₜ²-renₜNF : ∀ {κ₁ κ₂ κ₃ : Kind}
+                     (τ : NormalType Δ₁ κ₃) (r : Renaming Δ₁ Δ₂) → 
+                     renₜNF (liftₜ {κ = κ₂} (liftₜ {κ = κ₁} r)) (weakenₜNF (weakenₜNF τ)) 
+                   ≡ weakenₜNF  (weakenₜNF (renₜNF r τ))
+↻-weakenₜNF-liftₜ²-renₜNF τ r = 
+    ↻-weakenₜNF-liftₜ-renₜNF (liftₜ r) (renₜNF S τ)
+  ○ ap weakenₜNF (↻-weakenₜNF-liftₜ-renₜNF r τ)
 
 --------------------------------------------------------------------------------
 -- Weakening commutes with renaming
@@ -205,7 +241,7 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 ↻-ren-⇑ ρ (π ⇒ τ) = ap₂ _⇒_ (↻-ren-⇑ₚ ρ π) (↻-ren-⇑ ρ τ)
 ↻-ren-⇑ ρ (lab l) = refl
 ↻-ren-⇑ ρ (# ξ) = ap # (↻-ren-⇑ ρ ξ)
-↻-ren-⇑ ρ (l ▹ₙ τ) = ap₂ _▹_ (↻-ren-⇑ₙₑ ρ l) (↻-ren-⇑ ρ τ)
+↻-ren-⇑ ρ (l ▹ⁿ τ) = ap₂ _▹_ (↻-ren-⇑ₙₑ ρ l) (↻-ren-⇑ ρ τ)
 ↻-ren-⇑ ρ (Π r) = ap (λ x → Π · x) (↻-ren-⇑ ρ r) 
 ↻-ren-⇑ ρ (Σ r)  = ap (λ x → Σ · x) (↻-ren-⇑ ρ r)
 ↻-ren-⇑ r (⦅ ρ ⦆ ω) = cong-⦅ ↻-ren-⇑ᵣ r ρ ⦆

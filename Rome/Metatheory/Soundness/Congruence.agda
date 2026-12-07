@@ -15,9 +15,9 @@ open import Rome.NormalTypes.Syntax
 open import Rome.NormalTypes.Renaming
 open import Rome.NormalTypes.Properties.Renaming
 
-open import Rome.NBE.Syntax
-open import Rome.NBE.Renaming
-open import Rome.NBE.Normalization
+open import Rome.NbE.Syntax
+open import Rome.NbE.Renaming
+open import Rome.NbE.Normalization
 open import Rome.Metatheory.Soundness.Relation
 
 --------------------------------------------------------------------------------

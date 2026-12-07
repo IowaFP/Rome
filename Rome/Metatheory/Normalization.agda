@@ -5,7 +5,7 @@ open import Rome.Kinds
 open import Rome.Types
 open import Rome.Types.Equivalence
 open import Rome.NormalTypes
-open import Rome.NBE
+open import Rome.NbE
 open import Rome.Metatheory.Consistency
 open import Rome.Metatheory.Stability
 

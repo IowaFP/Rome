@@ -119,7 +119,7 @@ data NormalType Δ where
         {nrl : True (notRowLiteralNFs? ρ₂ ρ₁)} → 
         NormalType Δ R[ κ ]
 
-  _▹ₙ_ : (l : NeutralType Δ L) (τ : NormalType Δ κ) → 
+  _▹ⁿ_ : (l : NeutralType Δ L) (τ : NormalType Δ κ) → 
          ------------------------------------
          NormalType Δ R[ κ ]
 
@@ -130,7 +130,7 @@ IsNeutral (ne x) = ⊤
 IsNeutral _ = ⊥
 
 isNeutral? (ne x) = yes tt
-isNeutral? (l ▹ₙ τ) = no λ ()
+isNeutral? (l ▹ⁿ τ) = no λ ()
 isNeutral? (`λ x) = no λ ()
 isNeutral? (x `→ x₁) = no λ ()
 isNeutral? (`∀ x) = no λ ()
@@ -148,7 +148,7 @@ IsNormal (ne x)     = ⊥
 IsNormal _     = ⊤
 
 isNormal? (ne x) = no λ ()
-isNormal? (l ▹ₙ τ) = yes tt
+isNormal? (l ▹ⁿ τ) = yes tt
 isNormal? (`λ x) = yes tt
 isNormal? (x `→ x₁) = yes tt
 isNormal? (`∀ x) = yes tt
@@ -185,17 +185,17 @@ notRowLiteralNF (ne x) = ⊤
 notRowLiteralNF ((φ $ τ)) = ⊤
 notRowLiteralNF (⦅ ρ ⦆ ω) = ⊥
 notRowLiteralNF (τ ∖ τ₁) = ⊤
-notRowLiteralNF (x ▹ₙ τ) = ⊤
+notRowLiteralNF (x ▹ⁿ τ) = ⊤
 
 notRowLiteralNFs? (ne x) _ = yes (left tt)
 notRowLiteralNFs? ((τ₁ $ ρ)) _ = yes (left tt)
 notRowLiteralNFs? (⦅ ρ ⦆ ω) (ne x) = yes (right tt)
 notRowLiteralNFs? (⦅ ρ ⦆ ω) (⦅ ρ₁ ⦆ ω₁) = no λ { (left ()) ; (right ()) }
 notRowLiteralNFs? (⦅ ρ ⦆ ω) (ρ₁ ∖ ρ₂) = yes (right tt)
-notRowLiteralNFs? (⦅ ρ ⦆ ω) (x ▹ₙ ρ₁) = yes (right tt)
+notRowLiteralNFs? (⦅ ρ ⦆ ω) (x ▹ⁿ ρ₁) = yes (right tt)
 notRowLiteralNFs? (⦅ ρ ⦆ ω) ((φ $ _)) = yes (right tt)
 notRowLiteralNFs? (ρ₂ ∖ ρ₃) _ = yes (left tt)
-notRowLiteralNFs? (x ▹ₙ ρ₂) _ = yes (left tt)
+notRowLiteralNFs? (x ▹ⁿ ρ₂) _ = yes (left tt)
 
 
 cong-∖ : {τ₂ υ₂ : NormalType Δ R[ κ ]}
@@ -206,6 +206,64 @@ cong-∖ : {τ₂ υ₂ : NormalType Δ R[ κ ]}
                  τ₁ ≡ υ₁ → 
                 _≡_ {A = NormalType Δ R[ κ ]} ((τ₂ ∖ τ₁) {nrl₁}) ((υ₂ ∖ υ₁) {nrl₂})
 cong-∖ {τ₂ = τ₂} {τ₁ = τ₁} {nrl₁ = x} {x₁} refl refl rewrite Dec→Irrelevant _ (notRowLiteralNFs? τ₂ τ₁) x x₁ = refl
+
+--------------------------------------------------------------------------------
+-- Some shorthands for ap over type constructors
+-- - _`⇒_ = ap₂ _⇒_ 
+-- - _``→_ = ap₂ _`→_
+-- - `# = ap #
+-- and so forth so that the congruence proof mirrors the syntax of the term!
+
+module _ where
+  private
+    variable
+      τ τ₁ τ₂  : NormalType Δ κ
+      υ υ₁ υ₂  : NormalType Δ κ
+      l l₁ l₂    : NeutralType Δ L
+      φ φ₁ φ₂ : NormalType Δ (κ₁ `→ κ₂)
+      n n₁ n₂ : NeutralType Δ κ 
+      ρ ρ₁ ρ₂ ρ₃ : NormalType Δ R[ κ ]
+      π π₁ π₂ π₃ : Pred (NormalType Δ R[ κ ])
+
+  infixr 5 _⇒ₐₚ_
+  infixr 6 _≲ₐₚ_
+  infixr 6 _→ₐₚ_
+  infixr 6 _▹ⁿₐₚ_
+  infixr 7 _∖ₐₚ_
+  infixr 8 _$ₐₚ_
+  infixr 9 _·ₐₚ_
+  _⇒ₐₚ_ : π₁ ≡ π₂ → τ₁ ≡ τ₂ → π₁ ⇒ τ₁ ≡ π₂ ⇒ τ₂ 
+  _⇒ₐₚ_ = ap₂ _⇒_
+  
+  _→ₐₚ_ : τ₁ ≡ υ₁ → τ₂ ≡ υ₂ → 
+          τ₁ `→ τ₂ ≡ υ₁ `→ υ₂
+  _→ₐₚ_ = ap₂ _`→_
+  
+  _·ₐₚ_ : {f₁ f₂ : NeutralType Δ (κ₁ `→ κ₂)} →
+          f₁ ≡ f₂ → τ₁ ≡ τ₂ → f₁ · τ₁ ≡ f₂ · τ₂
+  _·ₐₚ_ = ap₂ _·_
+  
+  _$ₐₚ_ : {φ₁ φ₂ : NormalType Δ (κ₁ `→ κ₂)}
+          {n₁ n₂ : NeutralType Δ R[ κ₁ ]} → 
+          φ₁ ≡ φ₂ → n₁ ≡ n₂ → 
+          φ₁ $ n₁ ≡ φ₂ $ n₂
+  _$ₐₚ_ = ap₂ _$_ 
+
+  _∖ₐₚ_ : {τ₁ τ₂ υ₁ υ₂ : NormalType Δ R[ κ ]}  
+         {nsr₁ : True (notRowLiteralNFs? τ₂ τ₁)} 
+         {nsr₂ : True (notRowLiteralNFs? υ₂ υ₁)} → 
+          τ₂ ≡ υ₂ → τ₁ ≡ υ₁ → 
+          _∖_ τ₂ τ₁ {nsr₁} ≡ _∖_ υ₂ υ₁ {nsr₂}
+  _∖ₐₚ_ = cong-∖
+
+  _▹ⁿₐₚ_ : l₁ ≡ l₂ → τ₁ ≡ τ₂ → 
+          l₁ ▹ⁿ τ₁ ≡ l₂ ▹ⁿ τ₂
+  _▹ⁿₐₚ_ = ap₂ _▹ⁿ_
+
+  _≲ₐₚ_ : {τ₁ τ₂ υ₁ υ₂ : NormalType Δ R[ κ ]}  → 
+          τ₁ ≡ υ₁ → τ₂ ≡ υ₂ → 
+          τ₁ ≲ τ₂ ≡ υ₁ ≲ υ₂ 
+  _≲ₐₚ_ = ap₂ _≲_
 
 --------------------------------------------------------------------------------
 -- There are no neutral types in empty contexts
@@ -224,10 +282,10 @@ noComplements : ∀ {ρ₁ ρ₂ ρ₃ : NormalType ∅ R[ κ ]}
 noComplements {ρ₁ = ne x₁ ∖ _} {_} {_} nrl refl = ⊥-elim (noNeutrals x₁)
 noComplements {ρ₁ = ⦅ ρ ⦆ ω ∖ ne x₁} {_} {_} nrl refl = ⊥-elim (noNeutrals x₁)
 noComplements {ρ₁ = ⦅ ρ ⦆ ω ∖ ((ρ₂ ∖ ρ₃) {nrl'})} {_} {_} nrl refl = noComplements {ρ₂ = ρ₃} {ρ₂} nrl' refl
-noComplements {ρ₁ = ⦅ ρ ⦆ ω ∖ (l ▹ₙ ρ₂)} {_} {_} nrl refl = ⊥-elim (noNeutrals l)
+noComplements {ρ₁ = ⦅ ρ ⦆ ω ∖ (l ▹ⁿ ρ₂)} {_} {_} nrl refl = ⊥-elim (noNeutrals l)
 noComplements {ρ₁ = ⦅ ρ ⦆ ω ∖ ((φ $ τ))} {_} {_} nrl refl = ⊥-elim (noNeutrals τ)
 noComplements {ρ₁ = ((ρ₃ ∖ ρ₂) {nrl'}) ∖ _} {_} {_} nrl refl = noComplements {ρ₂ = ρ₂} {ρ₃} nrl' refl
-noComplements {ρ₁ = (l ▹ₙ ρ₃) ∖ _} {_} {_} nrl refl = ⊥-elim (noNeutrals l)
+noComplements {ρ₁ = (l ▹ⁿ ρ₃) ∖ _} {_} {_} nrl refl = ⊥-elim (noNeutrals l)
 noComplements {ρ₁ = ((φ $ τ)) ∖ _} nrl refl = ⊥-elim (noNeutrals τ)
 
 --------------------------------------------------------------------------------
@@ -332,7 +390,7 @@ cong-ne {κ = κ} {g₁ = g₁} {g₂} refl rewrite GroundIrrelevant κ g₁ g�
 ⇑ₜ  (π ⇒ τ)      = (⇑ₚ π) ⇒ (⇑ₜ τ)
 ⇑ₜ  (⦅ ρ ⦆ ω)   = ⦅ ⇑ᵣ ρ ⦆ (fromWitness (⇑ₒ (toWitness ω)))
 ⇑ₜ  (ρ₂ ∖ ρ₁)    = ⇑ₜ ρ₂ ∖ ⇑ₜ ρ₁
-⇑ₜ  (l ▹ₙ τ)     = (⇑ₙₑ l) ▹ (⇑ₜ τ)
+⇑ₜ  (l ▹ⁿ τ)     = (⇑ₙₑ l) ▹ (⇑ₜ τ)
 ⇑ₜ  ((F $ τ))  = (⇑ₜ F) $ (⇑ₙₑ τ)
 
 ⇑ᵣ []            = []
@@ -403,12 +461,12 @@ instance
 
 εNF : NormalType Δ R[ κ ]
 εNF = ⦅ [] ⦆ tt
-_▹'_ : Label → NormalType Δ κ → NormalType Δ R[ κ ] 
-x ▹' τ = ⦅ [ (x , τ) ] ⦆ tt
+_▹ᴸ_ : Label → NormalType Δ κ → NormalType Δ R[ κ ] 
+l ▹ᴸ τ = ⦅ [ (l , τ) ] ⦆ tt
 
-_▹′_ : NormalType Δ L → NormalType Δ κ → NormalType Δ R[ κ ]
-ne n ▹′ τ =  n ▹ₙ τ
-lab l ▹′ τ = l ▹' τ
+_▷_ : NormalType Δ L → NormalType Δ κ → NormalType Δ R[ κ ]
+ne n ▷ τ =  n ▹ⁿ τ
+lab l ▷ τ = l ▹ᴸ τ 
 
 --------------------------------------------------------------------------------
 -- Admissable constants

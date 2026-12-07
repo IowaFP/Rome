@@ -164,13 +164,13 @@ open import Rome.Metatheory.Canonicity public
 
 ## Semantic Domain (§5) 
 
-The semantic domains and Normalization by Evaluation (NbE) machinery is all defined in `NBE`.
+The semantic domains and Normalization by Evaluation (NbE) machinery is all defined in `NbE`.
 
 The syntax and renaming (§5.1) of semantic types are defined in: 
 
 ```agda 
-open import Rome.NBE.Syntax public
-open import Rome.NBE.Renaming public
+open import Rome.NbE.Syntax public
+open import Rome.NbE.Renaming public
 ```
 
 ### Normalization by Evaluation (§5--§6)
@@ -178,7 +178,7 @@ open import Rome.NBE.Renaming public
 Reflection (§5.2), reification (§5.3), and evaluation (§6) are defined in: 
 
 ```agda 
-open import Rome.NBE.Normalization public
+open import Rome.NbE.Normalization public
 ``` 
 
 ## Metatheory (§7)

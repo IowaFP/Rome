@@ -39,7 +39,7 @@ renₜNF ρ (# ℓ) = # (renₜNF ρ ℓ)
 renₜNF ρ (Π τ) = Π (renₜNF ρ τ)
 renₜNF ρ (Σ τ) = Σ (renₜNF ρ τ)
 renₜNF r (⦅ ρ ⦆ ω) = ⦅ renRowₜNF r ρ ⦆ (fromWitness (orderedRenRowₜNF r ρ (toWitness ω)))
-renₜNF ρ (l ▹ₙ τ) = renₜNE ρ l ▹ₙ (renₜNF ρ τ)
+renₜNF ρ (l ▹ⁿ τ) = renₜNE ρ l ▹ⁿ (renₜNF ρ τ)
 renₜNF r ((ρ₂ ∖ ρ₁) {nrl}) = (renₜNF r ρ₂ ∖ renₜNF r ρ₁) {nrl = fromWitness (nrlRenₜNF r ρ₁ ρ₂ (toWitness nrl))}
 renₜNF ρ ((φ $ x)) = (renₜNF ρ φ $ renₜNE ρ x) 
 
@@ -51,7 +51,7 @@ renRowₜNF r ((l , τ) ∷ ρ) = (l , renₜNF r τ) ∷ renRowₜNF r ρ
 
 nrlRenₜNF' r (ne x) nrl = tt
 nrlRenₜNF' r (ρ ∖ ρ₁) nrl = tt
-nrlRenₜNF' r (x ▹ₙ ρ) nrl = tt
+nrlRenₜNF' r (x ▹ⁿ ρ) nrl = tt
 nrlRenₜNF' r ((φ $ ρ)) nrl = tt
 
 nrlRenₜNF r ρ₁ ρ₂ (left x) = left (nrlRenₜNF' r ρ₂ x)
