@@ -110,11 +110,11 @@ module _ where
 --------------------------------------------------------------------------------
 -- renaming and substitution congruence for Syn
 
-module _ {Δ : KEnv ιΔ} 
-         {κ : Kind ικ}
+module _ {Δ : KEnv} 
+         {κ : Kind}
          (φ : NormalType Δ (κ `→ ★))
          (ρ : NormalType Δ R[ κ ])
-         (τ : NormalType Δ (★ {ι})) where 
+         (τ : NormalType Δ ★) where 
 
   -- We define the body separately so that we can name the theorems equating it.
   AnaBody₀ : NormalType ((Δ , L) , κ) ★
@@ -149,16 +149,16 @@ module _ {Δ : KEnv ιΔ}
 ------------------------------------------------------------------------------
 -- renaming and substitution congruence for Ana
 
-module _ {Δ₁ : KEnv ιΔ₁}  
-         {κ : Kind ικ}
+module _ {Δ₁ : KEnv}  
+         {κ : Kind}
          (φ : NormalType Δ₁ (κ `→ ★))
          (ρ : NormalType Δ₁ R[ κ ])
-         (τ : NormalType Δ₁ (★ {ι})) where   
+         (τ : NormalType Δ₁ ★) where   
 
   renₜNF-AnaNF : (r : Renaming Δ₁ Δ₂) → 
                     renₜNF r (AnaNF φ ρ τ) 
                   ≡ AnaNF (renₜNF r φ) (renₜNF r ρ) (renₜNF r τ)
-  renₜNF-AnaNF r = 
+  renₜNF-AnaNF r =
     ap 
     `∀ (ap 
       `∀ (((refl ▹ⁿₐₚ (↻-renₜNF-η-norm (liftₜ (liftₜ r)) (` Z))) 
@@ -173,7 +173,7 @@ module _ {Δ₁ : KEnv ιΔ₁}
   subₜNF-AnaNF : (σ : SubstitutionₜNF Δ₁ Δ₂) → 
                     (AnaNF φ ρ τ) [ σ ]ₛ
                   ≡ AnaNF (φ [ σ ]ₛ) (ρ [ σ ]ₛ) (τ [ σ ]ₛ)
-  subₜNF-AnaNF σ = 
+  subₜNF-AnaNF σ =
     ap 
     `∀ (ap 
       `∀ (ap₂ _⇒_ 
@@ -186,24 +186,19 @@ module _ {Δ₁ : KEnv ιΔ₁}
           refl 
           (ap₂ _`→_ 
                (doublelifts-·′ σ φ)
-              -- ( weaken-⇓² (subₜ (liftsₜ (liftsₜ (⇑ ∘ σ))) (⇑ (weakenₜNF (weakenₜNF φ) ·′ η-norm (` Z)))) 
-              -- ○ {!↻-subₜNF-·′ (liftsₜNF (liftsₜNF σ)) (weakenₜNF (weakenₜNF φ)) (η-norm (` Z)) !}) -- {!soundness (↻-·′-⇑ (weakenₜNF (weakenₜNF φ)) (η-norm (` Z)))!}  ) 
-                -- ap (⇓ ∘ subₜ (liftsₜ (liftsₜ (⇑ ∘ σ))))
               (doublelifts σ τ)))))
 
   -- Substitution of (lab l) of (AnaBody₀ ρ τ) has no effect.
   AnaBody·[_] : (l : String) → 
-                  eval
-                  (subₜ (liftsₜ (⇑ ∘ (extendₜNF idSubst (lab l))))
-                    (⇑ (AnaBody₀ φ ρ τ)))
-                  (lifte idEnv)
+                    ⟦ ⇑ (AnaBody₀ φ ρ τ) [ liftsₜ (⇑ ∘ (extendₜNF idSubst (lab l))) ]ₛ ⟧ (lifte idEnv)
                   ≡ AnaBody₁ φ ρ τ (lab l)
   AnaBody·[ l ] = 
     (ap₂ _⇒_ 
       (ap₂ _≲_ 
-        (cong-⦅⦆ (cong (_∷ []) (cong (l ,_) 
-        (  weaken-⇓ (⇑ (η-norm (` Z)) [ liftsₜ (⇑ ∘ extendₜNF idSubst (lab l)) ]ₛ) 
-        ○ ↻-subₜ-η-norm (liftsₜ (⇑ ∘ extendₜNF idSubst (lab l))) Z ))))
+        (cong-⦅ 
+          ap (_∷ []) (ap (l ,_) 
+          (  weaken-⇓ₜ (⇑ (η-norm (` Z)) [ liftsₜ (⇑ ∘ extendₜNF idSubst (lab l)) ]ₛ) 
+          ○ ↻-subₜ-η-norm (liftsₜ (⇑ ∘ extendₜNF idSubst (lab l))) Z )) ⦆nf)
         ( ↻-lifted-subₜNF-eval (extendₜNF idSubst (lab l)) (weakenₜNF (weakenₜNF ρ)) ⁻¹ 
         ○ liftsₜ-extendₜNF-weakenₜNF-cancel (lab l) ρ)))
       (ap₂ _`→_ 
@@ -218,12 +213,13 @@ module _ {Δ₁ : KEnv ιΔ₁}
                     (υ : NormalType Δ₁ κ) → 
                     (AnaBody₁ φ ρ τ (lab l)) βₜNF[ υ ] 
                   ≡ AnaBody₂ φ ρ τ (lab l) υ
-  AnaBody·[ l ]·[ υ ] = 
+  AnaBody·[ l ]·[ υ ] =
     (ap₂ _⇒_ 
       (ap₂ _≲_ 
-        (cong-⦅⦆ (cong (_∷ []) (cong (l ,_) 
-          ( ↻-subₜ-η-norm (⇑ ∘ extendₜNF idSubst υ) Z
-          ○ stability υ))))
+        (cong-⦅ 
+           ap (_∷ []) (ap (l ,_) 
+            ( ↻-subₜ-η-norm (⇑ ∘ extendₜNF idSubst υ) Z
+            ○ stability υ)) ⦆nf)
           -- This property is needed semantically in ana's semantic soundness
           -- proof.
           (extendₜNF-weakenₜNF-cancel idSubst ρ {υ} 
@@ -241,12 +237,8 @@ module _ {Δ₁ : KEnv ιΔ₁}
   -- 2. Substitution υ into AnaBody₁ ρ τ (lab l) is AnaBody₂ ρ τ (lab l) υ.
   saturate-ana : (l : String) → 
                  (υ : NormalType Δ₁ κ) → 
-                 (eval 
-                    (subₜ (liftsₜ (⇑ ∘ (extendₜNF idSubst (lab l)))) 
-                      (⇑ (AnaBody₀ φ ρ τ))) 
-                    (lifte idEnv)) βₜNF[ υ ]
-                 ≡ AnaBody₂ φ ρ τ (lab l) υ 
-
+                   (⟦ ⇑ (AnaBody₀ φ ρ τ) [ liftsₜ (⇑ ∘ (extendₜNF idSubst (lab l))) ]ₛ ⟧ (lifte idEnv)) βₜNF[ υ ]
+                 ≡ AnaBody₂ φ ρ τ (lab l) υ
   saturate-ana  l υ = 
       ap (_βₜNF[ υ ])  (AnaBody·[ l ]) 
     ○ AnaBody·[ l ]·[ υ ]
@@ -254,9 +246,9 @@ module _ {Δ₁ : KEnv ιΔ₁}
 --------------------------------------------------------------------------------
 -- Synthesis bodies
 
-module _ {Δ : KEnv ιΔ} 
-         {κ : Kind ικ}
-         (φ : NormalType Δ (κ `→ ★ {ι}))
+module _ {Δ : KEnv} 
+         {κ : Kind}
+         (φ : NormalType Δ (κ `→ ★))
          (ρ : NormalType Δ R[ κ ]) where 
 
   -- We define the body separately so that we can name the theorems equating it.
@@ -290,15 +282,15 @@ module _ {Δ : KEnv ιΔ}
 --------------------------------------------------------------------------------
 -- renaming and substitution congruence for Syn
 
-module _ {Δ₁ : KEnv ιΔ} 
-         {κ : Kind ικ}
-         (φ : NormalType Δ₁ (κ `→ ★ {ι}))
+module _ {Δ₁ : KEnv} 
+         {κ : Kind}
+         (φ : NormalType Δ₁ (κ `→ ★))
          (ρ : NormalType Δ₁ R[ κ ]) where   
 
   ----------------------------------------
   -- Renaming congruence
 
-  renₜNF-SynNF : (r : Renamingₜ Δ₁ Δ₂) → 
+  renₜNF-SynNF : (r : Renaming Δ₁ Δ₂) → 
                     renₜNF r (SynNF φ ρ) 
                   ≡ SynNF (renₜNF r φ) (renₜNF r ρ)
   renₜNF-SynNF r = 
@@ -347,16 +339,16 @@ module _ {Δ₁ : KEnv ιΔ}
   -- Substitution of (lab l) of (SynBody ρ τ) has no effect.
   SynBody·[_] : (l : String) → 
                   eval
-                  (subₜ (liftsₜ (⇑ ∘ (extendₜNF idSubst (lab l))))
-                    (⇑ (SynBody₀ φ ρ)))
-                  (lifte idEnv)
+                    (sub (liftsₜ (⇑ ∘ (extendₜNF idSubst (lab l)))) (⇑ (SynBody₀ φ ρ))) 
+                    (lifte idEnv)
                   ≡ SynBody₁ φ ρ (lab l)
   SynBody·[ l ] = 
     (ap₂ _⇒_ 
       (ap₂ _≲_ 
-        (cong-⦅⦆ (cong (_∷ []) (cong (l ,_) 
-        ( weaken-⇓ ((⇑ (η-norm (` Z))) [ liftsₜ (⇑ ∘ extendₜNF idSubst (lab l)) ]ₛ) 
-        ○ ↻-subₜ-η-norm (liftsₜ (⇑ ∘ extendₜNF idSubst (lab l))) Z))))
+        (cong-⦅ 
+          ap (_∷ []) (ap (l ,_) 
+            ( weaken-⇓ₜ ((⇑ (η-norm (` Z))) [ liftsₜ (⇑ ∘ extendₜNF idSubst (lab l)) ]ₛ) 
+            ○ ↻-subₜ-η-norm (liftsₜ (⇑ ∘ extendₜNF idSubst (lab l))) Z)) ⦆nf)
         ( ↻-lifted-subₜNF-eval (extendₜNF idSubst (lab l)) (weakenₜNF (weakenₜNF ρ)) ⁻¹ 
         ○ liftsₜ-extendₜNF-weakenₜNF-cancel (lab l) ρ))
       (ap (_ `→_) (sub-K²φ·′η-norm-Z φ l))) 
@@ -369,14 +361,15 @@ module _ {Δ₁ : KEnv ιΔ}
   SynBody·[ l ]·[ υ ] = 
     (ap₂ _⇒_ 
       (ap₂ _≲_ 
-        (cong-⦅⦆ (cong (_∷ []) (cong (l ,_) 
-          ( ↻-subₜ-η-norm (⇑ ∘ extendₜNF idSubst υ) Z 
-          ○ stability υ))))
+        (cong-⦅ 
+          ap (_∷ []) (ap (l ,_) 
+            ( ↻-subₜ-η-norm (⇑ ∘ extendₜNF idSubst υ) Z 
+            ○ stability υ)) ⦆nf)
           (extendₜNF-weakenₜNF-cancel idSubst ρ {υ} 
         ○ subₜNF-id ρ)) 
       (ap₂ _`→_ 
         (ap # refl)
-         (sub-φ·′υ-β φ υ)))  -- (stability υ)
+         (sub-φ·′υ-β φ υ)))  
   
   -- We prove this in two steps:
   -- 1. Substituting (lab l) into SynBody ρ τ is SynBody₁ ρ τ (lab l)

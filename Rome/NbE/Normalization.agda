@@ -312,11 +312,17 @@ record EvaluateTC (𝒯 𝒱 : KEnv → Kind → Set) : Set where
   constructor Eval
   field
     ⟦_⟧ : 𝒯 Δ₁ κ → SemEnv Δ₁ Δ₂ → 𝒱 Δ₂ κ
+  -- AH> We do not use semantic brackets in the ROmega codebase,
+  -- and so code copied from there uses "eval" instead. Adding eval as
+  -- an alias incurs some *technical debt*: it saves us from tedious refactoring,
+  -- but incurs a duplication of notations that can be hard to refactor later.
+  eval :  𝒯 Δ₁ κ → SemEnv Δ₁ Δ₂ → 𝒱 Δ₂ κ
+  eval = ⟦_⟧
 open EvaluateTC {{...}} public
 
 instance
-  eval : EvaluateTC Type SemType
-  eval = Eval ⟦_⟧ₜ 
+  evalType : EvaluateTC Type SemType
+  evalType = Eval ⟦_⟧ₜ 
 
   evalPred : EvaluateTC 
               (λ Δ → Pred ∘ Type Δ) 
@@ -327,6 +333,7 @@ instance
               (λ Δ → RowLiteral ∘ Type Δ) 
               (λ Δ → Row ∘ SemType Δ)
   evalRow = Eval ⟦_⟧ᵣ
+
 
 
 --------------------------------------------------------------------------------

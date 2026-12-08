@@ -12,7 +12,7 @@ data Kind : Set where
   _`→_ : Kind → Kind → Kind
   R[_]  : Kind → Kind
 
-infixr 5 _`→_
+infixr 6 _`→_
 
 --------------------------------------------------------------------------------
 -- Partitioning of kinds by labels and label-valued functions

@@ -10,9 +10,12 @@ open import Data.String using (_<_; _<?_)
 
 --------------------------------------------------------------------------------
 -- Types
-
-infixl 5 _·_
-infixr 5 _≲_
+infixr 5 _⇒_
+infix 6 _≲_
+infixr 6 _▹_
+infixl 7 _∖_
+infixr 8 _$_
+infixl 9 _·_
 data Type (Δ : KEnv) : Kind → Set 
 data Pred (Ty : Set) : Set
 

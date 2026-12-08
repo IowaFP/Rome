@@ -14,6 +14,7 @@ open import Rome.Types.Renaming using (liftₜ ; Renaming)
 --------------------------------------------------------------------------------
 -- Normal & Neutral types 
 
+infixr 6 _▹ⁿ_
 data NormalType (Δ : KEnv) : Kind → Set
 
 IsNeutral IsNormal : NormalType Δ κ → Set 

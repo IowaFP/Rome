@@ -577,8 +577,32 @@ stability-map-⦅⦆ f xs oxs = cong-⦅  (sym (stability-map f xs)) ⦆nf
 
 ordered-subRowₜ-⇑ :  (σ : SubstitutionₜNF Δ₁ Δ₂) → {ys : RowLiteral (NormalType Δ₁ κ)} → 
                       Ordered ys → 
-                      Ordered (sub (⇑ ∘ σ) (⇑ᵣ ys))
+                      Ordered (⇑ ys [ ⇑ ∘ σ ]ₛ)
 ordered-subRowₜ-⇑ σ {[]} oys = tt
 ordered-subRowₜ-⇑ σ {(l , τ) ∷ []} oys = tt
 ordered-subRowₜ-⇑ σ {(l , τ) ∷ (l' , τ') ∷ ys} (l<l' , oys) = l<l' , ordered-subRowₜ-⇑ σ oys
 
+
+--------------------------------------------------------------------------------
+-- doublelifts lemma
+--
+-- We need this when proving congruence of substitution over ana's type:
+-- subₜNF-AnaNF₀ : (σ : SubstitutionₜNF Δ₁ Δ₂) → 
+--                 subₜNF σ (AnaNF₀ ρ τ) ≡ AnaNF₀ (subₜNF σ ρ) (subₜNF σ τ)
+-- This lemma very likely could be modularized into smaller components...
+
+
+doublelifts : ∀ {κ κ₁ κ₂ : Kind}
+                (σ : SubstitutionₜNF Δ₁ Δ₂) 
+                (τ : NormalType Δ₁ κ) → 
+                 reify 
+                   (⟦ ⇑ (weakenₜNF (weakenₜNF τ)) [ (liftsₜ {κ = κ₂} (liftsₜ {κ = κ₁} (⇑ ∘ σ))) ]ₛ ⟧
+                     (lifte (lifte idEnv))) 
+               ≡ weakenₜNF (weakenₜNF (subₜNF σ τ))
+doublelifts σ τ = 
+    weaken-⇓² ((subₜ (liftsₜ (liftsₜ (⇑ ∘ σ))) (⇑ (weakenₜNF (weakenₜNF τ))))) 
+  ○ ap (⇓ ∘ (subₜ (liftsₜ (liftsₜ (⇑ ∘ σ))))) (↻-ren-⇑ S (weakenₜNF τ) ○ (ap (renₜ S) (↻-ren-⇑ S τ))) 
+  ○ ap ⇓ (↻-liftsₜ-weaken (liftsₜ (⇑ ∘ σ)) (renₜ S (⇑ τ))) 
+  ○ ap (⇓ ∘ renₜ S) (↻-liftsₜ-weaken (⇑ ∘ σ) (⇑ τ))
+  ○ ↻-ren-⇓ₜ S (renₜ S (subₜ (⇑ ∘ σ) (⇑ τ))) ⁻¹ 
+  ○ (ap (renₜNF S) (↻-ren-⇓ₜ S (subₜ (⇑ ∘ σ) (⇑ τ))) ⁻¹)  
