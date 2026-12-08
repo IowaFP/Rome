@@ -39,21 +39,6 @@ OrderedRow : Row A → Set
 OrderedRow (n , P) = OrderedRow′ n P
 
 --------------------------------------------------------------------------------
--- smart constructors
-
--- extension
-_⨾⨾_ :  Label × A → Row A → Row A
-e ⨾⨾ (n , P) =  suc n , λ { fzero     → e 
-                          ; (fsuc x) → P x }
--- the empty row                                  
-ε : Row A
-ε = 0 , λ ()
-
--- Singleton rows
-⁅_⁆ : Label × A → Row A
-⁅ e ⁆ = 1 , λ { fzero → e }
-
---------------------------------------------------------------------------------
 -- some helpers
 
 substᵢₓ : n ≡ m → 
@@ -136,6 +121,25 @@ orderedMap₂ {n = suc zero} {P} f ω = tt
 orderedMap₂ {n = suc (suc n)} {P} f ω = (ω .fst) , (orderedMap₂ f (ω .snd))
 
 --------------------------------------------------------------------------------
--- Semantic row operators
+-- Row construction typeclass methods
+
+sing-row : Label → A → Row A
+sing-row ℓ a = 1 , λ { fzero → (ℓ , a) }
+
+instance
+  -- Rows are Minimal Rows
+  emptyRow : ∀ {A} → EmptyRow (Row A)
+  emptyRow .EmptyRow.ε = 0 , λ ()
+
+  singletonRow : ∀ {A} → SingletonRow Label A Row
+  singletonRow .SingletonRow._▷_ ℓ τ = sing-row ℓ τ
+
+  -- And Simple Rows
+  simpleRow : ∀ {A} → SimpleRow Label A Row _×_ 
+  simpleRow .SimpleRow._⨾⨾_ e (n , P) =  
+    suc n , λ { fzero     → e 
+              ; (fsuc x)  → P x }
+
+
 
 

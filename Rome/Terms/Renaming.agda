@@ -1,41 +1,41 @@
 {-# OPTIONS --allow-unsolved-metas #-}
-module ROmega.Terms.Renaming where
+module Rome.Terms.Renaming where
 
-open import ROmega.Prelude
+open import Rome.Prelude
 
-open import ROmega.Kinds.Syntax
-open import ROmega.Kinds.GVars
+open import Rome.Kinds.Syntax
+open import Rome.Kinds.GVars
 
-open import ROmega.Types.Syntax
-open import ROmega.Types.SynAna
-open import ROmega.Types.Renaming 
-open import ROmega.Types.Substitution
-open import ROmega.Types.Properties.Renaming
+open import Rome.Types.Syntax
+open import Rome.Types.SynAna
+open import Rome.Types.Renaming 
+open import Rome.Types.Substitution
+open import Rome.Types.Properties.Renaming
 
-open import ROmega.NormalTypes.Syntax
-open import ROmega.NormalTypes.SynAna0
-open import ROmega.NormalTypes.SynAna
-open import ROmega.NormalTypes.Renaming
-open import ROmega.NormalTypes.Substitution
-open import ROmega.NormalTypes.Properties.Renaming
-open import ROmega.NormalTypes.Properties.Substitution
--- open import ROmega.Rewrites.NormalTypes
+open import Rome.NormalTypes.Syntax
+open import Rome.NormalTypes.SynAna0
+open import Rome.NormalTypes.SynAna
+open import Rome.NormalTypes.Renaming
+open import Rome.NormalTypes.Substitution
+open import Rome.NormalTypes.Properties.Renaming
+open import Rome.NormalTypes.Properties.Substitution
+-- open import Rome.Rewrites.NormalTypes
 
-open import ROmega.NbE.Syntax
-open import ROmega.NbE.Normalization
-open import ROmega.NbE.Renaming
+open import Rome.NbE.Syntax
+open import Rome.NbE.Normalization
+open import Rome.NbE.Renaming
 
 
-open import ROmega.Types.Equivalence
-open import ROmega.Types.Properties.Equivalence
+open import Rome.Types.Equivalence
+open import Rome.Types.Properties.Equivalence
 
-open import ROmega.Types.Renaming
+open import Rome.Types.Renaming
 
-open import ROmega.Terms.Syntax
+open import Rome.Terms.Syntax
 
-open import ROmega.Metatheory.NbE.Soundness
-open import ROmega.Metatheory.NbE.Consistency
-open import ROmega.Metatheory.NbE.Stability
+open import Rome.Metatheory.NbE.Soundness
+open import Rome.Metatheory.NbE.Consistency
+open import Rome.Metatheory.NbE.Stability
 
 
 

@@ -252,6 +252,27 @@ ordered-∖s {xs = (l , τ) ∷ (l' , τ') ∷ xs} {ys} (l<l' , oxs) | no p with
 ... | yes q | ih = ordered-∖s-cons (ordered-swap l<l' oxs)
 
 --------------------------------------------------------------------------------
+-- Row literals as row monoids
+
+instance
+  -- Row literals are MinimalRows
+  emptyLiteral : ∀ {A} → EmptyRow (RowLiteral A)
+  emptyLiteral .EmptyRow.ε = []
+
+  singletonLiteral : ∀ {A} → SingletonRow Label A RowLiteral 
+  singletonLiteral .SingletonRow._▷_ ℓ τ = [ (ℓ , τ) ]
+
+  simpleLiteral : ∀ {A} → SimpleRow Label A RowLiteral _×_
+  simpleLiteral .SimpleRow._⨾⨾_ = _∷_
+
+  -- Type Δ R[ κ ] is a MinimalRow
+  emptyType : EmptyRow (Type Δ R[ κ ])
+  emptyType .EmptyRow.ε = ⦅ [] ⦆ tt
+
+  singletonType : SingletonRow (Type Δ L) (Type Δ κ) (const (Type Δ R[ κ ]))
+  singletonType .SingletonRow._▷_ l τ = l ▹ τ
+
+--------------------------------------------------------------------------------
 -- Admissable constants
 
 -- for partial application of infix fmap.

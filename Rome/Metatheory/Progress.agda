@@ -1,16 +1,16 @@
 {-# OPTIONS --allow-unsolved-metas #-}
-module ROmega.Metatheory.Progress where
+module Rome.Metatheory.Progress where
 
-open import ROmega.Prelude
-open import ROmega.Kinds
-open import ROmega.Types
-open import ROmega.NormalTypes
-open import ROmega.NbE 
-import ROmega.NormalTypes.Syntax as NTypes
-open import ROmega.NormalTypes.Properties
-open import ROmega.Terms
-open import ROmega.Terms.GVars
-open import ROmega.Semantics.Reduction
+open import Rome.Prelude
+open import Rome.Kinds
+open import Rome.Types
+open import Rome.NormalTypes
+open import Rome.NbE 
+import Rome.NormalTypes.Syntax as NTypes
+open import Rome.NormalTypes.Properties
+open import Rome.Terms
+open import Rome.Terms.GVars
+open import Rome.Semantics.Reduction
 
 
 --------------------------------------------------------------------------------

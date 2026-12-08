@@ -1,30 +1,30 @@
 -- #TODO[Add safe flag back once holes are filled]
 -- {-# OPTIONS --safe #-}
 
-module ROmega.Terms.Syntax where
+module Rome.Terms.Syntax where
 
-open import ROmega.Prelude
-open import ROmega.Kinds.Syntax
-open import ROmega.Kinds.GVars
+open import Rome.Prelude
+open import Rome.Kinds.Syntax
+open import Rome.Kinds.GVars
 
-open import ROmega.Types.Syntax
-open import ROmega.Types.Substitution
-open import ROmega.Types.Renaming
-open import ROmega.Types.SynAna
+open import Rome.Types.Syntax
+open import Rome.Types.Substitution
+open import Rome.Types.Renaming
+open import Rome.Types.SynAna
 
 
-open import ROmega.Types.Equivalence
+open import Rome.Types.Equivalence
 
-open import ROmega.NormalTypes.Syntax
-open import ROmega.NormalTypes.Renaming
-open import ROmega.NormalTypes.Substitution
-open import ROmega.NormalTypes.Properties.Substitution
-open import ROmega.NbE.Normalization
-open import ROmega.NormalTypes.SynAna0
-open import ROmega.NormalTypes.SynAna
+open import Rome.NormalTypes.Syntax
+open import Rome.NormalTypes.Renaming
+open import Rome.NormalTypes.Substitution
+open import Rome.NormalTypes.Properties.Substitution
+open import Rome.NbE.Normalization
+open import Rome.NormalTypes.SynAna0
+open import Rome.NormalTypes.SynAna
 
-open import ROmega.Metatheory.NbE.Soundness
-open import ROmega.Metatheory.NbE.Stability
+open import Rome.Metatheory.NbE.Soundness
+open import Rome.Metatheory.NbE.Stability
 
 --------------------------------------------------------------------------------
 -- First define Environments mapping Variables to predicates and types

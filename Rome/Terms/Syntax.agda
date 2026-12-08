@@ -1,50 +1,48 @@
 -- #TODO[Add safe flag back once holes are filled]
 -- {-# OPTIONS --safe #-}
 
-module ROmega.Terms.Syntax where
+module Rome.Terms.Syntax where
 
-open import ROmega.Prelude
-open import ROmega.Kinds.Syntax
-open import ROmega.Kinds.GVars
+open import Rome.Prelude
+open import Rome.Kinds.Syntax
+open import Rome.Kinds.GVars
 
-open import ROmega.Types.Syntax
-open import ROmega.Types.Substitution
-open import ROmega.Types.Renaming
-open import ROmega.Types.SynAna
+open import Rome.Types.Syntax
+open import Rome.Types.Substitution
+open import Rome.Types.Renaming
 
 
-open import ROmega.Types.Equivalence
+open import Rome.Types.Equivalence
 
-open import ROmega.NormalTypes.Syntax
-open import ROmega.NormalTypes.Renaming
-open import ROmega.NormalTypes.Substitution
-open import ROmega.NormalTypes.Properties.Substitution
-open import ROmega.NbE.Normalization
-open import ROmega.NormalTypes.SynAna0
-open import ROmega.NormalTypes.SynAna
+open import Rome.NormalTypes.Syntax
+open import Rome.NormalTypes.Renaming
+open import Rome.NormalTypes.Substitution
+open import Rome.NormalTypes.Properties.Substitution
+open import Rome.NbE.Normalization
+open import Rome.NormalTypes.SynAna
 
-open import ROmega.Metatheory.NbE.Soundness
-open import ROmega.Metatheory.NbE.Stability
+open import Rome.Metatheory.Soundness
+open import Rome.Metatheory.Stability
 
 --------------------------------------------------------------------------------
 -- First define Environments mapping Variables to predicates and types
 
 data Env : KEnv → Level → Set where
-  ∅ : Env (∅ {lzero}) lzero
-  _,_  : Env Δ ιΓ → NormalType Δ (★ {ι}) → Env Δ (ιΓ ⊔ ι)
-  _,,_ : Env Δ ιΓ → (κ : Kind ικ) → Env (Δ ,, κ) (ιΓ ⊔ lsuc ικ)
-  _,,,_ : ∀ {κ : Kind ικ} → Env Δ ιΓ → NormalPred Δ R[ κ ] → Env Δ (ιΓ ⊔ lsuc ικ)
+  ∅ : Env ∅
+  _,_  : Env Δ → NormalType Δ ★ → Env Δ
+  _,,_ : Env Δ → (κ : Kind) → Env (Δ , κ)
+  _,,,_ : Env Δ → Pred (NormalType Δ R[ κ ]) → Env Δ
 
 private
   variable
-    Γ Γ₁ Γ₂ Γ₃ : Env Δ ιΓ
+    Γ Γ₁ Γ₂ Γ₃ : Env Δ
     τ τ₁ τ₂  : NormalType Δ ★
     υ υ₁ υ₂  : NormalType Δ ★
     l l₁ l₂    : NeutralType Δ L
     ρ ρ₁ ρ₂ ρ₃ : NormalType Δ R[ κ ]
-    π π₁ π₂ π₃ : NormalPred Δ R[ κ ]
+    π π₁ π₂ π₃ : Pred (NormalType Δ R[ κ ])
 
-data PVar : Env Δ ιΓ → NormalPred Δ κ → Set where
+data PVar : Env Δ → Pred (NormalType Δ R[ κ ]) → Set where
   Z : PVar (Γ ,,, π) π
   S : PVar Γ π₁  → PVar (Γ ,,, π₂) π₁
   T : PVar Γ π → PVar (Γ , τ) π 
@@ -59,7 +57,7 @@ data Var : Env Δ ιΓ → NormalType Δ (★ {ι}) → Set where
 --------------------------------------------------------------------------------
 -- EntailmEvidence relation on predicates 
       
-data Evidence {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ)  : NormalPred Δ R[ κ ] → Set where 
+data Evidence {Δ : KEnv} (Γ : Env Δ)  : Pred (NormalType Δ R[ κ ]) → Set where 
   n-var : 
         PVar Γ π → 
         -----------
@@ -82,7 +80,7 @@ data Evidence {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ)  : NormalPred Δ R[ κ ] → S
           zs ⊆[ xs ⊹ ys ]  → 
           xs ＃ ys → 
           --------------------------------------------
-          Evidence Γ ((⦅ xs ⦆ ωxs) ∙ (⦅ ys ⦆ ωys) ~ (⦅ zs ⦆ ωzs))
+          Evidence Γ ((⦅ xs ⦆ ωxs) · (⦅ ys ⦆ ωys) ~ (⦅ zs ⦆ ωzs))
   n-refl :  
           --------------
           Evidence Γ (ρ₁ ≲ ρ₁)
@@ -93,24 +91,24 @@ data Evidence {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ)  : NormalPred Δ R[ κ ] → S
           Evidence Γ (ρ₁ ≲ ρ₃)
 
   n-plusL≲ : 
-        Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃) →
+        Evidence Γ (ρ₁ · ρ₂ ~ ρ₃) →
         ---------------------
         Evidence Γ (ρ₁ ≲ ρ₃)
 
   n-plusR≲ : 
-        Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃) →
+        Evidence Γ (ρ₁ · ρ₂ ~ ρ₃) →
         ---------------------
         Evidence Γ (ρ₂ ≲ ρ₃)
 
   n-emptyR : 
              
         -------------------------
-        Evidence Γ (ρ ∙ ε ~ ρ)
+        Evidence Γ (ρ · ε ~ ρ)
 
   n-emptyL : 
 
         -------------------------
-        Evidence Γ (ε ∙ ρ ~ ρ)  
+        Evidence Γ (ε · ρ ~ ρ)  
 
   n-map≲ : ∀ {ρ₁ ρ₂ : NormalType Δ R[ κ₁ ]}
                {F : NormalType Δ (κ₁ `→ κ₂)} →
@@ -127,19 +125,19 @@ data Evidence {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ)  : NormalPred Δ R[ κ ] → S
                
                {F : NormalType Δ (κ₁ `→ κ₂)} →
 
-             Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃) →
+             Evidence Γ (ρ₁ · ρ₂ ~ ρ₃) →
              {x y z : NormalType Δ R[ κ₂ ]} → 
              x ≡ (F $' ρ₁) → 
              y ≡ F $' ρ₂ → 
              z ≡ F $' ρ₃ → 
              ---------------------------------
-             Evidence Γ (x ∙ y ~ z)
+             Evidence Γ (x · y ~ z)
 
   n-complR-inert : ∀ {nsr : True (notSimpleRows? ρ₂ ρ₁)} → 
     
              Evidence Γ (ρ₁ ≲ ρ₂) → 
              ----------------------
-             Evidence Γ (ρ₁ ∙ ((ρ₂ ∖ ρ₁) {nsr}) ~ ρ₂)
+             Evidence Γ (ρ₁ · ((ρ₂ ∖ ρ₁) {nsr}) ~ ρ₂)
 
   n-complR :  ∀ {xs ys : RowLiteral (NormalType Δ κ)} → 
                   {ωxs : True (ordered? xs)} 
@@ -148,13 +146,13 @@ data Evidence {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ)  : NormalPred Δ R[ κ ] → S
     
              Evidence Γ (⦅ xs ⦆ ωxs ≲ ⦅ ys ⦆ ωys) → 
              ----------------------
-             Evidence Γ (⦅ xs ⦆ ωxs ∙ ⦅ ys ∖s xs ⦆ ωzs ~ ⦅ ys ⦆ ωys)
+             Evidence Γ (⦅ xs ⦆ ωxs · ⦅ ys ∖s xs ⦆ ωzs ~ ⦅ ys ⦆ ωys)
 
   n-complL-inert : ∀ {nsr : True (notSimpleRows? ρ₂ ρ₁)} → 
     
              Evidence Γ (ρ₁ ≲ ρ₂) → 
              ----------------------
-             Evidence Γ (((ρ₂ ∖ ρ₁) {nsr}) ∙ ρ₁ ~ ρ₂)
+             Evidence Γ (((ρ₂ ∖ ρ₁) {nsr}) · ρ₁ ~ ρ₂)
 
   n-complL :  ∀ {xs ys : RowLiteral (NormalType Δ κ)} → 
                   {ωxs : True (ordered? xs)} 
@@ -163,13 +161,13 @@ data Evidence {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ)  : NormalPred Δ R[ κ ] → S
     
              Evidence Γ (⦅ xs ⦆ ωxs ≲ ⦅ ys ⦆ ωys) → 
              ----------------------
-             Evidence Γ (⦅ ys ∖s xs ⦆ ωzs ∙ ⦅ xs ⦆ ωxs ~ ⦅ ys ⦆ ωys)
+             Evidence Γ (⦅ ys ∖s xs ⦆ ωzs · ⦅ xs ⦆ ωxs ~ ⦅ ys ⦆ ωys)
   cast : π₁ ≡ π₂ → 
          Evidence Γ π₁ → 
          ----------------- 
          Evidence Γ π₂          
 
-data EvidenceValue  {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ) : (π : NormalPred Δ R[ κ ]) → Evidence Γ π → Set where 
+data EvidenceValue  {Δ : KEnv} (Γ : Env Δ) : (π : Pred (NormalType Δ R[ κ ])) → Evidence Γ π → Set where 
 
   n-incl :  ∀ {xs ys : RowLiteral (NormalType Δ κ)} → 
            {ωxs : True (ordered? xs)} 
@@ -189,17 +187,17 @@ data EvidenceValue  {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ) : (π : NormalPred Δ R[
           (dsj : xs ＃ ys) → 
           --------------------------------------------------------------------
 
-          EvidenceValue Γ ((⦅ xs ⦆ ωxs) ∙ (⦅ ys ⦆ ωys) ~ (⦅ zs ⦆ ωzs)) (n-plus i₁ i₂ i₃ dsj)
+          EvidenceValue Γ ((⦅ xs ⦆ ωxs) · (⦅ ys ⦆ ωys) ~ (⦅ zs ⦆ ωzs)) (n-plus i₁ i₂ i₃ dsj)
 
           
 
 --------------------------------------------------------------------------------
 -- Mutually inductive terms, values, records, and record values
 
-data Term {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ) : NormalType Δ (★ {ι}) → Set
-data Value {Δ : KEnv ιΔ}  {Γ : Env Δ ιΓ} : ∀ {τ : NormalType Δ (★ {ι})} → Term Γ τ → Set
-data Record {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ) : RowLiteral (NormalType Δ (★ {ι})) → Set
-data RecordValue {Δ : KEnv ιΔ} (Γ : Env Δ ιΓ) : (xs : RowLiteral (NormalType Δ (★ {ι}))) → Record Γ xs → Set 
+data Term {Δ : KEnv} (Γ : Env Δ) : NormalType Δ (★ {ι}) → Set
+data Value {Δ : KEnv}  {Γ : Env Δ} : ∀ {τ : NormalType Δ (★ {ι})} → Term Γ τ → Set
+data Record {Δ : KEnv} (Γ : Env Δ) : RowLiteral (NormalType Δ (★ {ι})) → Set
+data RecordValue {Δ : KEnv} (Γ : Env Δ) : (xs : RowLiteral (NormalType Δ (★ {ι}))) → Record Γ xs → Set 
 
 --------------------------------------------------------------------------------
 -- Terms, indexed by normal forms
@@ -247,7 +245,7 @@ data Term {Δ = Δ} Γ   where
        --------------
        Term Γ (π ⇒ τ)
 
-  _·⟨_⟩ : ∀ {π : NormalPred Δ R[ κ ]} {τ : NormalType Δ (★ {ι})} → 
+  _·⟨_⟩ : ∀ {π : Pred (NormalType Δ R[ κ ])} {τ : NormalType Δ (★ {ι})} → 
   
         Term Γ (π ⇒ τ) →
         Evidence Γ π → 
@@ -297,7 +295,7 @@ data Term {Δ = Δ} Γ   where
   
   _⊹_ : 
 
-       (M₁ : Term Γ (Π ρ₁)) → (M₂ : Term Γ (Π ρ₂)) → Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃) → 
+       (M₁ : Term Γ (Π ρ₁)) → (M₂ : Term Γ (Π ρ₂)) → Evidence Γ (ρ₁ · ρ₂ ~ ρ₃) → 
        ---------------------------------------------------------------------
        Term Γ (Π ρ₃)
 
@@ -374,7 +372,7 @@ data Term {Δ = Δ} Γ   where
        
   _▿_ : 
 
-       (M₁ : Term Γ (Σ ρ₁ `→ τ)) → (M₂ : Term Γ (Σ ρ₂ `→ τ)) → Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃) → 
+       (M₁ : Term Γ (Σ ρ₁ `→ τ)) → (M₂ : Term Γ (Σ ρ₂ `→ τ)) → Evidence Γ (ρ₁ · ρ₂ ~ ρ₃) → 
        ---------------------------------------------------------------------
        Term Γ (Σ ρ₃ `→ τ)
 
@@ -505,7 +503,7 @@ data Value {Δ = Δ} {Γ} where
           Value (ana₀ ρ τ M)
 
   V-▿  : 
-           {e : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)} 
+           {e : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)} 
            (M : Term Γ (Σ ρ₁ `→ τ)) (N : Term Γ (Σ ρ₂ `→ τ)) → 
 
             Value M → Value N → 
@@ -629,13 +627,13 @@ convVar = tr (Var _)
 convVar-≡ₜ : ∀ {τ₁ τ₂ : Type Δ (★ {ι})} → τ₁ ≡ₜ τ₂ → Var Γ (⇓ τ₁) → Var Γ (⇓ τ₂)
 convVar-≡ₜ eq x = convVar (soundness eq) x 
 
-convPVar : ∀ {π₁ π₂ : NormalPred Δ R[ κ ]} → π₁ ≡ π₂ → PVar Γ π₁ → PVar Γ π₂
+convPVar : ∀ {π₁ π₂ : Pred (NormalType Δ R[ κ ])} → π₁ ≡ π₂ → PVar Γ π₁ → PVar Γ π₂
 convPVar = tr (PVar _)
 
 conv : ∀ {τ₁ τ₂ : NormalType Δ (★ {ι})} → τ₁ ≡ τ₂ → Term Γ τ₁ → Term Γ τ₂
 conv = tr (Term _)
 
-convEnt : ∀ {π₁ π₂ : NormalPred Δ R[ κ ]} → π₁ ≡ π₂ → Evidence Γ π₁ → Evidence Γ π₂
+convEnt : ∀ {π₁ π₂ : Pred (NormalType Δ R[ κ ])} → π₁ ≡ π₂ → Evidence Γ π₁ → Evidence Γ π₂
 convEnt = tr (Evidence _)
 
 conv-≡ₜ⇓ : ∀ {τ₁ τ₂ : Type Δ (★ {ι})} → τ₁ ≡ₜ τ₂ → Term Γ (⇓ τ₁) → Term Γ (⇓ τ₂)
@@ -649,7 +647,7 @@ conv-≡ₜ⇑ {τ₁ = τ₁} {τ₂} eq = conv (stability τ₁ ⁻¹ ○ soun
 --------------------------------------------------------------------------------
 -- conversions can be removed under heterogeneous equality
 
-conv-removable : ∀ {Γ : Env Δ ιΓ} {τ₁ τ₂ : NormalType Δ (★ {ι})} → 
+conv-removable : ∀ {Γ : Env Δ} {τ₁ τ₂ : NormalType Δ (★ {ι})} → 
                    (eq : τ₁ ≡ τ₂) → (M : Term Γ τ₁) → conv eq M ≅ M
 conv-removable = ≡-subst-removable (Term _)
 

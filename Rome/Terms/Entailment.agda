@@ -1,28 +1,28 @@
 -- #TODO[Add safe flag back once holes are filled]
 -- {-# OPTIONS --safe #-}
 
-module ROmega.Terms.Entailment where
+module Rome.Terms.Entailment where
 
-open import ROmega.Prelude
-open import ROmega.Kinds.Syntax
-open import ROmega.Kinds.GVars
+open import Rome.Prelude
+open import Rome.Kinds.Syntax
+open import Rome.Kinds.GVars
 
-open import ROmega.Types.Syntax
+open import Rome.Types.Syntax
 
-open import ROmega.Types.Equivalence
+open import Rome.Types.Equivalence
 
-open import ROmega.NormalTypes.Syntax
-open import ROmega.NormalTypes.Renaming
-open import ROmega.NormalTypes.Substitution
-open import ROmega.NormalTypes.Properties.Substitution
-open import ROmega.NbE.Normalization
+open import Rome.NormalTypes.Syntax
+open import Rome.NormalTypes.Renaming
+open import Rome.NormalTypes.Substitution
+open import Rome.NormalTypes.Properties.Substitution
+open import Rome.NbE.Normalization
 
-open import ROmega.Metatheory.NbE.Consistency
-open import ROmega.Metatheory.NbE.Soundness
-open import ROmega.Metatheory.NbE.Stability
+open import Rome.Metatheory.NbE.Consistency
+open import Rome.Metatheory.NbE.Soundness
+open import Rome.Metatheory.NbE.Stability
 
-open import ROmega.Terms.Syntax
-open import ROmega.Terms.GVars
+open import Rome.Terms.Syntax
+open import Rome.Terms.GVars
 
 
 

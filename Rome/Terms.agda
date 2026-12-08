@@ -1,9 +1,9 @@
 -- #TODO[Add safe flag back once holes are filled]
 -- {-# OPTIONS --safe #-}
-module ROmega.Terms where 
+module Rome.Terms where 
 
-open import ROmega.Terms.Syntax public 
-open import ROmega.Terms.GVars public 
-open import ROmega.Terms.Renaming public 
-open import ROmega.Terms.Substitution public 
-open import ROmega.Terms.Entailment public 
+open import Rome.Terms.Syntax public 
+open import Rome.Terms.GVars public 
+open import Rome.Terms.Renaming public 
+open import Rome.Terms.Substitution public 
+open import Rome.Terms.Entailment public 

@@ -460,14 +460,20 @@ instance
 --------------------------------------------------------------------------------
 -- row "constructors"
 
-εNF : NormalType Δ R[ κ ]
-εNF = ⦅ [] ⦆ tt
 _▹ᴸ_ : Label → NormalType Δ κ → NormalType Δ R[ κ ] 
 l ▹ᴸ τ = ⦅ [ (l , τ) ] ⦆ tt
 
-_▷_ : NormalType Δ L → NormalType Δ κ → NormalType Δ R[ κ ]
-ne n ▷ τ =  n ▹ⁿ τ
-lab l ▷ τ = l ▹ᴸ τ 
+instance
+  -- NormalType Δ R[ κ ] is a MinimalRow
+  emptyNormal : EmptyRow (NormalType Δ R[ κ ])
+  emptyNormal .EmptyRow.ε = ⦅ [] ⦆ tt
+
+  singletonNormal : SingletonRow 
+                      (NormalType Δ L) 
+                      (NormalType Δ κ) 
+                      (const (NormalType Δ R[ κ ]))
+  singletonNormal .SingletonRow._▷_ (ne ν) τ = ν ▹ⁿ τ 
+  singletonNormal .SingletonRow._▷_ (lab ℓ) τ = ℓ ▹ᴸ τ
 
 --------------------------------------------------------------------------------
 -- Admissable constants

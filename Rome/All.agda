@@ -31,6 +31,11 @@ open import Rome.NormalTypes.Properties
 open import Rome.NbE
 
 --------------------------------------------------------------------------------
+-- Terms
+
+open import Rome.Terms
+
+--------------------------------------------------------------------------------
 -- Metatheory
 
 open import Rome.Metatheory

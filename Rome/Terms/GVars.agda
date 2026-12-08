@@ -1,12 +1,12 @@
 -- #TODO[Add safe flag back once holes are filled]
 -- {-# OPTIONS --safe #-}
 
-module ROmega.Terms.GVars where
+module Rome.Terms.GVars where
 
-open import ROmega.Kinds.Syntax
-open import ROmega.Kinds.GVars public
-open import ROmega.Terms.Syntax
-open import ROmega.NormalTypes.Syntax
+open import Rome.Kinds.Syntax
+open import Rome.Kinds.GVars public
+open import Rome.Terms.Syntax
+open import Rome.NormalTypes.Syntax
 
 variable
   Γ Γ₁ Γ₂ Γ₃ : Env Δ ιΓ
