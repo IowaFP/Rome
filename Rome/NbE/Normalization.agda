@@ -232,7 +232,7 @@ f ⟨?⟩ a = apply a ⟨$⟩ f
 record Xi : Set where 
   field
     Ξ★ : ∀ {Δ : KEnv} → NormalType Δ R[ ★ ] → NormalType Δ ★
-    ren-★ : ∀ {Δ₁ : KEnv} (ρ : Renaming Δ₁ Δ₂) → (τ : NormalType Δ₁ R[ ★ ]) → ren ρ (Ξ★ τ) ≡  Ξ★ (ren ρ τ)
+    ren-★ : ∀ {Δ₁ : KEnv} (ρ : Renamingₜ Δ₁ Δ₂) → (τ : NormalType Δ₁ R[ ★ ]) → ren ρ (Ξ★ τ) ≡  Ξ★ (ren ρ τ)
 
 open Xi
 ξ : ∀ {Δ : KEnv} → Xi → SemType Δ R[ κ ] → SemType Δ κ 

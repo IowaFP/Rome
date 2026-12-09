@@ -6,7 +6,7 @@ open import Rome.Kinds.Syntax
 open import Rome.Kinds.GVars
 
 open import Rome.Types.Syntax
-open import Rome.Types.Renaming using (liftₜ ; Renaming)
+open import Rome.Types.Renaming using (liftₜ ; Renamingₜ)
 
 open import Rome.NormalTypes.Syntax
 open import Rome.NormalTypes.Renaming
@@ -57,7 +57,7 @@ notRowLiterals? : {Δ : KEnv} {𝒯 : KEnv → Set} →
                   Dec (NotRowLiteral ρ₂ or NotRowLiteral ρ₁)
 
 data SemRow Δ 𝒯 where
-  _$_ : (φ : ∀  {Δ' : KEnv} → Renaming Δ Δ' → NeutralType Δ' κ₁ → 𝒯 Δ') → 
+  _$_ : (φ : ∀  {Δ' : KEnv} → Renamingₜ Δ Δ' → NeutralType Δ' κ₁ → 𝒯 Δ') → 
           NeutralType Δ R[ κ₁ ] → 
           SemRow Δ 𝒯 R[ κ₂ ]
   _▹_ : ∀ {κ : Kind} → NeutralType Δ L → 𝒯 Δ → SemRow Δ 𝒯 R[ κ ]
@@ -86,7 +86,7 @@ SemType : KEnv → Kind → Set
 SemType Δ ★          = NormalType Δ ★
 SemType Δ L           = NormalType Δ L
 SemType Δ₁ (κ₁ `→ κ₂) = 
-  ∀ {Δ₂ : KEnv} → (r : Renaming Δ₁ Δ₂) (v : SemType Δ₂ κ₁) → SemType Δ₂ κ₂
+  ∀ {Δ₂ : KEnv} → (r : Renamingₜ Δ₁ Δ₂) (v : SemType Δ₂ κ₁) → SemType Δ₂ κ₂
 SemType Δ₁ R[ κ ]      =  SemRow Δ₁ (λ Δ₂ → SemType Δ₂ κ) R[ κ ] 
 
 --------------------------------------------------------------------------------
@@ -95,9 +95,9 @@ SemType Δ₁ R[ κ ]      =  SemRow Δ₁ (λ Δ₂ → SemType Δ₂ κ) R[ κ
 KripkeFunction : KEnv → Kind → Kind → Set
 KripkeFunctionNE : KEnv → Kind → Kind → Set
 KripkeFunction Δ₁ κ₁ κ₂ =  
-  ∀ {Δ₂ : KEnv} → Renaming Δ₁ Δ₂ → SemType Δ₂ κ₁ → SemType Δ₂ κ₂
+  ∀ {Δ₂ : KEnv} → Renamingₜ Δ₁ Δ₂ → SemType Δ₂ κ₁ → SemType Δ₂ κ₂
 KripkeFunctionNE Δ₁ κ₁ κ₂ =  
-  ∀ {Δ₂ : KEnv} → Renaming Δ₁ Δ₂ → NeutralType Δ₂ κ₁ → SemType Δ₂ κ₂
+  ∀ {Δ₂ : KEnv} → Renamingₜ Δ₁ Δ₂ → NeutralType Δ₂ κ₁ → SemType Δ₂ κ₂
 
 --------------------------------------------------------------------------------
 -- Truncating a row preserves ordering

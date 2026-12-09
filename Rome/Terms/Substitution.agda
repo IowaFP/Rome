@@ -43,16 +43,16 @@ open import Rome.Terms.Renaming
 -- Term and entailmEvidence substitutions
                            
 TermSubstitution EvidenceSubstitution : ∀ {ιΓ₁} {ιΓ₂} {Δ₁ : KEnv ιΔ₁} {Δ₂ : KEnv ιΔ₂} 
-               (Γ₁ : Env Δ₁ ιΓ₁) (Γ₂ : Env Δ₂ ιΓ₂) → 
+               (Γ₁ : Env Δ₁) → 
                SubstitutionₜNF Δ₁ Δ₂ → Set
-TermSubstitution Γ₁ Γ₂ σ = ∀ {ι} {τ : NormalType _ (★ {ι})} → Var Γ₁ τ → Term Γ₂ (subₜNF σ τ)
+TermSubstitution Γ₁ Γ₂ σ = ∀ {ι} {τ : NormalType _ ★} → Var Γ₁ τ → Term Γ₂ (subₜNF σ τ)
 
-EvidenceSubstitution Γ₁ Γ₂ σ = ∀ {ικ}{κ : Kind ικ} {π : NormalPred _ R[ κ ]} → 
+EvidenceSubstitution Γ₁ Γ₂ σ = ∀ {ικ}{κ : Kind} {π : Pred (NormalType _ R[ κ ])} → 
                                PVar Γ₁ π → Evidence Γ₂ (subPredₜNF σ π)
 
 record Substitution 
-  (Γ₁ : Env Δ₁ ιΓ₁) 
-  (Γ₂ : Env Δ₂ ιΓ₂) 
+  (Γ₁ : Env Δ₁) 
+  (Γ₂ : Env Δ₂) 
   (σ : SubstitutionₜNF Δ₁ Δ₂) : Set where 
   constructor _,_ 
   field 
@@ -82,13 +82,13 @@ lifts {σ = σ} (σₜ , σₑ) .terms (K {τ = τ} v) = conv (↻-weakenₜNF-s
 lifts {σ = σ} (σₜ , σₑ) .entailments (K v) = convEnt (↻-weakenPredₜNF-subPredₜNF σ _) (weakenEntByKind (σₑ v))
 
 liftsType : ∀ {σ : SubstitutionₜNF _ _} →
-        Substitution Γ₁ Γ₂ σ → {τ : NormalType _ (★ {ι})} → Substitution (Γ₁ , τ) (Γ₂ , subₜNF σ τ) σ
+        Substitution Γ₁ Γ₂ σ → {τ : NormalType _ ★} → Substitution (Γ₁ , τ) (Γ₂ , subₜNF σ τ) σ
 liftsType (σₜ , σₑ) .terms Z     =  ` Z 
 liftsType (σₜ , σₑ) .terms (S x) =  weakenTermByType (σₜ x)
 liftsType (σₜ , σₑ) .entailments (T x) = weakenEntByType (σₑ x)
 
 liftsPred : ∀ {σ : SubstitutionₜNF _ _} →
-            Substitution Γ₁ Γ₂ σ → {π : NormalPred _ R[ κ ]} → Substitution (Γ₁ ,,, π) (Γ₂ ,,, subPredₜNF σ π) σ
+            Substitution Γ₁ Γ₂ σ → {π : Pred (NormalType _ R[ κ ])} → Substitution (Γ₁ ,,, π) (Γ₂ ,,, subPredₜNF σ π) σ
 liftsPred (σₜ , σₑ) .terms (P x) = weakenTermByPred (σₜ x)
 liftsPred (σₜ , σₑ) .entailments Z = n-var Z 
 liftsPred (σₜ , σₑ) .entailments (S v) = weakenEntByPred (σₑ v)
@@ -103,7 +103,7 @@ First, we need to show that
 which then reduces the goal to
   reify (eval (⇑ (η-norm (` Z))) (lifte (lifte idEnv))
 At which point we have the following (poorly named) identity:
-  weaken-⇓ : ∀ {κ' : Kind ικ'}(τ : Type (Δ₁ ,, κ') κ) → 
+  weaken-⇓ : ∀ {κ' : Kind}(τ : Type (Δ₁ ,, κ') κ) → 
                   ⇓ τ ≡ reify (eval τ (lifte idEnv))
 And, just as well, we should ahve that
   ⇓ τ ≡ reify (eval τ (lifte (lifte idEnv)))
@@ -114,7 +114,7 @@ From there, stability tells us that
   ⇓ (⇑ (η-norm (` Z))) ≡ η-norm (` Z)
 which completes the proof.
 -}
-baddie : (κ : Kind ικ) (σ : SubstitutionₜNF Δ₁ Δ₂) → 
+baddie : (κ : Kind) (σ : SubstitutionₜNF Δ₁ Δ₂) → 
          reify 
            (eval 
              (subₜ (liftsₜ (liftsₜ {κ = L {ℓ}} (⇑ ∘ σ))) (⇑ (η-norm (` {κ = κ} Z)))) 
@@ -134,10 +134,10 @@ sub : {σ : SubstitutionₜNF Δ₁ Δ₂} →
       Term Γ₂ (subₜNF σ τ)
 subEvidence : {σ : SubstitutionₜNF Δ₁ Δ₂} → 
               Substitution Γ₁ Γ₂ σ  → 
-              {π : NormalPred Δ₁ R[ κ ]} → 
+              {π : Pred (NormalType Δ₁ R[ κ ])} → 
               Evidence Γ₁ π → 
               Evidence Γ₂ (subPredₜNF σ π)
-subRecord : {xs : RowLiteral (NormalType Δ₁ (★ {ι}))}
+subRecord : {xs : RowLiteral (NormalType Δ₁ ★)}
             {σ : SubstitutionₜNF Δ₁ Δ₂}
             (s : Substitution Γ₁ Γ₂ σ) → 
             Record Γ₁ xs →
@@ -268,7 +268,7 @@ subEvidence {σ = σ} s (n-complR-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) with ev
 ... | r₂ ∖ r₃ | r₁ ∖ r₄ | ih = n-complR-inert ih
 ... | row (n , Ρ) ω₄ | row (m , Q) ω₃ | ih = 
   convEnt 
-    (ap₃ _∙_~_ 
+    (ap₃ _·_~_ 
       refl
       (cong-⦅⦆ 
         {wf₁ = fromWitness (ordered-∖s (reifyRowOrdered _ ω₄))} 
@@ -293,7 +293,7 @@ subEvidence {σ = σ} s (n-complL-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) with ev
 ... | r₂ ∖ r₃ | r₁ ∖ r₄ | ih = n-complL-inert ih
 ... | row (n , Ρ) ω₄ | row (m , Q) ω₃ | ih = 
   convEnt 
-    (ap₃ _∙_~_ 
+    (ap₃ _·_~_ 
       (cong-⦅⦆ 
         {wf₁ = fromWitness (ordered-∖s (reifyRowOrdered _ ω₄))} 
         (↻-∖s-∖v Ρ Q)) 
@@ -302,7 +302,7 @@ subEvidence {σ = σ} s (n-complL-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) with ev
     (n-complL ih)
 subEvidence {σ = σ} s (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs} e) = 
   convEnt 
-    (ap₃ _∙_~_ 
+    (ap₃ _·_~_ 
       refl 
       (cong-⦅⦆ 
         {wf₁ = fromWitness (ordered-∖s 
@@ -317,7 +317,7 @@ subEvidence {σ = σ} s (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs} e) 
     (n-complR (subEvidence s e))
 subEvidence {σ = σ} s (n-complL {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs} e) = 
   convEnt 
-    (ap₃ _∙_~_ 
+    (ap₃ _·_~_ 
       (cong-⦅⦆ 
         {wf₁ = fromWitness (ordered-∖s 
                (reifyRowOrdered _ (evalRowOrdered (subRowₜ (⇑ ∘ σ) (⇑ρ ys)) idEnv 
@@ -337,7 +337,7 @@ subEvidence {σ = σ} s  (cast e v) = cast (ap (subPredₜNF σ) e) (subEvidence
 
 extendByTerm : {σ : SubstitutionₜNF Δ₁ Δ₂} → 
                Substitution Γ₁ Γ₂ σ → 
-               {τ : NormalType Δ₁ (★ {ι})} → 
+               {τ : NormalType Δ₁ ★} → 
                (M : Term Γ₂ (subₜNF σ τ)) → 
                Substitution (Γ₁ , τ) Γ₂ σ
 extendByTerm (s , p) M .terms Z = M 
@@ -347,7 +347,7 @@ extendByTerm (s , p) M .entailments (T v) = p v
 extendByEvidence : 
          {σ : SubstitutionₜNF Δ₁ Δ₂} → 
          Substitution Γ₁ Γ₂ σ → 
-         {π : NormalPred Δ₁ R[ κ ]} → 
+         {π : Pred (NormalType Δ₁ R[ κ ])} → 
          (e : Evidence Γ₂ (subPredₜNF σ π)) → 
          Substitution (Γ₁ ,,, π) Γ₂ σ
 extendByEvidence (s , p) e .terms (P v) = s v
@@ -404,7 +404,7 @@ _β[_] {τ₂ = τ₂} {τ₁ = τ₁} M N =
 --------------------------------------------------------------------------------
 -- β-reduction of a Term by an entailment
 
-_βπ[_] : ∀ {τ : NormalType Δ (★ {ι})} {π : NormalPred Δ R[ κ ]} → 
+_βπ[_] : ∀ {τ : NormalType Δ ★} {π : Pred (NormalType Δ R[ κ ])} → 
          Term (Γ ,,, π) τ → 
          Evidence Γ π → 
          Term Γ τ
@@ -415,7 +415,7 @@ _βπ[_] {τ = τ} {π} M e =
 --------------------------------------------------------------------------------
 -- β-reduction of a Term by a type
 
-_β·[_] : ∀ {τ₁ : NormalType (Δ ,, κ) (★ {ι})} → 
+_β·[_] : ∀ {τ₁ : NormalType (Δ ,, κ) ★} → 
          Term (Γ ,, κ) τ₁ → (τ₂ : NormalType Δ κ) → Term Γ (τ₁ βₜNF[ τ₂ ])
 M β·[ τ₂ ] =  M [ extendByNormalType idSubstitution τ₂ ] 
    

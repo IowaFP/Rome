@@ -20,20 +20,20 @@ open All using (All)
 --------------------------------------------------------------------------------
 -- Renaming semantic types.
 
-renKripke : Renaming Δ₁ Δ₂ → KripkeFunction Δ₁ κ₁ κ₂ → KripkeFunction Δ₂ κ₁ κ₂
+renKripke : Renamingₜ Δ₁ Δ₂ → KripkeFunction Δ₁ κ₁ κ₂ → KripkeFunction Δ₂ κ₁ κ₂
 renKripke {Δ₁} ρ F {Δ₂} = λ ρ' → F (ρ' ∘ ρ) 
 
-renSem : Renaming Δ₁ Δ₂ → SemType Δ₁ κ → SemType Δ₂ κ
-renRow : Renaming Δ₁ Δ₂ → 
+renSem : Renamingₜ Δ₁ Δ₂ → SemType Δ₁ κ → SemType Δ₂ κ
+renRow : Renamingₜ Δ₁ Δ₂ → 
          Row (SemType Δ₁ κ) → 
          Row (SemType Δ₂ κ)
 
-orderedRenRow : ∀ {n} {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} {P : Fin n → Label × SemType Δ₁ κ} → (r : Renaming Δ₁ Δ₂) → 
+orderedRenRow : ∀ {n} {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} {P : Fin n → Label × SemType Δ₁ κ} → (r : Renamingₜ Δ₁ Δ₂) → 
                 OrderedRow′ n P → OrderedRow′ n (λ i → (P i .fst) , renSem r (P i .snd))
 
-nrRenSem :  ∀ (r : Renaming Δ₁ Δ₂) → (ρ : SemRow Δ₁ (λ Δ' → SemType Δ' κ) R[ κ ]) → 
+nrRenSem :  ∀ (r : Renamingₜ Δ₁ Δ₂) → (ρ : SemRow Δ₁ (λ Δ' → SemType Δ' κ) R[ κ ]) → 
              NotRowLiteral ρ → NotRowLiteral (renSem r ρ)
-nrRenSem' : ∀ (r : Renaming Δ₁ Δ₂) → (ρ₂ ρ₁ : SemRow Δ₁ (λ Δ' → SemType Δ' κ) R[ κ ]) → 
+nrRenSem' : ∀ (r : Renamingₜ Δ₁ Δ₂) → (ρ₂ ρ₁ : SemRow Δ₁ (λ Δ' → SemType Δ' κ) R[ κ ]) → 
              NotRowLiteral ρ₂ or NotRowLiteral ρ₁ → NotRowLiteral (renSem r ρ₂) or NotRowLiteral (renSem r ρ₁)
 
 renSem {κ = ★} r τ = ren r τ

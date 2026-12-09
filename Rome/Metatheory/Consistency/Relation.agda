@@ -64,19 +64,19 @@ ConsistentKripkeNE : Type Δ₁ (κ₁ `→ κ₂) → KripkeFunctionNE Δ₁ κ
 ⟦ x ∷ ρ ⟧≈ᵣ (suc n , P) =  (⟦ x ⟧≈₂ (P fzero)) × ⟦ ρ ⟧≈ᵣ (n , P ∘ fsuc)
 
 ConsistentKripke {Δ₁ = Δ₁} {κ₁ = κ₁} {κ₂ = κ₂} f F =     
-    ∀ {Δ₂ : KEnv} (ρ : Renaming Δ₁ Δ₂) {v V} → 
+    ∀ {Δ₂ : KEnv} (ρ : Renamingₜ Δ₁ Δ₂) {v V} → 
       ⟦ v ⟧≈ V → 
       ⟦ (renₜ ρ f · v) ⟧≈ (renKripke ρ F ⟨·⟩ V)
 
 ConsistentKripkeNE {Δ₁ = Δ₁} {κ₁ = κ₁} {κ₂ = κ₂} f F =     
-    ∀ {Δ₂ : KEnv} (r : Renaming Δ₁ Δ₂) {v V} → 
+    ∀ {Δ₂ : KEnv} (r : Renamingₜ Δ₁ Δ₂) {v V} → 
       ⟦ v ⟧≈ne  V → 
       ⟦ (renₜ r f · v) ⟧≈ (F r V)
 
 --------------------------------------------------------------------------------
 -- Neutral types are equivalent to their η-normalizations
 
-η-norm-≡ₜ'ren : ∀ (τ : NeutralType Δ₁ κ) {r : Renaming Δ₁ Δ₂} → 
+η-norm-≡ₜ'ren : ∀ (τ : NeutralType Δ₁ κ) {r : Renamingₜ Δ₁ Δ₂} → 
                   ⇑ (ren r (η-norm τ)) ≡ₜ ⇑ₙₑ (ren r τ)
 η-norm-≡ₜ'ren {κ = ★} τ = eq-refl
 η-norm-≡ₜ'ren {κ = L} τ = eq-refl
@@ -204,7 +204,7 @@ refl-⟦⟧≈ᵣ {κ = κ} rel = subst-⟦⟧≈ᵣ (reify-⟦⟧≈ᵣ rel) re
 -- renaming respects consistency relation
 
 ren-⟦⟧≈ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} 
-            (ρ : Renaming Δ₁ Δ₂) 
+            (ρ : Renamingₜ Δ₁ Δ₂) 
            {v : Type Δ₁ κ} 
            {V : SemType Δ₁ κ} → 
            ⟦ v ⟧≈ V → 
@@ -212,25 +212,25 @@ ren-⟦⟧≈ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
 
 -- We need to state the renaming lemma over both semantic and syntactic row renaming
 ren-⟦⟧≈ᵣ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
-             (ρ : Renaming Δ₁ Δ₂) → 
+             (ρ : Renamingₜ Δ₁ Δ₂) → 
              (n : ℕ) (P : Fin n → Label × SemType Δ₁ κ) → 
            ⟦ ⇑ᵣ (reifyRow (n , P)) ⟧≈ᵣ (n , P) → 
            ⟦ ⇑ᵣ (reifyRow (n , map₂ (renSem ρ) ∘ P)) ⟧≈ᵣ (n , map₂ (renSem ρ) ∘ P)
 
 ren-⟦⟧≈ᵣ' : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
-             (ρ : Renaming Δ₁ Δ₂) → 
+             (ρ : Renamingₜ Δ₁ Δ₂) → 
              (n : ℕ) (P : Fin n → Label × SemType Δ₁ κ) → 
            ⟦ ⇑ᵣ (reifyRow (n , P)) ⟧≈ᵣ (n , P) → 
            ⟦ ren ρ (⇑ᵣ (reifyRow (n , P))) ⟧≈ᵣ renRow ρ (n , P)
 
 
 -- and that renaming commutes over (⇑ ∘ reify)
-↻-ren-⇑-reify-∖ : ∀ (r : Renaming Δ₁ Δ₂) (V₂ V₁ : SemRow Δ₁ (λ Δ → SemType Δ κ) R[ κ ]) →
+↻-ren-⇑-reify-∖ : ∀ (r : Renamingₜ Δ₁ Δ₂) (V₂ V₁ : SemRow Δ₁ (λ Δ → SemType Δ κ) R[ κ ]) →
                 ⟦ ⇑ (reify V₂) ⟧≈ V₂ →
                 ⟦ ⇑ (reify V₁) ⟧≈ V₁ →  
                 (ev : NotRowLiteral V₂ or NotRowLiteral V₁) → 
                 renₜ r (⇑ (reify ((V₂ ∖ V₁) {ev}))) ≡ₜ ⇑ (reify ((renSem r V₂ ∖ renSem r V₁) {nrRenSem' r V₂ V₁ ev}))
-↻-ren-⇑-reify :  ∀ (r : Renaming Δ₁ Δ₂) (V : SemRow Δ₁ (λ Δ → SemType Δ κ) R[ κ ]) →
+↻-ren-⇑-reify :  ∀ (r : Renamingₜ Δ₁ Δ₂) (V : SemRow Δ₁ (λ Δ → SemType Δ κ) R[ κ ]) →
                 ⟦ ⇑ (reify V) ⟧≈ V →
                 renₜ r (⇑ (reify V)) ≡ₜ ⇑ (reify (renSem r V))
 

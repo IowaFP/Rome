@@ -94,7 +94,7 @@ get ∅ ()
 get {τ = τ} {l = l} {xs} (l ▹ M ⨾ rxs) (here refl) = M , Here
 get (l ▹ M ⨾ rxs) (there i) = map₂ There (get rxs i)
 
-project :  ∀ {xs ys : RowLiteral (NormalType Δ (★ {ι}))} → 
+project :  ∀ {xs ys : RowLiteral (NormalType Δ ★)} → 
             (rys : Record Γ ys) → 
             xs ⊆ ys →
             Record Γ xs 
@@ -105,7 +105,7 @@ project {xs = (l , τ) ∷ xs} {ys} rys i =
 --------------------------------------------------------------------------------
 -- Algorithmic concatenation
 
-_⊹⊹_ : ∀ {xs ys zs : RowLiteral (NormalType Δ (★ {ι}))} → 
+_⊹⊹_ : ∀ {xs ys zs : RowLiteral (NormalType Δ ★)} → 
             (rxs : Record Γ xs) → 
             (rys : Record Γ ys) → 
             zs ⊆[ xs ⊹ ys ] → 
@@ -144,8 +144,8 @@ _⊹⊹_ {zs = (l , τ) ∷ zs} rxs rys i₃ with i₃ (l , τ) (here refl)
 --------------------------------------------------------------------------------
 -- Algorithmic syn₀thesis
 
-go-syn₀ : (xs : RowLiteral (NormalType Δ (★ {ι})))
-         (ys : RowLiteral (NormalType Δ (★ {ι})))
+go-syn₀ : (xs : RowLiteral (NormalType Δ ★))
+         (ys : RowLiteral (NormalType Δ ★))
          {ωys : True (ordered? ys)} → 
          xs ⊆ ys → 
          Term Γ (SynNF₀ (⦅ ys ⦆ ωys)) → 
@@ -159,7 +159,7 @@ go-syn₀ ((l , τ) ∷ xs) ys {ωys} 𝒾 M =
         · (# (lab l)) 
   ⨾ go-syn₀ xs ys {ωys} (truncate-⊆ 𝒾) M 
                        
-synthesize₀ : (xs : RowLiteral (NormalType Δ (★ {ι}))) 
+synthesize₀ : (xs : RowLiteral (NormalType Δ ★)) 
               {ω : True (ordered? xs)} → 
               Term Γ (SynNF₀ (⦅ xs ⦆ ω)) → 
               Record Γ xs
@@ -197,7 +197,7 @@ synthesize φ xs {ω} M = go-syn φ xs xs {ω} refl-⊆ M
 -- Reduction of entailments in an empty context
 
 infixr 0 _=⇒_
-data _=⇒_ : ∀ {π : NormalPred Δ R[ κ ]} → Evidence Γ π → Evidence Γ π → Set where
+data _=⇒_ : ∀ {π : Pred (NormalType Δ R[ κ ])} → Evidence Γ π → Evidence Γ π → Set where
   
   ξ-⨾₁ : ∀ {ρ₁ ρ₂ ρ₃ : NormalType Δ R[ κ₁ ]}
                {M M' : Evidence Γ (ρ₁ ≲ ρ₂)}
@@ -293,8 +293,8 @@ data _=⇒_ : ∀ {π : NormalPred Δ R[ κ ]} → Evidence Γ π → Evidence �
 
            n-emptyL =⇒ n-plus {Γ = Γ} {ys = ys} {ωys = ωys} (λ x ()) (λ _ i → i) (λ _ i → right i) (λ l ())
 
-  δ-⨾ : {Δ : KEnv ιΔ} {κ : Kind ικ}
-        {Γ : Env Δ ιΓ} 
+  δ-⨾ : {Δ : KEnv ιΔ} {κ : Kind}
+        {Γ : Env Δ} 
         {xs ys zs : RowLiteral (NormalType Δ κ)}
         {ωxs : True (ordered? xs)} 
         {ωys : True (ordered? ys)} 
@@ -399,7 +399,7 @@ infixr 1 _—→_ _—→ᵣ_
 
 
 data _—→_ : Term Γ τ → Term Γ τ → Set
-data _—→ᵣ_ : ∀ {xs : RowLiteral (NormalType Δ (★ {ι}))} → Record Γ xs → Record Γ xs → Set where
+data _—→ᵣ_ : ∀ {xs : RowLiteral (NormalType Δ ★)} → Record Γ xs → Record Γ xs → Set where
 
   ξ-record₁ : ∀ {l} {xs} {M : Term Γ τ} {r r' : Record Γ xs} → 
 
@@ -437,7 +437,7 @@ data _—→_ where
             M₁ ·⟨ e ⟩ —→ M₂ ·⟨ e ⟩
 
   ξ-Π▹₁ : ∀ {l : Label}
-            (M : Term Γ τ) (ℓ₁ ℓ₂ : Term Γ {ι = ι} (# (lab l)))  →
+            (M : Term Γ τ) (ℓ₁ ℓ₂ : Term Γ (# (lab l)))  →
 
              ℓ₁ —→ ℓ₂ → 
              -----------------------
@@ -451,35 +451,35 @@ data _—→_ where
         ⟨_▹_⟩via_ {xs = xs} {ω} l M₁ i —→ ⟨_▹_⟩via_ {xs = xs} {ω} l M₂ i
 
   ξ-Π/₁ : ∀  {l : Label}
-            (M₁ M₂ : Term Γ (Π (l ▹ᴸ τ))) (ℓ : Term Γ {ι = ι} (# (lab l)))  → 
+            (M₁ M₂ : Term Γ (Π (l ▹ᴸ τ))) (ℓ : Term Γ (# (lab l)))  → 
 
              M₁ —→ M₂ → 
              -----------------------
              (M₁ Π/ ℓ) —→ (M₂ Π/ ℓ)        
 
   ξ-Π/₂ : ∀  {l : Label}
-            (M : Term Γ (Π (l ▹ᴸ τ))) (ℓ₁ ℓ₂ : Term Γ {ι = ι} (# (lab l)))  → 
+            (M : Term Γ (Π (l ▹ᴸ τ))) (ℓ₁ ℓ₂ : Term Γ (# (lab l)))  → 
 
              ℓ₁ —→ ℓ₂ → 
              -----------------------
              (M Π/ ℓ₁) —→ (M Π/ ℓ₂)        
 
   ξ-Σ▹₁ : ∀ {l : Label}
-            (M : Term Γ τ) (ℓ₁ ℓ₂ : Term Γ {ι = ι} (# (lab l)))  → 
+            (M : Term Γ τ) (ℓ₁ ℓ₂ : Term Γ (# (lab l)))  → 
 
              ℓ₁ —→ ℓ₂ → 
              -----------------------
              (ℓ₁ Σ▹ M) —→ (ℓ₂ Σ▹ M)
 
   ξ-Σ/₁ : ∀  {l : Label}
-            (M₁ M₂ : Term Γ (Σ (l ▹ᴸ τ))) (ℓ : Term Γ {ι = ι} (# (lab l)))  → 
+            (M₁ M₂ : Term Γ (Σ (l ▹ᴸ τ))) (ℓ : Term Γ (# (lab l)))  → 
 
              M₁ —→ M₂ → 
              -----------------------
              (M₁ Σ/ ℓ) —→ (M₂ Σ/ ℓ)        
 
   ξ-Σ/₂ : ∀  {l : Label}
-            (M : Term Γ (Σ (l ▹ᴸ τ))) (ℓ₁ ℓ₂ : Term Γ {ι = ι} (# (lab l)))  → 
+            (M : Term Γ (Σ (l ▹ᴸ τ))) (ℓ₁ ℓ₂ : Term Γ (# (lab l)))  → 
 
              ℓ₁ —→ ℓ₂ → 
              -----------------------
@@ -558,7 +558,7 @@ data _—→_ where
          (M ▿ N) e₁ —→ (M ▿ N) e₂
 
   ξ-Syn : (ρ : NormalType Δ R[ κ ]) → 
-          (φ : NormalType Δ (κ `→ (★ {ι}))) → 
+          (φ : NormalType Δ (κ `→ ★)) → 
           (M₁ M₂ : Term Γ (SynNF φ ρ)) →
 
           M₁ —→ M₂ → 
@@ -566,22 +566,22 @@ data _—→_ where
           syn ρ φ M₁ —→ syn ρ φ M₂
 
   ξ-Ana : (ρ : NormalType Δ R[ κ ]) → 
-          (φ : NormalType Δ (κ `→ (★ {ι₁}))) → 
-          (τ : NormalType Δ (★ {ι₂})) → 
+          (φ : NormalType Δ (κ `→ ★)) → 
+          (τ : NormalType Δ ★) → 
           -- (eq : Σ (φ $' ρ) ≡ υ) →
           (M₁ M₂ : Term Γ (AnaNF φ ρ τ)) →
           M₁ —→ M₂ → 
           ------------
           ana ρ φ τ M₁ —→ ana ρ φ τ M₂  
 
-  ξ-Ana₀ : (ρ : NormalType Δ R[ (★ {ℓ}) ]) →
-          (τ : NormalType Δ (★ {ι})) → 
+  ξ-Ana₀ : (ρ : NormalType Δ R[ ★ ]) →
+          (τ : NormalType Δ ★) → 
           (M₁ M₂ : Term Γ (AnaNF₀ ρ τ)) →
           M₁ —→ M₂ → 
           ------------
           ana₀ ρ τ M₁ —→ ana₀ ρ τ M₂  
 
-  ξ-Syn₀ : (ρ : NormalType Δ R[ (★ {ℓ}) ]) →
+  ξ-Syn₀ : (ρ : NormalType Δ R[ ★ ]) →
            (M₁ M₂ : Term Γ (SynNF₀ ρ)) →
 
            M₁ —→ M₂ → 
@@ -589,7 +589,7 @@ data _—→_ where
            syn₀ ρ M₁ —→ syn₀ ρ M₂  
 
 
-  ξ-⟨⟩ : ∀  {xs : RowLiteral (NormalType Δ (★ {ι}))} {ω : True (ordered? xs)} {r r' : Record Γ xs} → 
+  ξ-⟨⟩ : ∀  {xs : RowLiteral (NormalType Δ ★)} {ω : True (ordered? xs)} {r r' : Record Γ xs} → 
 
               
            r —→ᵣ r' → 
@@ -604,7 +604,7 @@ data _—→_ where
           -----------------------
           (`λ M) · N —→ M β[ N ]
 
-  β-Λ : ∀ {τ₁ τ₂} {M : Term (Γ ,, κ) {ι = ι} τ₂}  →
+  β-Λ : ∀ {τ₁ τ₂} {M : Term (Γ ,, κ) τ₂}  →
 
           --------------------------
           Λ M ·[ τ₁ ] —→ M β·[ τ₁ ]
@@ -616,23 +616,23 @@ data _—→_ where
 
   δ-Π▹ : ∀ {l : Label} → 
            (M : Term Γ τ) →
-           ((# (lab {ι = ι} l)) Π▹ M) —→ (⟨ (l ▹ M ⨾ ∅) ⟩)
+           ((# (lab l)) Π▹ M) —→ (⟨ (l ▹ M ⨾ ∅) ⟩)
 
   δ-Σ▹ : ∀ {l : Label} → 
            (M : Term Γ τ) →
-           ((# (lab {ι = ι} l)) Σ▹ M) —→ (⟨_▹_⟩via_ {xs = [ (l , τ) ]} l M (here refl))
+           ((# (lab l)) Σ▹ M) —→ (⟨_▹_⟩via_ {xs = [ (l , τ) ]} l M (here refl))
 
-  δ-Π/ : ∀ {l : Label} (M : Term Γ τ) (ℓ : Term Γ {ι = ι} (# (lab l))) → 
+  δ-Π/ : ∀ {l : Label} (M : Term Γ τ) (ℓ : Term Γ (# (lab l))) → 
 
         ---------------------------
         (⟨ l ▹ M ⨾ ∅ ⟩ Π/ ℓ) —→ M
 
-  δ-Σ/ : ∀ {l : Label} (M : Term Γ τ) (ℓ : Term Γ {ι = ι} (# (lab l))) → 
+  δ-Σ/ : ∀ {l : Label} (M : Term Γ τ) (ℓ : Term Γ (# (lab l))) → 
 
         ---------------------------
         ((⟨ l ▹ M ⟩via (here refl)) Σ/ ℓ) —→ M
 
-  δ-prj : ∀ {xs ys : RowLiteral (NormalType Δ (★ {ι}))} → 
+  δ-prj : ∀ {xs ys : RowLiteral (NormalType Δ ★)} → 
             {ωxs : True (ordered? xs)} {ωys : True (ordered? ys)} →
             (rys : Record Γ ys) → 
             (i : xs ⊆ ys) → 
@@ -648,7 +648,7 @@ data _—→_ where
             ---------------------------
             inj (⟨ l ▹ M ⟩via h) (n-incl {ωxs = ωxs} {ωys} i) —→ ⟨_▹_⟩via_ {ω = ωys} l M (i (l , τ) h)
 
-  δ-⊹ : ∀ {xs ys zs : RowLiteral (NormalType Δ (★ {ι}))} → 
+  δ-⊹ : ∀ {xs ys zs : RowLiteral (NormalType Δ ★)} → 
           {ωxs : True (ordered? xs)} 
           {ωys : True (ordered? ys)}
           {ωzs : True (ordered? zs)} →
@@ -701,13 +701,13 @@ data _—→_ where
            G · (⟨ l ▹ M ⟩via g)
 
           
-  δ-ana : ∀ {Δ : KEnv ιΔ} {κ : Kind ικ} {Γ : Env Δ ιΓ} 
+  δ-ana : ∀ {Δ : KEnv ιΔ} {κ : Kind} {Γ : Env Δ} 
             {xs : RowLiteral (NormalType Δ κ)} 
             {ω : True (ordered? xs)}
-            (φ : NormalType Δ (κ `→ (★ {ι})))
-            (τ : NormalType Δ (★ {ι₁})) 
+            (φ : NormalType Δ (κ `→ ★))
+            (τ : NormalType Δ ★) 
             (υ : NormalType Δ κ)
-            (φυ : NormalType Δ (★ {ι}))
+            (φυ : NormalType Δ ★)
             (e : φυ ≡ φ ·′ υ)  
             (M : Term Γ (AnaNF φ (⦅ xs ⦆ ω) τ)) 
             (l : Label) 
@@ -738,11 +738,11 @@ data _—→_ where
   -- doesn't matter! But this is true, it doesn't! All evidence is irrelevant 
   -- in the simple row theory. So we could not perform this generalization 
   -- over e.g. the scoped row theory.
-  δ-ana₀ : ∀ {Δ : KEnv ιΔ} {Γ : Env Δ ιΓ} 
-            {xs : RowLiteral (NormalType Δ (★ {ℓ}))} 
+  δ-ana₀ : ∀ {Δ : KEnv ιΔ} {Γ : Env Δ} 
+            {xs : RowLiteral (NormalType Δ ★)} 
             {ω : True (ordered? xs)}
-            (τ : NormalType Δ (★ {ι})) 
-            (υ : NormalType Δ (★ {ℓ}))
+            (τ : NormalType Δ ★) 
+            (υ : NormalType Δ ★)
             (M : Term Γ (AnaNF₀ (⦅ xs ⦆ ω) τ)) 
             (l : Label) 
             (N : Term Γ υ)
@@ -756,7 +756,7 @@ data _—→_ where
 
   δ-syn₀ : 
           
-          (xs : RowLiteral (NormalType Δ (★ {ι}))) 
+          (xs : RowLiteral (NormalType Δ ★)) 
           {ω : True (ordered? xs)} 
           (M : Term Γ (SynNF₀ (⦅ xs ⦆ ω))) → 
           ------------------------------------------------

@@ -16,7 +16,7 @@ open import Rome.Semantics.Reduction
 --------------------------------------------------------------------------------
 -- Proof of progress (Entailments)
 
-data EntProgress {π : NormalPred Δ R[ κ ]} (M : Evidence Γ π) : Set where
+data EntProgress {π : Pred (NormalType Δ R[ κ ])} (M : Evidence Γ π) : Set where
   Done : 
          EvidenceValue Γ π M → 
          ----------
@@ -27,7 +27,7 @@ data EntProgress {π : NormalPred Δ R[ κ ]} (M : Evidence Γ π) : Set where
           --------------------------------------
           EntProgress M
 
-entProgress : ∀ {π : NormalPred (∅ {lzero}) R[ κ ]} (N : Evidence ∅ π) → EntProgress N
+entProgress : ∀ {π : Pred (NormalType (∅ {lzero}) R[ κ ])} (N : Evidence ∅ π) → EntProgress N
 entProgress (n-incl i₁) = Done (n-incl i₁)
 entProgress (n-plus i₁ i₂ i₃ dsj) = Done (n-plus i₁ i₂ i₃ dsj)
 entProgress n@n-refl with norm-≲ n 
@@ -101,7 +101,7 @@ data Progress (M : Term Γ τ) : Set where
           --------------------------------------
           Progress M
 
-data RecordProgress {xs : RowLiteral (NormalType Δ (★ {ι}))} (r : Record Γ xs) : Set where
+data RecordProgress {xs : RowLiteral (NormalType Δ ★)} (r : Record Γ xs) : Set where
   Done : 
          RecordValue Γ xs r → 
          ----------
@@ -116,7 +116,7 @@ data RecordProgress {xs : RowLiteral (NormalType Δ (★ {ι}))} (r : Record Γ 
 -- StatemEvidence of progress for terms and records
        
 progress : ∀ (M : Term ∅ τ) → Progress M
-recordProgress : ∀ {xs : RowLiteral (NormalType (∅ {lzero}) (★ {ι}))} → 
+recordProgress : ∀ {xs : RowLiteral (NormalType (∅ {lzero}) ★)} → 
                    (M : Record ∅ xs) → RecordProgress M 
 
 --------------------------------------------------------------------------------

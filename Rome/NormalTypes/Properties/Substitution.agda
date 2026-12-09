@@ -151,7 +151,7 @@ subₜNF-cong {σ₁ = σ₁} {σ₂} peq τ =
 --------------------------------------------------------------------------------
 -- Substitution commutes with renaming
 
-↻-renₜNF-sub : ∀ (σ : SubstitutionₜNF Δ₁ Δ₂) (ρ : Renaming Δ₂ Δ₃)
+↻-renₜNF-sub : ∀ (σ : SubstitutionₜNF Δ₁ Δ₂) (ρ : Renamingₜ Δ₂ Δ₃)
                     (τ : NormalType Δ₁ κ) → sub (ren ρ ∘ σ) τ ≡ ren ρ (sub σ τ)           
 ↻-renₜNF-sub {Δ₁ = Δ₁} σ ρ τ = 
   trans 
@@ -174,7 +174,7 @@ subₜNF-cong {σ₁ = σ₁} {σ₂} peq τ =
         (sym-≈ (↻-renSem-eval ρ (sub (⇑ ∘ σ) (⇑ τ)) idEnv-≈))))
     (sym (↻-ren-reify {Δ₁ = Δ₁} ρ (idext idEnv-≈ (sub (⇑ ∘ σ) (⇑ τ)))))                  
 
-↻-subₜNF-ren : ∀ (ρ : Renaming Δ₁ Δ₂)(σ : SubstitutionₜNF Δ₂ Δ₃)
+↻-subₜNF-ren : ∀ (ρ : Renamingₜ Δ₁ Δ₂)(σ : SubstitutionₜNF Δ₂ Δ₃)
                 (τ : NormalType Δ₁ κ) → sub (σ ∘ ρ) τ ≡ sub σ (ren ρ τ)           
 ↻-subₜNF-ren ρ σ τ rewrite (sym (stability τ)) = 
   trans 
@@ -231,7 +231,7 @@ subₜNF-cong {σ₁ = σ₁} {σ₂} peq τ =
 --------------------------------------------------------------------------------
 -- renaming commutes with beta-reduction
 
-↻-renₜNF-β : (ρ : Renaming Δ₁ Δ₂) (τ₁ : NormalType (Δ₁ , κ₁) κ₂) (τ₂ : NormalType Δ₁ κ₁) → 
+↻-renₜNF-β : (ρ : Renamingₜ Δ₁ Δ₂) (τ₁ : NormalType (Δ₁ , κ₁) κ₂) (τ₂ : NormalType Δ₁ κ₁) → 
                 ren ρ (τ₁ βₜNF[ τ₂ ]) ≡ (ren (liftₜ ρ) τ₁) βₜNF[ (ren ρ τ₂) ]
 ↻-renₜNF-β {Δ₁ = Δ₁} ρ τ₁ τ₂ = 
   trans 
@@ -440,7 +440,7 @@ liftsₜ-extendₜNF-weakenₜNF-cancel υ τ =
 --------------------------------------------------------------------------------
 -- Renaming and substitution commutes over _·′_
 
-↻-renₜNF-·′ : ∀ (ρ : Renaming Δ₁ Δ₂) 
+↻-renₜNF-·′ : ∀ (ρ : Renamingₜ Δ₁ Δ₂) 
              (f : NormalType Δ₁ (κ₁ `→ ★))
              (v : NormalType Δ₁ κ₁) → 
              ren ρ (f ·′ v) ≡ ren ρ f ·′ ren ρ v

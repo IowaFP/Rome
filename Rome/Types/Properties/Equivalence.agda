@@ -16,11 +16,11 @@ open import Rome.Types.Properties.Substitution
 --------------------------------------------------------------------------------
 -- Renaming respects type equivalence
 
-renₜ-≡ₜ : ∀ {τ υ : Type Δ₁ κ} (ρ : Renaming Δ₁ Δ₂) → 
+renₜ-≡ₜ : ∀ {τ υ : Type Δ₁ κ} (ρ : Renamingₜ Δ₁ Δ₂) → 
                 τ ≡ₜ υ → renₜ ρ τ ≡ₜ renₜ ρ υ 
-renₜ-≡ₚ : ∀ {π₁ π₂ : Pred (Type Δ₁ R[ κ ])} (ρ : Renaming Δ₁ Δ₂) → 
+renₜ-≡ₚ : ∀ {π₁ π₂ : Pred (Type Δ₁ R[ κ ])} (ρ : Renamingₜ Δ₁ Δ₂) → 
                 π₁ ≡ₚ π₂ → ren ρ π₁ ≡ₚ ren ρ π₂
-renₜ-≡ᵣ : ∀ {ρ₁ ρ₂ : RowLiteral (Type Δ₁ κ)} (r : Renaming Δ₁ Δ₂) → 
+renₜ-≡ᵣ : ∀ {ρ₁ ρ₂ : RowLiteral (Type Δ₁ κ)} (r : Renamingₜ Δ₁ Δ₂) → 
                 ρ₁ ≡ᵣ ρ₂ → ren r ρ₁ ≡ᵣ ren r ρ₂
 
 renₜ-≡ₜ {τ = τ} {υ} ρ eq-refl = eq-refl

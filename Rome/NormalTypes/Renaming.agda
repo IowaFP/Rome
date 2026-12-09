@@ -12,17 +12,17 @@ open import Rome.NormalTypes.Syntax
 --------------------------------------------------------------------------------
 -- Normal Type renaming
 
-renₜNE   : Renaming Δ₁ Δ₂ → NeutralType Δ₁ κ → NeutralType Δ₂ κ
-renₜNF     : Renaming Δ₁ Δ₂ → NormalType Δ₁ κ → NormalType Δ₂ κ
-renRowₜNF : Renaming Δ₁ Δ₂ → RowLiteral (NormalType Δ₁ κ) → RowLiteral (NormalType Δ₂ κ)
-renPredₜNF : Renaming Δ₁ Δ₂ → Pred (NormalType Δ₁ R[ κ ]) → Pred (NormalType Δ₂ R[ κ ])
+renₜNE   : Renamingₜ Δ₁ Δ₂ → NeutralType Δ₁ κ → NeutralType Δ₂ κ
+renₜNF     : Renamingₜ Δ₁ Δ₂ → NormalType Δ₁ κ → NormalType Δ₂ κ
+renRowₜNF : Renamingₜ Δ₁ Δ₂ → RowLiteral (NormalType Δ₁ κ) → RowLiteral (NormalType Δ₂ κ)
+renPredₜNF : Renamingₜ Δ₁ Δ₂ → Pred (NormalType Δ₁ R[ κ ]) → Pred (NormalType Δ₂ R[ κ ])
 
-orderedRenRowₜNF : (r : Renaming Δ₁ Δ₂) → (xs : RowLiteral (NormalType Δ₁ κ)) → Ordered xs → 
+orderedRenRowₜNF : (r : Renamingₜ Δ₁ Δ₂) → (xs : RowLiteral (NormalType Δ₁ κ)) → Ordered xs → 
                  Ordered (renRowₜNF r xs)
 
-nrlRenₜNF : ∀ (r : Renaming Δ₁ Δ₂) (ρ₁ ρ₂ : NormalType Δ₁ R[ κ ]) → notRowLiteralNF ρ₂ or notRowLiteralNF ρ₁ → 
+nrlRenₜNF : ∀ (r : Renamingₜ Δ₁ Δ₂) (ρ₁ ρ₂ : NormalType Δ₁ R[ κ ]) → notRowLiteralNF ρ₂ or notRowLiteralNF ρ₁ → 
               notRowLiteralNF (renₜNF r ρ₂) or notRowLiteralNF (renₜNF r ρ₁)
-nrlRenₜNF' : ∀ (r : Renaming Δ₁ Δ₂) (ρ : NormalType Δ₁ R[ κ ]) → notRowLiteralNF ρ → 
+nrlRenₜNF' : ∀ (r : Renamingₜ Δ₁ Δ₂) (ρ : NormalType Δ₁ R[ κ ]) → notRowLiteralNF ρ → 
               notRowLiteralNF (renₜNF r ρ)
 
 renₜNE r (` x) = ` (r x)
@@ -61,7 +61,7 @@ orderedRenRowₜNF r [] oxs = tt
 orderedRenRowₜNF r ((l , τ) ∷ []) oxs = tt
 orderedRenRowₜNF r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , oxs) = l₁<l₂ , orderedRenRowₜNF r ((l₂ , υ) ∷ xs) oxs
 
-renRowₜNF-isMap : ∀ (r : Renaming Δ₁ Δ₂) (xs : RowLiteral (NormalType Δ₁ κ)) → 
+renRowₜNF-isMap : ∀ (r : Renamingₜ Δ₁ Δ₂) (xs : RowLiteral (NormalType Δ₁ κ)) → 
                   renRowₜNF r xs ≡ map (map₂ (renₜNF r)) xs 
 renRowₜNF-isMap r [] = refl
 renRowₜNF-isMap r (x ∷ xs) = ap₂ _∷_ refl (renRowₜNF-isMap r xs)

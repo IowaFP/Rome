@@ -178,7 +178,7 @@ sound-Σ : ∀ {nl : NotLabel κ₁} →
 -- Mapping _apply_ over a row is semantic application
 map-apply : ∀ {Δ₂ : KEnv} {κ₁ : Kind}{κ₂ : Kind}
               (n : ℕ) (P : Fin n → Label × KripkeFunction Δ₁ κ₁ κ₂) → 
-               (φ : Renaming Δ₁ Δ₂) → 
+               (φ : Renamingₜ Δ₁ Δ₂) → 
                (rel : ⟦ ⇑ᵣ (reifyRow⃗ n P) ⟧≈ᵣ (n , P)) → 
                (v : Type Δ₂ κ₁) (V : SemType Δ₂ κ₁) → 
                (rel-v : ⟦ v ⟧≈ V) → 

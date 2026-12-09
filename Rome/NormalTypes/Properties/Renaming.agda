@@ -20,13 +20,13 @@ open import Rome.NbE
 --------------------------------------------------------------------------------
 -- Renaming respects congruence of Renamings
 
-renₜNE-cong :  ∀ {ρ₁ ρ₂ : Renaming Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
+renₜNE-cong :  ∀ {ρ₁ ρ₂ : Renamingₜ Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
                 (τ : NeutralType Δ₁ κ) → ren ρ₁ τ ≡ ren ρ₂ τ
-renₜNF-cong    :  ∀ {ρ₁ ρ₂ : Renaming Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
+renₜNF-cong    :  ∀ {ρ₁ ρ₂ : Renamingₜ Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
                  (τ : NormalType Δ₁ κ) → ren ρ₁ τ ≡ ren ρ₂ τ
-renₜNF-cong-row    :  ∀ {ρ₁ ρ₂ : Renaming Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
+renₜNF-cong-row    :  ∀ {ρ₁ ρ₂ : Renamingₜ Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
                 (ρ : RowLiteral (NormalType Δ₁ κ)) → ren ρ₁ ρ ≡ ren ρ₂ ρ
-renₜNF-cong-pred : ∀ {ρ₁ ρ₂ : Renaming Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
+renₜNF-cong-pred : ∀ {ρ₁ ρ₂ : Renamingₜ Δ₁ Δ₂} →  ρ₁ ∼ᵣ ρ₂ → 
                 (r : Pred (NormalType Δ₁ R[ κ ])) → ren ρ₁ r ≡ ren ρ₂ r
 
 -- renₜNF-cong-row eq (l ▹ τ) rewrite renₜNF-cong eq l | renₜNF-cong eq τ = refl
@@ -114,13 +114,13 @@ renₜNF-id-row ((l , τ) ∷ ρ) rewrite renₜNF-id τ | renₜNF-id-row ρ = 
 
 --------------------------------------------------------------------------------
 -- Renaming preserves Composition (functor law #2)
-renₜNF-comp     : ∀ (ρ₁ : Renaming Δ₁ Δ₂) (ρ₂ : Renaming Δ₂ Δ₃) → 
+renₜNF-comp     : ∀ (ρ₁ : Renamingₜ Δ₁ Δ₂) (ρ₂ : Renamingₜ Δ₂ Δ₃) → 
                   (τ : NormalType Δ₁ κ) → ren (ρ₂ ∘ ρ₁) τ ≡ ren ρ₂ (ren ρ₁ τ)
-renₜNE-comp  : ∀ (ρ₁ : Renaming Δ₁ Δ₂) (ρ₂ : Renaming Δ₂ Δ₃) → 
+renₜNE-comp  : ∀ (ρ₁ : Renamingₜ Δ₁ Δ₂) (ρ₂ : Renamingₜ Δ₂ Δ₃) → 
                 (τ : NeutralType Δ₁ κ) → ren (ρ₂ ∘ ρ₁) τ ≡ ren ρ₂ (ren ρ₁ τ)
-renₜNF-comp-row :  ∀ (ρ₁ : Renaming Δ₁ Δ₂) (ρ₂ : Renaming Δ₂ Δ₃) → 
+renₜNF-comp-row :  ∀ (ρ₁ : Renamingₜ Δ₁ Δ₂) (ρ₂ : Renamingₜ Δ₂ Δ₃) → 
                   (r : RowLiteral (NormalType Δ₁ κ)) → ren (ρ₂ ∘ ρ₁) r ≡ ren ρ₂ (ren ρ₁ r)
-renₜNF-comp-pred :  ∀ (ρ₁ : Renaming Δ₁ Δ₂) (ρ₂ : Renaming Δ₂ Δ₃) → 
+renₜNF-comp-pred :  ∀ (ρ₁ : Renamingₜ Δ₁ Δ₂) (ρ₂ : Renamingₜ Δ₂ Δ₃) → 
                   (π : Pred (NormalType Δ₁ R[ κ ])) → ren (ρ₂ ∘ ρ₁) π ≡ ren ρ₂ (ren ρ₁ π)
 
 renₜNE-comp ρ₁ ρ₂ (` x) = refl
@@ -161,18 +161,18 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 --------------------------------------------------------------------------------
 -- weakening commutes with lifted renaming
 
-↻-weakenₜNF-liftₜ-renₜNF  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (τ : NormalType Δ₁ κ) → 
+↻-weakenₜNF-liftₜ-renₜNF  : ∀ {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) (τ : NormalType Δ₁ κ) → 
                 renₜNF (liftₜ {κ = κ'} ρ) (weakenₜNF τ) ≡ weakenₜNF (renₜNF ρ τ)
 ↻-weakenₜNF-liftₜ-renₜNF  {κ' = κ'} ρ τ = 
   trans 
     (sym (renₜNF-comp (S {κ₂ = κ'}) (liftₜ ρ) τ)) 
     (renₜNF-comp ρ (S {κ₂ = κ'}) τ)
 
-↻-weakenₜNE-liftₜ-renₜNE  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
+↻-weakenₜNE-liftₜ-renₜNE  : ∀ {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
                       renₜNE (liftₜ {κ = κ'} ρ) (renₜNE S τ) ≡ renₜNE S (renₜNE ρ τ)  
 ↻-weakenₜNE-liftₜ-renₜNE ρ τ = trans (sym (renₜNE-comp S (liftₜ ρ) τ)) (renₜNE-comp ρ S τ)                        
 
-↻-weakenPredₜNF-liftₜ-renPredₜNF  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (π : Pred (NormalType Δ₁ R[ κ ])) → 
+↻-weakenPredₜNF-liftₜ-renPredₜNF  : ∀ {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) (π : Pred (NormalType Δ₁ R[ κ ])) → 
                 renPredₜNF (liftₜ {κ = κ'} ρ) (renPredₜNF S π) ≡ renPredₜNF S (renPredₜNF ρ π)
 ↻-weakenPredₜNF-liftₜ-renPredₜNF {κ' = κ'} ρ (ρ₁ · ρ₂ ~ ρ₃) 
   rewrite 
@@ -186,7 +186,7 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 
 -- the doubly-lifted case (pops up in renaming over ana/syn)
 ↻-weakenₜNF-liftₜ²-renₜNF : ∀ {κ₁ κ₂ κ₃ : Kind}
-                     (τ : NormalType Δ₁ κ₃) (r : Renaming Δ₁ Δ₂) → 
+                     (τ : NormalType Δ₁ κ₃) (r : Renamingₜ Δ₁ Δ₂) → 
                      renₜNF (liftₜ {κ = κ₂} (liftₜ {κ = κ₁} r)) (weakenₜNF (weakenₜNF τ)) 
                    ≡ weakenₜNF  (weakenₜNF (renₜNF r τ))
 ↻-weakenₜNF-liftₜ²-renₜNF τ r = 
@@ -196,18 +196,18 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 --------------------------------------------------------------------------------
 -- Weakening commutes with renaming
 
-↻-weakenₜNF-ren  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (τ : NormalType Δ₁ κ) → 
+↻-weakenₜNF-ren  : ∀ {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) (τ : NormalType Δ₁ κ) → 
                 ren (liftₜ {κ = κ'} ρ) (ren S τ) ≡ ren S (ren ρ τ)
 ↻-weakenₜNF-ren  {κ' = κ'} ρ τ = 
   trans 
     (sym (renₜNF-comp (S {κ₂ = κ'}) (liftₜ ρ) τ)) 
     (renₜNF-comp ρ (S {κ₂ = κ'}) τ)
 
-↻-weakenₜNE-ren  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
+↻-weakenₜNE-ren  : ∀ {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
                       ren (liftₜ {κ = κ'} ρ) (ren S τ) ≡ ren S (ren ρ τ)  
 ↻-weakenₜNE-ren ρ τ = trans (sym (renₜNE-comp S (liftₜ ρ) τ)) (renₜNE-comp ρ S τ)                        
 
-↻-weakenPredₜNF-ren  : ∀ {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) (π : Pred (NormalType Δ₁ R[ κ ])) → 
+↻-weakenPredₜNF-ren  : ∀ {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) (π : Pred (NormalType Δ₁ R[ κ ])) → 
                 ren (liftₜ {κ = κ'} ρ) (ren S π) ≡ ren S (ren ρ π)
 ↻-weakenPredₜNF-ren {κ' = κ'} ρ (ρ₁ · ρ₂ ~ ρ₃) 
   rewrite 
@@ -223,13 +223,13 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 -- Renaming commutes with embedding
 
 -- postulate 
-↻-ren-⇑ : ∀ (ρ : Renaming Δ₁ Δ₂) → (τ : NormalType Δ₁ κ) → 
+↻-ren-⇑ : ∀ (ρ : Renamingₜ Δ₁ Δ₂) → (τ : NormalType Δ₁ κ) → 
           ⇑ (ren ρ τ) ≡ renₜ ρ (⇑ τ)
-↻-ren-⇑ᵣ : ∀ (r : Renaming Δ₁ Δ₂) → (ρ : RowLiteral (NormalType Δ₁ κ)) → 
+↻-ren-⇑ᵣ : ∀ (r : Renamingₜ Δ₁ Δ₂) → (ρ : RowLiteral (NormalType Δ₁ κ)) → 
           ⇑ᵣ (ren r ρ) ≡ ren r (⇑ᵣ ρ)
-↻-ren-⇑ₙₑ : ∀ (ρ : Renaming Δ₁ Δ₂) → (τ : NeutralType Δ₁ κ) → 
+↻-ren-⇑ₙₑ : ∀ (ρ : Renamingₜ Δ₁ Δ₂) → (τ : NeutralType Δ₁ κ) → 
           ⇑ₙₑ (ren ρ τ) ≡ renₜ ρ (⇑ₙₑ τ)
-↻-ren-⇑ₚ : ∀ (ρ : Renaming Δ₁ Δ₂) → (π : Pred (NormalType Δ₁ R[ κ ])) → 
+↻-ren-⇑ₚ : ∀ (ρ : Renamingₜ Δ₁ Δ₂) → (π : Pred (NormalType Δ₁ R[ κ ])) → 
             ⇑ₚ (ren ρ π) ≡ ren ρ (⇑ₚ π)      
 
 
@@ -265,19 +265,19 @@ renₜNF-comp-row r₁ r₂ ((l , τ) ∷ ρ) rewrite renₜNF-comp r₁ r₂ τ
 -- Membership is preserved by renaming, and vice-versa
 
 ∈-renₜNF : ∀ {l : Label} {τ : NormalType Δ₁ κ} {xs : RowLiteral (NormalType Δ₁ κ)} → 
-             (r : Renaming Δ₁ Δ₂) → 
+             (r : Renamingₜ Δ₁ Δ₂) → 
              (l , τ) ∈ xs → (l , ren r τ) ∈ ren r xs
 ∈-renₜNF r (here refl) = here refl
 ∈-renₜNF r (there i) = there (∈-renₜNF r i)
 
 ∈L-renₜNF : ∀ {l : Label} {xs : RowLiteral (NormalType Δ₁ κ)} → 
-               (r : Renaming Δ₁ Δ₂) → 
+               (r : Renamingₜ Δ₁ Δ₂) → 
                l ∈L xs → l ∈L ren r xs
 ∈L-renₜNF {xs = .((_ , _) ∷ _)} r Here = Here
 ∈L-renₜNF {xs = ((_ , τ) ∷ _)} r (There l∈xs) = There (∈L-renₜNF r l∈xs)
 
 renRowₜNF-∈L : ∀ {l : Label} {xs : RowLiteral (NormalType Δ₁ κ)} → 
-               (r : Renaming Δ₁ Δ₂) → 
+               (r : Renamingₜ Δ₁ Δ₂) → 
                l ∈L ren r xs → l ∈L xs
 renRowₜNF-∈L {xs = x ∷ xs} r Here = Here
 renRowₜNF-∈L {xs = (l , τ) ∷ xs} r (There inn) = There (renRowₜNF-∈L r inn)
@@ -285,7 +285,7 @@ renRowₜNF-∈L {xs = (l , τ) ∷ xs} r (There inn) = There (renRowₜNF-∈L 
 --------------------------------------------------------------------------------
 -- Renaming commutes with η-norm 
 
-↻-renₜNF-η-norm : ∀ (r : Renaming Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
+↻-renₜNF-η-norm : ∀ (r : Renamingₜ Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
                     ren r (η-norm τ) ≡ η-norm (ren r τ) 
 ↻-renₜNF-η-norm {κ = ★} r τ = refl
 ↻-renₜNF-η-norm {κ = L} r τ = refl 
@@ -298,7 +298,7 @@ renRowₜNF-∈L {xs = (l , τ) ∷ xs} r (There inn) = There (renRowₜNF-∈L 
 --------------------------------------------------------------------------------
 -- Renaming commutes over complement
 
-↻-renRowₜNF-∖s : ∀ (r : Renaming Δ₁ Δ₂) → {ρ₂ ρ₁ : RowLiteral (NormalType Δ₁ κ)} → 
+↻-renRowₜNF-∖s : ∀ (r : Renamingₜ Δ₁ Δ₂) → {ρ₂ ρ₁ : RowLiteral (NormalType Δ₁ κ)} → 
        ren r (ρ₂ ∖s ρ₁) ≡ ren r ρ₂ ∖s ren r ρ₁
 ↻-renRowₜNF-∖s r {[]} {ρ₁} = refl
 ↻-renRowₜNF-∖s r {(l , τ) ∷ ρ₂} {ρ₁} with l ∈L? ρ₁ | l ∈L? ren r ρ₁

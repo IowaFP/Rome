@@ -1,6 +1,3 @@
--- #TODO[Add safe flag back once holes are filled]
--- {-# OPTIONS --safe #-}
-
 module Rome.Terms.Syntax where
 
 open import Rome.Prelude
@@ -27,7 +24,7 @@ open import Rome.Metatheory.Stability
 --------------------------------------------------------------------------------
 -- First define Environments mapping Variables to predicates and types
 
-data Env : KEnv → Level → Set where
+data Env : KEnv → Set where
   ∅ : Env ∅
   _,_  : Env Δ → NormalType Δ ★ → Env Δ
   _,,_ : Env Δ → (κ : Kind) → Env (Δ , κ)
@@ -48,7 +45,7 @@ data PVar : Env Δ → Pred (NormalType Δ R[ κ ]) → Set where
   T : PVar Γ π → PVar (Γ , τ) π 
   K : PVar Γ π → PVar (Γ ,, κ₂) (weakenPredₜNF π) 
 
-data Var : Env Δ ιΓ → NormalType Δ (★ {ι}) → Set where
+data Var : Env Δ → NormalType Δ ★ → Set where
   Z : Var (Γ , τ) τ
   S : Var Γ τ₁  → Var (Γ , τ₂) τ₁
   K : Var Γ τ → Var (Γ ,, κ) (weakenₜNF τ) 
@@ -133,7 +130,7 @@ data Evidence {Δ : KEnv} (Γ : Env Δ)  : Pred (NormalType Δ R[ κ ]) → Set 
              ---------------------------------
              Evidence Γ (x · y ~ z)
 
-  n-complR-inert : ∀ {nsr : True (notSimpleRows? ρ₂ ρ₁)} → 
+  n-complR-inert : ∀ {nsr : True (notRowLiteralNFs? ρ₂ ρ₁)} → 
     
              Evidence Γ (ρ₁ ≲ ρ₂) → 
              ----------------------
@@ -148,7 +145,7 @@ data Evidence {Δ : KEnv} (Γ : Env Δ)  : Pred (NormalType Δ R[ κ ]) → Set 
              ----------------------
              Evidence Γ (⦅ xs ⦆ ωxs · ⦅ ys ∖s xs ⦆ ωzs ~ ⦅ ys ⦆ ωys)
 
-  n-complL-inert : ∀ {nsr : True (notSimpleRows? ρ₂ ρ₁)} → 
+  n-complL-inert : ∀ {nsr : True (notRowLiteralNFs? ρ₂ ρ₁)} → 
     
              Evidence Γ (ρ₁ ≲ ρ₂) → 
              ----------------------
@@ -194,10 +191,10 @@ data EvidenceValue  {Δ : KEnv} (Γ : Env Δ) : (π : Pred (NormalType Δ R[ κ 
 --------------------------------------------------------------------------------
 -- Mutually inductive terms, values, records, and record values
 
-data Term {Δ : KEnv} (Γ : Env Δ) : NormalType Δ (★ {ι}) → Set
-data Value {Δ : KEnv}  {Γ : Env Δ} : ∀ {τ : NormalType Δ (★ {ι})} → Term Γ τ → Set
-data Record {Δ : KEnv} (Γ : Env Δ) : RowLiteral (NormalType Δ (★ {ι})) → Set
-data RecordValue {Δ : KEnv} (Γ : Env Δ) : (xs : RowLiteral (NormalType Δ (★ {ι}))) → Record Γ xs → Set 
+data Term {Δ : KEnv} (Γ : Env Δ) : NormalType Δ ★ → Set
+data Value {Δ : KEnv}  {Γ : Env Δ} : ∀ {τ : NormalType Δ ★} → Term Γ τ → Set
+data Record {Δ : KEnv} (Γ : Env Δ) : RowLiteral (NormalType Δ ★) → Set
+data RecordValue {Δ : KEnv} (Γ : Env Δ) : (xs : RowLiteral (NormalType Δ ★)) → Record Γ xs → Set 
 
 --------------------------------------------------------------------------------
 -- Terms, indexed by normal forms
@@ -209,7 +206,7 @@ data Term {Δ = Δ} Γ   where
 
   `λ : 
 
-       Term (Γ , τ₁) {ι = ι} τ₂ → 
+       Term (Γ , τ₁) τ₂ → 
        --------------
        Term Γ (τ₁ `→ τ₂)
 
@@ -245,7 +242,7 @@ data Term {Δ = Δ} Γ   where
        --------------
        Term Γ (π ⇒ τ)
 
-  _·⟨_⟩ : ∀ {π : Pred (NormalType Δ R[ κ ])} {τ : NormalType Δ (★ {ι})} → 
+  _·⟨_⟩ : ∀ {π : Pred (NormalType Δ R[ κ ])} {τ : NormalType Δ ★} → 
   
         Term Γ (π ⇒ τ) →
         Evidence Γ π → 
@@ -258,7 +255,7 @@ data Term {Δ = Δ} Γ   where
   -- label constants
   # : 
 
-        ∀ (ℓ : NormalType Δ (L {ι})) → 
+        ∀ (ℓ : NormalType Δ L) → 
         -------------------
         Term Γ (# ℓ)
 
@@ -272,7 +269,7 @@ data Term {Δ = Δ} Γ   where
           Term Γ (Π (l ▹ⁿ υ))
 
   _Π▹_ : ∀ {l : Label}
-          (M₁ : Term Γ {ι = ι} (# (lab l))) (M₂ : Term Γ υ) →
+          (M₁ : Term Γ (# (lab l))) (M₂ : Term Γ υ) →
           ----------------------------------------
           Term Γ (Π (l ▹ᴸ υ))
 
@@ -283,7 +280,7 @@ data Term {Δ = Δ} Γ   where
           Term Γ υ
 
   _Π/_ : ∀ {l : Label} → 
-          (M₁ : Term Γ (Π (l ▹ᴸ υ))) (M₂ : Term Γ {ι = ι} (# (lab l))) →
+          (M₁ : Term Γ (Π (l ▹ᴸ υ))) (M₂ : Term Γ (# (lab l))) →
           ----------------------------------------
           Term Γ υ
 
@@ -302,7 +299,7 @@ data Term {Δ = Δ} Γ   where
   syn : 
     
         (ρ : NormalType Δ R[ κ ]) → 
-        (φ : NormalType Δ (κ `→ (★ {ι}))) → 
+        (φ : NormalType Δ (κ `→ ★)) → 
         (M : Term Γ (SynNF φ ρ)) → 
         ------------------------------------------------------------------
         Term Γ (Π (φ $' ρ))
@@ -310,34 +307,12 @@ data Term {Δ = Δ} Γ   where
   ana : 
 
         (ρ : NormalType Δ R[ κ ]) 
-        (φ : NormalType Δ (κ `→ (★ {ι₁}))) 
-        (τ : NormalType Δ (★ {ι₂}))
+        (φ : NormalType Δ (κ `→ ★)) 
+        (τ : NormalType Δ ★)
         (M : Term Γ (AnaNF φ ρ τ)) → 
         
         ------------------------------------------------------------------
         Term Γ (Σ (φ $' ρ) `→ τ)
-
-  -- We prove that the simpler case (in which φ = id) and ρ : R[ ★ ]
-  -- is semantically sound. Semantic soundness (and denotation)
-  -- of the heterogeneous case is challenging---not metatheoretically,
-  -- but mechanically, as mapping is not normality preserving, so we 
-  -- must rely on a embed-apply-normalize encoding:
-  --   (φ $' ρ) = ⇓ (⇑ φ · ⇑ ρ)
-  ana₀ : 
-
-        (ρ : NormalType Δ R[ (★ {ℓ}) ]) 
-        (τ : NormalType Δ (★ {ι}))
-        (M : Term Γ (AnaNF₀ ρ τ)) → 
-        ------------------------------------------------------------------
-        Term Γ (Σ ρ `→ τ)
-
-  syn₀ : 
-
-        (ρ : NormalType Δ R[ (★ {ℓ}) ]) 
-        (M : Term Γ (SynNF₀ ρ)) → 
-        ------------------------------------------------------------------
-        Term Γ (Π ρ)
-
 
   --------------
   -- Rω Variants
@@ -349,7 +324,7 @@ data Term {Δ = Δ} Γ   where
           Term Γ (Σ (l ▹ⁿ υ))
 
   _Σ▹_ : ∀ {l : Label}
-          (M₁ : Term Γ {ι = ι} (# (lab l))) (M₂ : Term Γ υ) →
+          (M₁ : Term Γ (# (lab l))) (M₂ : Term Γ υ) →
           ----------------------------------------
           Term Γ (Σ (⦅ [ (l , υ) ] ⦆ tt))
 
@@ -360,7 +335,7 @@ data Term {Δ = Δ} Γ   where
           Term Γ υ
 
   _Σ/_ : ∀ {l : Label} → 
-          (M₁ : Term Γ (Σ (⦅ [ (l , υ) ] ⦆ tt))) (M₂ : Term Γ {ι = ι} (# (lab l))) →
+          (M₁ : Term Γ (Σ (⦅ [ (l , υ) ] ⦆ tt))) (M₂ : Term Γ (# (lab l))) →
           ----------------------------------------
           Term Γ υ
 
@@ -379,7 +354,7 @@ data Term {Δ = Δ} Γ   where
   ----------------------------------------
   -- Values
 
-  ⟨_⟩ : ∀ {xs : RowLiteral (NormalType Δ (★ {ι}))} {ω : True (ordered? xs)} → 
+  ⟨_⟩ : ∀ {xs : RowLiteral (NormalType Δ ★)} {ω : True (ordered? xs)} → 
           Record Γ xs → 
           ----------------------
           Term Γ (Π (⦅ xs ⦆ ω))
@@ -463,6 +438,30 @@ data Value {Δ = Δ} {Γ} where
           (M : Term (Γ , τ₂) τ₁) → 
           Value (`λ M)
 
+  {- 
+  #NOTE[Reduction under binders] 
+  ------------------------------
+
+  Chapman et al reduce under Λ, but doing so warrants a different strategy
+  for progress. We would either:
+  (1) state progress more generally for terms in environments that *contain
+      no term variables*;
+  (2) impose a *value restriction* to ensure that Λ {κ} M is well-formed
+      only if M is a value:
+      
+      `Λ : {κ : Kind} → 
+           (M : Term (Γ ,, κ) τ) → 
+           {V : Value M} → 
+           Term Γ (`∀ τ)
+     
+  (3) or, define neutral *terms* (whose reduction is blocked by a variable, analogous
+      to neutral types) and prove progress for open terms. Then, prove that there
+      are no neutral terms in an empty context, from which progress for closed terms
+      follows.
+
+  Of the three, the first is the least intrusive. But we instead choose to sidestep 
+  these nuisances by by not reducing under Λ, λ, or ƛ at all.
+-} 
   V-Λ :
           (M : Term (Γ ,, κ) τ) → 
         --   Value M → 
@@ -472,10 +471,10 @@ data Value {Δ = Δ} {Γ} where
           (M : Term (Γ ,,, π) τ) → 
           Value (`ƛ M)
 
-  V-# :   ∀ {l : NormalType Δ (L {ι})} → 
+  V-# :   ∀ {l : NormalType Δ L} → 
           Value (# l)
 
-  V-Π : {xs : RowLiteral (NormalType Δ (★ {ι}))} {ω : True (ordered? xs)} → 
+  V-Π : {xs : RowLiteral (NormalType Δ ★)} {ω : True (ordered? xs)} → 
           (r : Record Γ xs) → 
           RecordValue Γ xs r → 
           Value (⟨_⟩ {xs = xs} {ω} r)
@@ -486,21 +485,13 @@ data Value {Δ = Δ} {Γ} where
         Value (⟨_▹_⟩via_ {ω = ω} l M i)       
 
   V-ana : (ρ : NormalType Δ R[ κ ]) 
-          (φ : NormalType Δ (κ `→ (★ {ι₁}))) 
-          (τ : NormalType Δ (★ {ι₂})) 
+          (φ : NormalType Δ (κ `→ ★)) 
+          (τ : NormalType Δ ★) 
           (M : Term Γ (AnaNF φ ρ τ)) → 
         
           Value M → 
           ------------------------------------
           Value (ana ρ φ τ M)
-
-  V-ana₀ : (ρ : NormalType Δ R[ ★ {ℓ} ]) 
-          (τ : NormalType Δ (★ {ι})) 
-          (M : Term Γ (AnaNF₀ ρ τ)) → 
-        
-          Value M → 
-          ------------------------------------
-          Value (ana₀ ρ τ M)
 
   V-▿  : 
            {e : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)} 
@@ -514,7 +505,7 @@ data Value {Δ = Δ} {Γ} where
 -- Records and record values
 
 data Record {Δ = Δ} Γ where 
-  ∅     : Record Γ {ι = ι} []
+  ∅     : Record Γ []
 
   _▹_⨾_ : {xs : RowLiteral (NormalType Δ ★)}
           (l : Label) →  
@@ -523,7 +514,7 @@ data Record {Δ = Δ} Γ where
           Record Γ ((l , τ) ∷ xs)
 
 data RecordValue {Δ = Δ} Γ where
-  ∅     : RecordValue Γ {ι = ι} [] ∅
+  ∅     : RecordValue Γ [] ∅
 
   _▹_⨾_ : {xs : RowLiteral (NormalType Δ ★)} 
           {r : Record Γ xs} 
@@ -538,75 +529,35 @@ data RecordValue {Δ = Δ} Γ where
 -- 
 -- (l , M) ∈ᵣ rs denotes the membership of (l , M) in the record r.
 
-data _∈ᵣ_ : {xs : RowLiteral (NormalType Δ (★ {ι})) } → 
+data _∈ᵣ_ : {xs : RowLiteral (NormalType Δ ★) } → 
             (l : Label × Term Γ τ) → 
             Record Γ xs → Set where
 
   Here : {l : Label} 
-         {τ : NormalType Δ (★ {ι})} 
+         {τ : NormalType Δ ★} 
          {xs : RowLiteral (NormalType Δ ★)} 
          {M : Term Γ τ} 
          {rxs : Record Γ xs} → 
          (l , M) ∈ᵣ (l ▹ M ⨾ rxs)
 
   There : {l l' : Label} 
-          {τ υ : NormalType Δ (★ {ι})} 
+          {τ υ : NormalType Δ ★} 
           {xs : RowLiteral (NormalType Δ ★)} 
           {M : Term Γ τ} 
           {M' : Term Γ υ} 
           {rxs : Record Γ xs} → 
           (l , M) ∈ᵣ rxs → (l , M) ∈ᵣ (l' ▹ M' ⨾ rxs)
-
---------------------------------------------------------------------------------
--- No-φ crops syn and ana out of the syntax, since we do not
--- prove semantic soundness for the syn/ana cases.
--- 
--- #TODO[Remove syn/ana from term syntax]
--- AH> This is unnecessary; we will remove syn/ana from the term syntax
---     after moving them to the Rωμ fork.
-
--- No-φ : Term Γ τ → Set
--- No-φ-record : {xs : RowLiteral (NormalType Δ (★ {ℓ}))} → 
---               Record Γ xs → Set 
--- No-φ-record ∅ = ⊤
--- No-φ-record (l ▹ τ ⨾ xs) = No-φ τ × No-φ-record xs
-
--- No-φ (` x) = ⊤
--- No-φ (`λ M) = No-φ M
--- No-φ (M · N) = No-φ M × No-φ N
--- No-φ (Λ M) = No-φ M
--- No-φ (M ·[ τ ]) = No-φ M
--- No-φ (`ƛ M) = No-φ M
--- No-φ (M ·⟨ x ⟩) = No-φ M
--- No-φ (# ℓ) = ⊤
--- No-φ (M Π▹ne N) = No-φ M × No-φ N
--- No-φ (M Π▹ N) = No-φ M × No-φ N 
--- No-φ (M Π/ne N) = No-φ M × No-φ N 
--- No-φ (M Π/ N) = No-φ M × No-φ N 
--- No-φ (prj M x) = No-φ M
--- No-φ ((M ⊹ N) x) = No-φ M × No-φ N 
--- No-φ (syn ρ φ M) = ⊥
--- No-φ (ana ρ φ τ M) = ⊥
--- No-φ (ana₀ ρ τ M) = No-φ M
--- No-φ (M Σ▹ne N) = No-φ M × No-φ N 
--- No-φ (M Σ▹ N) = No-φ M × No-φ N 
--- No-φ (M Σ/ne N) = No-φ M × No-φ N 
--- No-φ (M Σ/ N) = No-φ M × No-φ N 
--- No-φ (inj M x) = No-φ M
--- No-φ ((M ▿ N) x) = No-φ M × No-φ N 
--- No-φ ⟨ xs ⟩ = No-φ-record xs
--- No-φ (⟨ l ▹ M ⟩via x) = No-φ M 
--- No-φ (cast x M) = No-φ M 
-
 --------------------------------------------------------------------------------
 -- Logical consistency
 -- 
--- The type application case M ·[ N ] stops us from pattern matching on M,
--- so we must assert that M be a value. So we must more narrowly argue that 
--- there are no values with empty type. A term normalization result would get us
--- the rest of the way.
+-- We'd like to state more simply that:
+--   ¬ Term ∅ (Σ ε)
+-- but we cannot destruct on such a term: Agda cannot infer if the type
+-- application case M ·[ N ] is possible. So we must more narrowly argue that
+-- there are no *values* with an empty type. A term normalization result would
+-- get us the rest of the way.
 
-no-empty-type : (M : Term ∅ {ι = lzero} (Σ ε)) → ¬ (Value M)
+no-empty-type : (M : Term ∅ (Σ ε)) → ¬ (Value M)
 no-empty-type (⟨ l ▹ M ⟩via ()) (V-Σ l V i)
 
 --------------------------------------------------------------------------------
@@ -615,45 +566,31 @@ no-empty-type (⟨ l ▹ M ⟩via ()) (V-Σ l V i)
 getLabel : (M : Term Γ (Σ ρ)) → Value M → Label
 getLabel M (V-Σ l v i) = l 
 
-getValue : {ρ : NormalType Δ R[ (★ {ℓ}) ]} (M : Term Γ (Σ ρ)) → Value M → Σ[ τ ∈ NormalType Δ (★ {ℓ}) ] (Term Γ τ)
+getValue : {ρ : NormalType Δ R[ ★ ]} (M : Term Γ (Σ ρ)) → Value M → Σ[ τ ∈ NormalType Δ ★ ] (Term Γ τ)
 getValue M (V-Σ {τ = τ} l {M = N} v i) = τ , N
 
 --------------------------------------------------------------------------------
 -- Conversion helpers.
 
-convVar : ∀ {τ₁ τ₂ : NormalType Δ (★ {ι})} → τ₁ ≡ τ₂ → Var Γ τ₁ → Var Γ τ₂
+convVar : ∀ {τ₁ τ₂ : NormalType Δ ★} → τ₁ ≡ τ₂ → Var Γ τ₁ → Var Γ τ₂
 convVar = tr (Var _)
 
-convVar-≡ₜ : ∀ {τ₁ τ₂ : Type Δ (★ {ι})} → τ₁ ≡ₜ τ₂ → Var Γ (⇓ τ₁) → Var Γ (⇓ τ₂)
+convVar-≡ₜ : ∀ {τ₁ τ₂ : Type Δ ★} → τ₁ ≡ₜ τ₂ → Var Γ (⇓ τ₁) → Var Γ (⇓ τ₂)
 convVar-≡ₜ eq x = convVar (soundness eq) x 
 
 convPVar : ∀ {π₁ π₂ : Pred (NormalType Δ R[ κ ])} → π₁ ≡ π₂ → PVar Γ π₁ → PVar Γ π₂
 convPVar = tr (PVar _)
 
-conv : ∀ {τ₁ τ₂ : NormalType Δ (★ {ι})} → τ₁ ≡ τ₂ → Term Γ τ₁ → Term Γ τ₂
+conv : ∀ {τ₁ τ₂ : NormalType Δ ★} → τ₁ ≡ τ₂ → Term Γ τ₁ → Term Γ τ₂
 conv = tr (Term _)
 
 convEnt : ∀ {π₁ π₂ : Pred (NormalType Δ R[ κ ])} → π₁ ≡ π₂ → Evidence Γ π₁ → Evidence Γ π₂
 convEnt = tr (Evidence _)
 
-conv-≡ₜ⇓ : ∀ {τ₁ τ₂ : Type Δ (★ {ι})} → τ₁ ≡ₜ τ₂ → Term Γ (⇓ τ₁) → Term Γ (⇓ τ₂)
+conv-≡ₜ⇓ : ∀ {τ₁ τ₂ : Type Δ ★} → τ₁ ≡ₜ τ₂ → Term Γ (⇓ τ₁) → Term Γ (⇓ τ₂)
 conv-≡ₜ⇓ eq = conv (soundness eq)
 
-conv-≡ₜ⇑ : ∀ {τ₁ τ₂ : NormalType Δ (★ {ι})} → 
+conv-≡ₜ⇑ : ∀ {τ₁ τ₂ : NormalType Δ ★} → 
            ⇑ τ₁ ≡ₜ ⇑ τ₂ → 
            Term Γ τ₁ → Term Γ τ₂
 conv-≡ₜ⇑ {τ₁ = τ₁} {τ₂} eq = conv (stability τ₁ ⁻¹ ○ soundness eq ○ stability τ₂) 
-
---------------------------------------------------------------------------------
--- conversions can be removed under heterogeneous equality
-
-conv-removable : ∀ {Γ : Env Δ} {τ₁ τ₂ : NormalType Δ (★ {ι})} → 
-                   (eq : τ₁ ≡ τ₂) → (M : Term Γ τ₁) → conv eq M ≅ M
-conv-removable = ≡-subst-removable (Term _)
-
-convVar-removable : ∀ {τ₁ τ₂ : NormalType Δ (★ {ι})} → (eq : τ₁ ≡ τ₂)
-                    (v : Var Γ τ₁) → convVar eq v ≅ v 
-convVar-removable = ≡-subst-removable (Var _)
-
-
-

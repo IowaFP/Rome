@@ -81,19 +81,19 @@ _≈_ {Δ₁} {κ = R[ κ ]} (ρ₁ ∖ ρ₂) (ρ₃ ∖ ρ₄) = ρ₁ ≈ ρ�
 _≈_ _ _ = ⊥ 
  
 PointEqual-≈ {Δ₁ = Δ₁} {κ₁ = κ₁} {κ₂} F G = 
-  ∀  {Δ₂ : KEnv} (r : Renaming Δ₁ Δ₂) {V₁ V₂ : SemType Δ₂ κ₁} → 
+  ∀  {Δ₂ : KEnv} (r : Renamingₜ Δ₁ Δ₂) {V₁ V₂ : SemType Δ₂ κ₁} → 
   V₁ ≈ V₂ → F r V₁ ≈ G r V₂
 
 PointEqualNE-≈ {Δ₁ = Δ₁} {κ₁ = κ₁} {κ₂} F G = 
-  ∀  {Δ₂ : KEnv} (r : Renaming Δ₁ Δ₂) (V : NeutralType Δ₂ κ₁) → 
+  ∀  {Δ₂ : KEnv} (r : Renamingₜ Δ₁ Δ₂) (V : NeutralType Δ₂ κ₁) → 
   F r V ≈ G r V
 
 Uniform {Δ = Δ₁} {κ₁ = κ₁} {κ₂} F = 
-  ∀ {Δ₂ : KEnv} {Δ₃ : KEnv} (r₁ : Renaming Δ₁ Δ₂) (r₂ : Renaming Δ₂ Δ₃) (V₁ V₂ : SemType Δ₂ κ₁) →
+  ∀ {Δ₂ : KEnv} {Δ₃ : KEnv} (r₁ : Renamingₜ Δ₁ Δ₂) (r₂ : Renamingₜ Δ₂ Δ₃) (V₁ V₂ : SemType Δ₂ κ₁) →
   V₁ ≈ V₂ → (renSem r₂ (F r₁ V₁)) ≈ (renKripke r₁ F r₂ (renSem r₂ V₂))
 
 UniformNE {Δ = Δ₁} {κ₁ = κ₁} {κ₂} F = 
-  ∀ {Δ₂ : KEnv} {Δ₃ : KEnv} (r₁ : Renaming Δ₁ Δ₂) (r₂ : Renaming Δ₂ Δ₃) (n : NeutralType Δ₂ κ₁) →
+  ∀ {Δ₂ : KEnv} {Δ₃ : KEnv} (r₁ : Renamingₜ Δ₁ Δ₂) (r₂ : Renamingₜ Δ₂ Δ₃) (n : NeutralType Δ₂ κ₁) →
   (renSem r₂ (F r₁ n)) ≈ F (r₂ ∘ r₁) (ren r₂ n)
 
 --------------------------------------------------------------------------------
@@ -191,22 +191,22 @@ reify-≈ᵣ : ∀ {Δ : KEnv} {κ : Kind}
                (∀ (i : Fin n) → P i ≈₂ Q i) → 
                reifyRow (n , P) ≡ reifyRow (n , Q)
 ↻-ren-reflect  : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
-                 (r : Renaming Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
+                 (r : Renamingₜ Δ₁ Δ₂) (τ : NeutralType Δ₁ κ) → 
                  (renSem r (reflect τ)) ≈ (reflect (ren r τ))
 ↻-ren-reify-∖ : ∀ {Δ₁ : KEnv} {Δ₁ : KEnv} {κ : Kind} → 
-                (r : Renaming Δ₁ Δ₂) {V₂ V₁ V₄ V₃ : SemType Δ₁ R[ κ ]} → 
+                (r : Renamingₜ Δ₁ Δ₂) {V₂ V₁ V₄ V₃ : SemType Δ₁ R[ κ ]} → 
                 V₂ ≈ V₄ → V₁ ≈ V₃ → 
                 {nr₁ : NotRowLiteral V₂ or NotRowLiteral V₁} → 
                 {nr₂ : NotRowLiteral V₄ or NotRowLiteral V₃} → 
                 ren r (reify ((V₂ ∖ V₁) {nr₁})) ≡ reify (renSem r ((V₄ ∖ V₃) {nr₂}))
 
 ↻-ren-reify : ∀ {Δ₁ : KEnv} {Δ₁ : KEnv} {κ : Kind}
-                (r : Renaming Δ₁ Δ₂) {V₁ V₂ : SemType Δ₁ κ} → 
+                (r : Renamingₜ Δ₁ Δ₂) {V₁ V₂ : SemType Δ₁ κ} → 
                 V₁ ≈ V₂ →  ren r (reify V₁) ≡ reify (renSem r V₂)
 
 ↻-ren-reifyRow : ∀ {Δ₁ : KEnv} {Δ₁ : KEnv} {κ : Kind}
                    {n} (P Q : Fin n → Label × SemType Δ₁ κ) →  
-                        (ρ : Renaming Δ₁ Δ₂) → 
+                        (ρ : Renamingₜ Δ₁ Δ₂) → 
                         (∀ (i : Fin n) → P i ≈₂ Q i) → 
                         ren ρ (reifyRow (n , P)) ≡ reifyRow (n , λ i → map₂ (renSem ρ) (Q i)) 
 
@@ -277,7 +277,7 @@ reify-≈ᵣ {n = suc n} P Q eq =
 -- NormalType Δ₁ κ ----------> NormalType Δ₂ κ
 --                   ren ρ 
 
-↻-ren-reify-R[κ] : ∀ {Δ₁ : KEnv} (r : Renaming Δ₁ Δ₂) (x y : SemType Δ₁ R[ κ ])  → x ≈ y → ren r (reify x) ≡ reify (renSem r y)
+↻-ren-reify-R[κ] : ∀ {Δ₁ : KEnv} (r : Renamingₜ Δ₁ Δ₂) (x y : SemType Δ₁ R[ κ ])  → x ≈ y → ren r (reify x) ≡ reify (renSem r y)
 ↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (φ₁ $ τ₁) (φ₂ $ τ₂) ((refl , _ , Unif-φ₂ , Ext) , (refl , refl)) = 
   ap₂ _$_ (ap `λ (trans (↻-ren-reify {Δ₁ = Δ₁} (liftₜ r) (Ext S (` Z))) (reify-≈ (Unif-φ₂ S (liftₜ r) (` Z))))) refl
 ↻-ren-reify-R[κ] {Δ₁ = Δ₁} r (x₁ ▹ x₂) (x₃ ▹ x₄) ((refl , refl) , rel) = (cong₂ (_▹ⁿ_) refl (↻-ren-reify {Δ₁ = Δ₁} r rel))
@@ -352,7 +352,7 @@ renSem-id-≈ {κ = R[ κ ]} {φ₁ $ n₁} {φ₂ $ n₂} ((refl , Unif-φ₁ ,
   (refl , Unif-φ₁ , Unif-φ₂ , Ext) , (refl , renₜNE-id n₁) -- refl , Ext , Unif-φ₁ , Unif-φ₂ , renₜ-id n₁
 
 renSem-comp-≈  : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} → 
-                 (ρ₁ : Renaming Δ₁ Δ₂)(ρ₂ : Renaming Δ₂ Δ₃){V₁ V₂ : SemType Δ₁ κ} → 
+                 (ρ₁ : Renamingₜ Δ₁ Δ₂)(ρ₂ : Renamingₜ Δ₂ Δ₃){V₁ V₂ : SemType Δ₁ κ} → 
                  V₁ ≈ V₂ → (renSem (ρ₂ ∘ ρ₁) V₁) ≈ (renSem ρ₂ (renSem ρ₁ V₂))
 renSem-comp-≈ {κ = ★} ρ₁ ρ₂ refl = renₜNF-comp _ _ _
 renSem-comp-≈ {κ = L} ρ₁ ρ₂ refl = renₜNF-comp _ _ _
@@ -371,7 +371,7 @@ renSem-comp-≈ {κ = R[ κ ]} r₁ r₂ {φ₁ $ n₁} {φ₂ $ n₂} ((refl , 
 renSem-comp-≈ {κ = R[ κ ]} r₁ r₂ {ρ₂ ∖ ρ₁} {ρ₄ ∖ ρ₃} (rel₁ , rel₂) = (renSem-comp-≈ r₁ r₂ rel₁) , (renSem-comp-≈ r₁ r₂ rel₂)
 
 ↻-lift-weaken-≈ₜ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
-                     {κ' : Kind} (ρ : Renaming Δ₁ Δ₂) {V₁ V₂ : SemType Δ₁ κ} → 
+                     {κ' : Kind} (ρ : Renamingₜ Δ₁ Δ₂) {V₁ V₂ : SemType Δ₁ κ} → 
                  V₁ ≈ V₂ → 
                 renSem (liftₜ {κ = κ'} ρ) (renSem S V₁) ≈ renSem S (renSem ρ V₂)
 ↻-lift-weaken-≈ₜ {κ' = κ'} ρ {V₁} {V₂} v = 
@@ -388,7 +388,7 @@ renSem-comp-≈ {κ = R[ κ ]} r₁ r₂ {ρ₂ ∖ ρ₁} {ρ₄ ∖ ρ₃} (re
 
 ren-≈ : ∀ {Δ₁ : KEnv} {κ : Kind} 
         {V₁ V₂ : SemType Δ₁ κ} 
-        (ρ : Renaming Δ₁ Δ₂) → 
+        (ρ : Renamingₜ Δ₁ Δ₂) → 
         V₁ ≈ V₂ → 
         (renSem ρ V₁) ≈ (renSem ρ V₂)
 ren-≈ {κ = ★} {V₁ = V₁} {V₂} ρ refl = refl

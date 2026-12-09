@@ -48,13 +48,13 @@ liftsₜ-id Z = refl
 liftsₜ-id (S x) = refl
 
 -- Fusion for liftsₜ and lift
-liftsₜ-liftₜ      : ∀ {ρ : Renaming Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃} 
+liftsₜ-liftₜ      : ∀ {ρ : Renamingₜ Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃} 
                     (x : TVar (Δ₁ , κ₁) κ₂) → 
                     liftsₜ (σ ∘ ρ) x ≡ liftsₜ σ (liftₜ ρ x)
 liftsₜ-liftₜ Z = refl
 liftsₜ-liftₜ (S x) = refl
 
-renₜ-liftₜ-liftsₜ : ∀ {σ : Substitution Δ₁ Δ₂}{ρ : Renaming Δ₂ Δ₃}(x : TVar (Δ₁ , κ₁) κ₂) → 
+renₜ-liftₜ-liftsₜ : ∀ {σ : Substitution Δ₁ Δ₂}{ρ : Renamingₜ Δ₂ Δ₃}(x : TVar (Δ₁ , κ₁) κ₂) → 
                     liftsₜ (renₜ ρ ∘ σ) x ≡ renₜ (liftₜ ρ) (liftsₜ σ x)
 renₜ-liftₜ-liftsₜ Z = refl
 renₜ-liftₜ-liftsₜ {σ = σ} {ρ} (S x) = trans (sym (renₜ-comp ρ S (σ x))) (renₜ-comp S (liftₜ ρ) (σ x))                    
@@ -122,9 +122,9 @@ subRowₜ-id ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (sub-id τ)) (sub
 -------------------------------------------------------------------------------
 -- subₜstitution and renₜaming commute
 
-↻-subₜ-renₜ : ∀ {r : Renaming Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃}  
+↻-subₜ-renₜ : ∀ {r : Renamingₜ Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃}  
                 (τ : Type Δ₁ κ) → sub (σ ∘ r) τ ≡ sub σ (renₜ r τ)
-↻-subRowₜ-ren : ∀ {r : Renaming Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃}  
+↻-subRowₜ-ren : ∀ {r : Renamingₜ Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃}  
                 (τ : RowLiteral (Type Δ₁ κ)) → sub (σ ∘ r) τ ≡ sub σ (ren r τ)
 
 ↻-subₜ-renₜ {r = r} {σ} (` α) = refl
@@ -154,9 +154,9 @@ subRowₜ-id ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (sub-id τ)) (sub
 ↻-subRowₜ-ren [] = refl
 ↻-subRowₜ-ren {r = r} {σ} ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (↻-subₜ-renₜ τ)) (↻-subRowₜ-ren ρ)
 
-↻-renₜ-sub         : ∀ {σ : Substitution Δ₁ Δ₂}{r : Renaming Δ₂ Δ₃}(τ : Type Δ₁ κ) →
+↻-renₜ-sub         : ∀ {σ : Substitution Δ₁ Δ₂}{r : Renamingₜ Δ₂ Δ₃}(τ : Type Δ₁ κ) →
                     sub (renₜ r ∘ σ) τ ≡ renₜ r (sub σ τ)
-↻-renRowₜ-sub   : ∀ {σ : Substitution Δ₁ Δ₂}{r : Renaming Δ₂ Δ₃}(τ : RowLiteral (Type Δ₁ κ)) →
+↻-renRowₜ-sub   : ∀ {σ : Substitution Δ₁ Δ₂}{r : Renamingₜ Δ₂ Δ₃}(τ : RowLiteral (Type Δ₁ κ)) →
                         sub (renₜ r ∘ σ) τ ≡ ren r (sub σ τ)
 
 ↻-renₜ-sub {σ = σ} {r} (` α) = refl
@@ -250,13 +250,13 @@ subRowₜ-comp ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (subₜ-comp τ
 -------------------------------------------------------------------------------
 -- Renaming by r is equivalent to substitution by the identity sub composed with r 
 
-renₜ-sub-id : ∀ (r : Renaming Δ₂ Δ₃) 
+renₜ-sub-id : ∀ (r : Renamingₜ Δ₂ Δ₃) 
                 (τ :  Type Δ₂ κ) → renₜ r τ ≡ sub (` ∘ r) τ
 renₜ-sub-id r τ = trans (ap (renₜ r) (sym (sub-id τ))) (trans (sym (↻-renₜ-sub τ)) refl )
 -------------------------------------------------------------------------------
 -- Renaming commutes with β-reduction
 
-↻-renₜ-β      : (r : Renaming Δ₁ Δ₂) (τ₁ : Type (Δ₁ , κ₁) κ₂) (τ₂ : Type Δ₁ κ₁) → 
+↻-renₜ-β      : (r : Renamingₜ Δ₁ Δ₂) (τ₁ : Type (Δ₁ , κ₁) κ₂) (τ₂ : Type Δ₁ κ₁) → 
                 renₜ r (τ₁ βₜ[ τ₂ ]) ≡ (renₜ (liftₜ r) τ₁) βₜ[ (renₜ r τ₂) ]  
 ↻-renₜ-β r τ₁ τ₂ = 
   trans 
@@ -303,7 +303,7 @@ realEmptySub τ = trans (subₜ-cong {σ₁ = λ ()} {σ₂ = `} (λ { () }) τ)
 -------------------------------------------------------------------------------
 -- Extension of a weakening over a lifting is just the renaming
 
-subₜ-weaken-over-lift : ∀ (r : Renaming Δ₁ Δ₂) (τ : Type Δ₁ κ₁) (v : Type Δ₂ κ₂) → 
+subₜ-weaken-over-lift : ∀ (r : Renamingₜ Δ₁ Δ₂) (τ : Type Δ₁ κ₁) (v : Type Δ₂ κ₂) → 
                         renₜ r τ ≡ (renₜ (liftₜ r) (weakenₜ τ)) [ (extendₜ ` v) ]ₛ 
 subₜ-weaken-over-lift r τ v = 
   (trans 

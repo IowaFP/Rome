@@ -155,7 +155,7 @@ module _ {Δ₁ : KEnv}
          (ρ : NormalType Δ₁ R[ κ ])
          (τ : NormalType Δ₁ ★) where   
 
-  renₜNF-AnaNF : (r : Renaming Δ₁ Δ₂) → 
+  renₜNF-AnaNF : (r : Renamingₜ Δ₁ Δ₂) → 
                     renₜNF r (AnaNF φ ρ τ) 
                   ≡ AnaNF (renₜNF r φ) (renₜNF r ρ) (renₜNF r τ)
   renₜNF-AnaNF r =
@@ -290,7 +290,7 @@ module _ {Δ₁ : KEnv}
   ----------------------------------------
   -- Renaming congruence
 
-  renₜNF-SynNF : (r : Renaming Δ₁ Δ₂) → 
+  renₜNF-SynNF : (r : Renamingₜ Δ₁ Δ₂) → 
                     renₜNF r (SynNF φ ρ) 
                   ≡ SynNF (renₜNF r φ) (renₜNF r ρ)
   renₜNF-SynNF r = 

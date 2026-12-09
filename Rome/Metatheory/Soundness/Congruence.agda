@@ -24,7 +24,7 @@ open import Rome.Metatheory.Soundness.Relation
 -- - Uniformity is preserved under renaming (ren-Uniform)
 --   (This is actually just what uniformity means.)
 
-ren-Uniform : ∀ {κ₁ : Kind} {κ₂ : Kind} {F : KripkeFunction Δ₁ κ₁ κ₂} → (ρ : Renaming Δ₁ Δ₂) → Uniform F → Uniform (renKripke ρ F) 
+ren-Uniform : ∀ {κ₁ : Kind} {κ₂ : Kind} {F : KripkeFunction Δ₁ κ₁ κ₂} → (ρ : Renamingₜ Δ₁ Δ₂) → Uniform F → Uniform (renKripke ρ F) 
 ren-Uniform ρ Unif-F ρ₁ ρ₂ V₁ V₂ q = Unif-F (ρ₁ ∘ ρ) ρ₂ V₁ V₂ q
 
 --------------------------------------------------------------------------------

@@ -9,24 +9,24 @@ open import Rome.Kinds.GVars
 --------------------------------------------------------------------------------
 -- Type Renaming
 
-Renaming : KEnv → KEnv → Set
-Renaming Δ₁ Δ₂ = ∀ {κ : Kind} → TVar Δ₁ κ → TVar Δ₂ κ
+Renamingₜ : KEnv → KEnv → Set
+Renamingₜ Δ₁ Δ₂ = ∀ {κ : Kind} → TVar Δ₁ κ → TVar Δ₂ κ
 
 -- Renaming homotopies 
 infix 5 _∼ᵣ_
-_∼ᵣ_ : ∀ {Δ₁ : KEnv} (ρ₁ ρ₂ : Renaming Δ₁ Δ₂) → Set
+_∼ᵣ_ : ∀ {Δ₁ : KEnv} (ρ₁ ρ₂ : Renamingₜ Δ₁ Δ₂) → Set
 _∼ᵣ_ {Δ₁ = Δ₁} ρ₁ ρ₂ = ∀ {κ : Kind} (x : TVar Δ₁ κ) → ρ₁ x ≡ ρ₂ x
 
 
 -- lifting over binders.
-liftₜ : Renaming Δ₁ Δ₂ → Renaming (Δ₁ , κ) (Δ₂ , κ)
+liftₜ : Renamingₜ Δ₁ Δ₂ → Renamingₜ (Δ₁ , κ) (Δ₂ , κ)
 liftₜ ρ Z = Z
 liftₜ ρ (S x) = S (ρ x)
 
-renₜ : Renaming Δ₁ Δ₂ → Type Δ₁ κ → Type Δ₂ κ
-renPredₜ : Renaming Δ₁ Δ₂ → Pred (Type Δ₁ κ) → Pred (Type Δ₂ κ)
-renRowₜ : Renaming Δ₁ Δ₂ → RowLiteral (Type Δ₁ κ) → RowLiteral (Type Δ₂ κ)
-orderedRenRowₜ : (r : Renaming Δ₁ Δ₂) → 
+renₜ : Renamingₜ Δ₁ Δ₂ → Type Δ₁ κ → Type Δ₂ κ
+renPredₜ : Renamingₜ Δ₁ Δ₂ → Pred (Type Δ₁ κ) → Pred (Type Δ₂ κ)
+renRowₜ : Renamingₜ Δ₁ Δ₂ → RowLiteral (Type Δ₁ κ) → RowLiteral (Type Δ₂ κ)
+orderedRenRowₜ : (r : Renamingₜ Δ₁ Δ₂) → 
                  (xs : RowLiteral (Type Δ₁ κ)) → 
                  Ordered xs → 
                  Ordered (renRowₜ r xs)
@@ -70,7 +70,7 @@ weakenPredₜ =  renPredₜ S
 record RenamingTC (T : KEnv → Kind → Set) : Set where
   constructor Ren
   field
-    ren : Renaming Δ₁ Δ₂ → T Δ₁ κ → T Δ₂ κ
+    ren : Renamingₜ Δ₁ Δ₂ → T Δ₁ κ → T Δ₂ κ
 open RenamingTC {{...}} public
 
 instance

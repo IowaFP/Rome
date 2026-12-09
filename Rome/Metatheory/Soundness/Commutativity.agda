@@ -24,7 +24,7 @@ open import Rome.Metatheory.Soundness.Congruence
 -- --------------------------------------------------------------------------------
 -- -- Renaming commutes with application.
 
-↻-renSem-app : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ₁ : Kind} {κ₂ : Kind} (r : Renaming Δ₁ Δ₂) {F G : SemType Δ₁ (κ₁ `→ κ₂)} → _≈_ {κ = κ₁ `→ κ₂} F G → 
+↻-renSem-app : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ₁ : Kind} {κ₂ : Kind} (r : Renamingₜ Δ₁ Δ₂) {F G : SemType Δ₁ (κ₁ `→ κ₂)} → _≈_ {κ = κ₁ `→ κ₂} F G → 
                 {V₁ V₂ : SemType Δ₁ κ₁} → V₁ ≈ V₂ →  
                 renSem r (F ⟨·⟩ V₁) ≈ (renSem {κ = κ₁ `→ κ₂} r G ⟨·⟩ renSem r V₂)
 ↻-renSem-app r {F} {G} (Unif-F , Unif-G , Ext) {V₁} {V₂} v = 
@@ -33,7 +33,7 @@ open import Rome.Metatheory.Soundness.Congruence
 -- --------------------------------------------------------------------------------
 -- -- Renaming commutes with $
 
-↻-renSem-$ : ∀ (r : Renaming Δ₁ Δ₂) 
+↻-renSem-$ : ∀ (r : Renamingₜ Δ₁ Δ₂) 
             {V₁ V₂ : SemType Δ₁ (κ₁ `→ κ₂)} → 
            _≈_ {κ = κ₁ `→ κ₂} V₁ V₂ → 
            {W₁ W₂ : SemType Δ₁ R[ κ₁ ]} → 
@@ -58,7 +58,7 @@ open import Rome.Metatheory.Soundness.Congruence
 -- -- Renaming commutes over complement
 
 ↻-renSem-compl : {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} {n m : ℕ} 
-                 (r : Renaming Δ₁ Δ₂) → 
+                 (r : Renamingₜ Δ₁ Δ₂) → 
                  (A B : Fin n → Label × SemType Δ₁ κ)
                  (C D : Fin m → Label × SemType Δ₁ κ) → 
                  ((i : Fin n) → A i ≈₂ B i) → 
@@ -80,14 +80,14 @@ open import Rome.Metatheory.Soundness.Congruence
     | (↻-renSem-compl r (A ∘ fsuc) (B ∘ fsuc) C D (i₁ ∘ fsuc) i₂) 
 ... | n₁ , P | n₂ , Q | refl , ih =  refl , λ { fzero → i₁ fzero .fst  , (ren-≈ r (i₁ fzero .snd)) ; (fsuc i) → ih i }
 
-↻-renSem-∖v : {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renaming Δ₁ Δ₂) → 
+↻-renSem-∖v : {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renamingₜ Δ₁ Δ₂) → 
               {V₁ V₂ W₁ W₂ : Row (SemType Δ₁ κ)} → 
               V₂ ≈ᵣ W₂ → 
               V₁ ≈ᵣ W₁ → 
               renRow r (V₂ ∖v V₁) ≈ᵣ (renRow r W₂ ∖v renRow r W₁)
 ↻-renSem-∖v r {n , P} {m , Q} {_ , R} {_ , I} (refl , V₂≈) (refl , V₁≈) = ↻-renSem-compl r Q I P R V₂≈ V₁≈
 
-↻-renSem-⟨∖⟩ : {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renaming Δ₁ Δ₂) → 
+↻-renSem-⟨∖⟩ : {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renamingₜ Δ₁ Δ₂) → 
               {V₁ V₂ W₁ W₂ : SemType Δ₁ R[ κ ]} → 
               V₂ ≈ W₂ → 
               V₁ ≈ W₁ → 
@@ -132,7 +132,7 @@ Unif-<?> f q ρ₁ ρ₂ V₁ V₂ v =
 
 
 Unif-ξ : ∀ {Δ : KEnv} {κ : Kind} (Ξ : Xi) → Uniform {Δ = Δ} {κ₁ = R[ κ ]} {κ₂ = κ} (ξ-Kripke Ξ)
-↻-renSem-ξ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} (Ξ : Xi) {κ : Kind} (r : Renaming Δ₁ Δ₂) → (V₁ V₂ : SemType Δ₁ R[ κ ]) → 
+↻-renSem-ξ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} (Ξ : Xi) {κ : Kind} (r : Renamingₜ Δ₁ Δ₂) → (V₁ V₂ : SemType Δ₁ R[ κ ]) → 
           _≈_ {κ = R[ κ ]} V₁ V₂ → renSem r (ξ Ξ V₁) ≈ ξ Ξ (renSem {κ = R[ κ ]} r V₂) 
 cong-ξ : ∀ (Ξ : Xi) {κ : Kind} {τ₁ τ₂ : SemType Δ R[ κ ]} → _≈_ {κ = R[ κ ]} τ₁ τ₂ → ξ Ξ τ₁ ≈ ξ Ξ τ₂
 
@@ -182,7 +182,7 @@ cong-ξ Ξ {κ = R[ κ ]} {x} {y} x≈y = cong-$ (Unif-ξ Ξ , Unif-ξ Ξ , (λ 
 ---------------------------------------
 -- instantiations for Π
 
-↻-renSem-Π :  ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renaming Δ₁ Δ₂) → (V₁ V₂ : SemType Δ₁ R[ κ ]) → 
+↻-renSem-Π :  ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renamingₜ Δ₁ Δ₂) → (V₁ V₂ : SemType Δ₁ R[ κ ]) → 
           V₁ ≈ V₂ → renSem r (⟨Π⟩ V₁) ≈ ⟨Π⟩ (renSem {κ = R[ κ ]} r V₂) 
 ↻-renSem-Π = ↻-renSem-ξ Π-rec
 
@@ -195,7 +195,7 @@ Unif-Π ρ₁ = ↻-renSem-Π
 ---------------------------------------
 -- instantiations for σ
 
-↻-renSem-Σ :  ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renaming Δ₁ Δ₂) → (V₁ V₂ : SemType Δ₁ R[ κ ]) → 
+↻-renSem-Σ :  ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind} (r : Renamingₜ Δ₁ Δ₂) → (V₁ V₂ : SemType Δ₁ R[ κ ]) → 
           V₁ ≈ V₂ → renSem r (⟨Σ⟩ V₁) ≈ ⟨Σ⟩ (renSem {κ = R[ κ ]} r V₂) 
 ↻-renSem-Σ = ↻-renSem-ξ Σ-rec
 
@@ -219,18 +219,18 @@ Unif-Σ ρ₁ = ↻-renSem-Σ
 
 
 ↻-renSem-eval : ∀ {Δ₂ : KEnv} {Δ₃ : KEnv} {κ : Kind} 
-                  (r : Renaming Δ₂ Δ₃) 
+                  (r : Renamingₜ Δ₂ Δ₃) 
                   (τ : Type Δ₁ κ) → 
                   {η₁ η₂ : SemEnv Δ₁ Δ₂} → 
                   (Ρ : η₁ ≈ₑ η₂) → 
                   (renSem r (⟦ τ ⟧ₜ η₁)) ≈ ⟦ τ ⟧ₜ (renSem r ∘ η₂)
-↻-renSem-eval-pred : (r : Renaming Δ₂ Δ₃) 
+↻-renSem-eval-pred : (r : Renamingₜ Δ₂ Δ₃) 
                      (π : Pred (Type Δ₁ R[ κ ])) → 
                      {η₁ η₂ : SemEnv Δ₁ Δ₂} → 
                      (Ρ : η₁ ≈ₑ η₂) → 
                      (ren r (⟦ π ⟧ₚ η₁)) ≡ ⟦ π ⟧ₚ (renSem r ∘ η₂)
 ↻-renSem-evalRow : {Δ₂ : KEnv} {Δ₃ : KEnv} {κ : Kind} 
-                    (r : Renaming Δ₂ Δ₃) 
+                    (r : Renamingₜ Δ₂ Δ₃) 
                     (ρ : RowLiteral (Type Δ₁ κ)) → 
                     {η₁ η₂ : SemEnv Δ₁ Δ₂} → 
                     (Ρ : η₁ ≈ₑ η₂) → 
@@ -393,16 +393,16 @@ idext-row {η₁ = η₁} e (x ∷ ρ)  with ⟦ ρ ⟧ᵣ η₁ | idext-row e �
 --          ⟦ in ⟧ₜ η₁ 
 
 ↻-renₜ-eval : ∀ {Δ₃ : KEnv} {κ : Kind} 
-                  (r : Renaming Δ₁ Δ₂) (τ : Type Δ₁ κ) → {η₁ η₂ : SemEnv Δ₂ Δ₃} → 
+                  (r : Renamingₜ Δ₁ Δ₂) (τ : Type Δ₁ κ) → {η₁ η₂ : SemEnv Δ₂ Δ₃} → 
                   (e : η₁ ≈ₑ η₂) → 
                   ⟦ (renₜ r τ) ⟧ₜ η₁ ≈ ⟦ τ ⟧ₜ (η₂ ∘ r)
-↻-renₜ-eval-pred : (r : Renaming Δ₁ Δ₂) 
+↻-renₜ-eval-pred : (r : Renamingₜ Δ₁ Δ₂) 
                    (π : Pred (Type Δ₁ R[ κ ])) → 
                    {η₁ η₂ : SemEnv Δ₂ Δ₃} → 
                   (e : η₁ ≈ₑ η₂) → 
                   ⟦ (ren r π) ⟧ₚ η₁ ≡ ⟦ π ⟧ₚ (η₂ ∘ r)
 ↻-renₜ-evalRow : ∀ {Δ₃ : KEnv} {κ : Kind} 
-                  (r : Renaming Δ₁ Δ₂) 
+                  (r : Renamingₜ Δ₁ Δ₂) 
                   (ρ : RowLiteral (Type Δ₁ κ)) → 
                   {η₁ η₂ : SemEnv Δ₂ Δ₃} → 
                   (e : η₁ ≈ₑ η₂) → 
@@ -557,7 +557,7 @@ idext-row {η₁ = η₁} e (x ∷ ρ)  with ⟦ ρ ⟧ᵣ η₁ | idext-row e �
   refl , λ { fzero   → refl , ↻-subₜ-eval (x .snd) e σ ; 
             (fsuc i) → eq i }
 
-↻-eval-Kripke : ∀ {Δ₃ : KEnv} {κ₁ : Kind} {κ₂ : Kind} (f : Type Δ₁ (κ₁ `→ κ₂)) → (r : Renaming Δ₂ Δ₃) 
+↻-eval-Kripke : ∀ {Δ₃ : KEnv} {κ₁ : Kind} {κ₂ : Kind} (f : Type Δ₁ (κ₁ `→ κ₂)) → (r : Renamingₜ Δ₂ Δ₃) 
                 {V₁ V₂ : SemType Δ₃ κ₁} → (V₁ ≈ V₂) → 
                 {η₁ η₂ : SemEnv Δ₁ Δ₂} → η₁ ≈ₑ η₂ →  
                 ⟦ f ⟧ₜ (renSem r ∘ η₁) id V₁ ≈ ⟦ f ⟧ₜ η₂ r V₂
@@ -722,7 +722,7 @@ lem F G (suc n) m P P' Q Q' PP QQ f refl (fsuc i') | no _ | no _ | h , H | j , J
 -- A function f are is pointwise equivalent to its η-expansion
 
 weaken-η-≈ : ∀ {Δ₃ : KEnv} {κ₁ : Kind} {κ₂ : Kind} {κ' : Kind} (f : Type Δ₁ (κ₁ `→ κ₂)) {η₁ η₂ : SemEnv Δ₁ Δ₂} → 
-               (η₁ ≈ₑ η₂) →  (r : Renaming Δ₂ Δ₃) → 
+               (η₁ ≈ₑ η₂) →  (r : Renamingₜ Δ₂ Δ₃) → 
                {V₁ V₂ : SemType Δ₃ κ₁} → 
                V₁ ≈ V₂ → 
                (W : SemType Δ₃ κ') → 
@@ -739,7 +739,7 @@ weaken-η-≈ f {η₁} {η₂} e r {V₁} {V₂} v W w =  sym-≈
 
 weaken-η-≈' : ∀ {Δ₄ : KEnv} {κ₁ : Kind} {κ₂ : Kind} {κ' : Kind} 
                 (f : Type Δ₁ (κ₁ `→ κ₂)) {η₁ η₂ : SemEnv Δ₁ Δ₂} → 
-               (η₁ ≈ₑ η₂) →  (r₁ : Renaming Δ₂ Δ₃) (r₂ : Renaming Δ₃ Δ₄) → 
+               (η₁ ≈ₑ η₂) →  (r₁ : Renamingₜ Δ₂ Δ₃) (r₂ : Renamingₜ Δ₃ Δ₄) → 
                {V₁ V₂ : SemType Δ₃ κ₁} → 
                V₁ ≈ V₂ → 
                (W : SemType Δ₃ κ') → 
@@ -770,7 +770,7 @@ map-∘-≈ :  ∀ {κ₁ : Kind} {κ₂ : Kind} {κ₃ : Kind} (f : Type Δ₁ 
              (g : Type Δ₁ (κ₁ `→ κ₂)) 
              {η₁ η₂ : SemEnv Δ₁ Δ₂} → 
              (η₁ ≈ₑ η₂) →  
-             (r : Renaming Δ₂ Δ₃) → 
+             (r : Renamingₜ Δ₂ Δ₃) → 
              {ρ₁ ρ₂ : SemType Δ₂ R[ κ₁ ]} → 
              ρ₁ ≈ ρ₂ →
                ⟦ f ⟧ₜ η₁ ⟨$⟩ (⟦ g ⟧ₜ η₁ ⟨$⟩ ρ₁)

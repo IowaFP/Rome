@@ -298,7 +298,7 @@ soundness-row {ρ₁ = ρ₁} {ρ₂} eq with
 --------------------------------------------------------------------------------
 -- renaming commutes with ⇓ₜ 
 
-↻-ren-⇓ₜ : ∀ (r : Renaming Δ₁ Δ₂) (τ : Type Δ₁ κ) → ren r (⇓ₜ τ) ≡ ⇓ₜ (renₜ r τ)
+↻-ren-⇓ₜ : ∀ (r : Renamingₜ Δ₁ Δ₂) (τ : Type Δ₁ κ) → ren r (⇓ₜ τ) ≡ ⇓ₜ (renₜ r τ)
 ↻-ren-⇓ₜ {Δ₁ = Δ₁} r τ = 
   trans 
     (↻-ren-reify {Δ₁ = Δ₁} r {V₁ = ⟦ τ ⟧ₜ idEnv} {V₂ = ⟦ τ ⟧ₜ idEnv} (fund-≈ {τ₁ = τ} idEnv-≈ eq-refl)) 
@@ -307,7 +307,7 @@ soundness-row {ρ₁ = ρ₁} {ρ₂} eq with
         (↻-renSem-eval r τ idEnv-≈) 
         (trans-≈ (idext (λ { x → ↻-ren-reflect r (` x) }) τ) (sym-≈ (↻-renₜ-eval r τ idEnv-≈)))))
 
-↻-ren-⇓ᵣ : ∀ (r : Renaming Δ₁ Δ₂) (ρ : RowLiteral (Type Δ₁ κ)) → 
+↻-ren-⇓ᵣ : ∀ (r : Renamingₜ Δ₁ Δ₂) (ρ : RowLiteral (Type Δ₁ κ)) → 
                ren r (⇓ᵣ ρ) ≡ ⇓ᵣ (ren r ρ)
 ↻-ren-⇓ᵣ {Δ₁ = Δ₁} r ρ with 
    ⟦ ρ ⟧ᵣ idEnv 
@@ -325,7 +325,7 @@ soundness-row {ρ₁ = ρ₁} {ρ₂} eq with
 --------------------------------------------------------------------------------
 -- Lemma stating that evaluation forces ⇑ and ren to commute over $.
 
-↻-ren-⇓-$ : ∀ (ρ : Renaming Δ₁ Δ₂) → 
+↻-ren-⇓-$ : ∀ (ρ : Renamingₜ Δ₁ Δ₂) → 
           (F : NormalType Δ₁ (κ₁ `→ κ₂))
           (ρ₁ : NormalType Δ₁ R[ κ₁ ]) → 
           ⇓ₜ (⇑ (ren ρ F) $ ⇑ (ren ρ ρ₁)) ≡  ren ρ (⇓ₜ (⇑ F $ ⇑ ρ₁))

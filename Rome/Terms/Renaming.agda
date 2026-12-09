@@ -7,13 +7,13 @@ open import Rome.Kinds.Syntax
 open import Rome.Kinds.GVars
 
 open import Rome.Types.Syntax
-open import Rome.Types.SynAna
-open import Rome.Types.Renaming 
+open import Rome.Types.Renaming
+open import Rome.Types.Equivalence
 open import Rome.Types.Substitution
+open import Rome.Types.Properties.Equivalence
 open import Rome.Types.Properties.Renaming
 
 open import Rome.NormalTypes.Syntax
-open import Rome.NormalTypes.SynAna0
 open import Rome.NormalTypes.SynAna
 open import Rome.NormalTypes.Renaming
 open import Rome.NormalTypes.Substitution
@@ -25,23 +25,17 @@ open import Rome.NbE.Syntax
 open import Rome.NbE.Normalization
 open import Rome.NbE.Renaming
 
-
-open import Rome.Types.Equivalence
-open import Rome.Types.Properties.Equivalence
-
-open import Rome.Types.Renaming
-
 open import Rome.Terms.Syntax
 
-open import Rome.Metatheory.NbE.Soundness
-open import Rome.Metatheory.NbE.Consistency
-open import Rome.Metatheory.NbE.Stability
+open import Rome.Metatheory.Soundness
+open import Rome.Metatheory.Consistency
+open import Rome.Metatheory.Stability
 
 
 
 private
   variable
-    Γ Γ₁ Γ₂ Γ₃ : Env Δ ιΓ
+    Γ Γ₁ Γ₂ Γ₃ : Env Δ
     ρ : Renamingₜ Δ₁ Δ₂
     τ τ₁ τ₂ : NormalType Δ κ
     
@@ -49,21 +43,21 @@ private
 -- Renamings are functions from Term variables to Term variables
 -- and from evidence variables to evidence variables
 
-TermRenaming EvidenceRenaming : ∀ (Γ₁ : Env Δ₁ ιΓ₁) 
-                                  (Γ₂ : Env Δ₂ ιΓ₂) → 
+TermRenaming EvidenceRenaming : ∀ (Γ₁ : Env Δ₁) 
+                                  (Γ₂ : Env Δ₂) → 
                                   Renamingₜ Δ₁ Δ₂ → Set
 
 TermRenaming Γ₁ Γ₂ r = 
-  ∀ {ι} {τ : NormalType _ (★ {ι})} → 
+  ∀ {τ : NormalType _ ★} → 
   Var Γ₁ τ → Var Γ₂ (renₜNF r τ)
 
 EvidenceRenaming Γ₁ Γ₂ r = 
-  ∀ {ικ} {κ : Kind ικ} {π : NormalPred _ R[ κ ]} → 
+  ∀ {κ : Kind} {π : Pred (NormalType _ R[ κ ])} → 
     PVar Γ₁ π → PVar Γ₂ (renPredₜNF r π)
 
 record Renaming 
-  (Γ₁ : Env Δ₁ ιΓ₁) 
-  (Γ₂ : Env Δ₂ ιΓ₂) 
+  (Γ₁ : Env Δ₁) 
+  (Γ₂ : Env Δ₂) 
   (r : Renamingₜ Δ₁ Δ₂) : Set where 
   constructor _,_ 
   field 
@@ -79,19 +73,19 @@ renType {r = r} R = renₜNF r
 
 renPred : ∀ {r : Renamingₜ Δ₁ Δ₂} → 
             Renaming Γ₁ Γ₂ r → 
-            NormalPred Δ₁ R[ κ ] → 
-            NormalPred Δ₂ R[ κ ]
+            Pred (NormalType Δ₁ R[ κ ]) → 
+            Pred (NormalType Δ₂ R[ κ ])
 renPred {r = r} R = renPredₜNF r
 
 --------------------------------------------------------------------------------
 -- Lifting of renamings
 
-lift : Renaming Γ₁ Γ₂ ρ → {τ : NormalType Δ₁ (★ {ι})} → Renaming (Γ₁ , τ) (Γ₂ , renₜNF ρ τ) ρ
+lift : Renaming Γ₁ Γ₂ ρ → {τ : NormalType Δ₁ ★} → Renaming (Γ₁ , τ) (Γ₂ , renₜNF ρ τ) ρ
 lift (r , p) .terms Z = Z
 lift (r , p) .terms (S x) = S (r x)
 lift (r , p) .entailments (T x) = T (p x)
 
-liftPVar : Renaming Γ₁ Γ₂ ρ → {π : NormalPred Δ R[ κ ]} → Renaming (Γ₁ ,,, π) (Γ₂ ,,, renPredₜNF ρ π) ρ
+liftPVar : Renaming Γ₁ Γ₂ ρ → {π : Pred (NormalType Δ R[ κ ])} → Renaming (Γ₁ ,,, π) (Γ₂ ,,, renPredₜNF ρ π) ρ
 liftPVar (r , p) .terms (P x) = P (r x)
 liftPVar (r , p) .entailments Z = Z
 liftPVar (r , p) .entailments (S x) = S (p x)
@@ -103,14 +97,14 @@ liftTVar {ρ = ρ} (r , p) .entailments (K {π = π} x) = convPVar (sym (↻-wea
 --------------------------------------------------------------------------------
 -- Renaming terms
 
-ren : ∀ {τ : NormalType Δ₁ (★ {ι})} (Ρ : Renaming Γ₁ Γ₂ ρ) → 
+ren : ∀ {τ : NormalType Δ₁ ★} (Ρ : Renaming Γ₁ Γ₂ ρ) → 
       Term Γ₁ τ →
       Term Γ₂ (renₜNF ρ τ)
 
-renEvidence : ∀ {π : NormalPred Δ R[ κ ]} (Ρ : Renaming Γ₁ Γ₂ ρ) → 
+renEvidence : ∀ {π : Pred (NormalType Δ R[ κ ])} (Ρ : Renaming Γ₁ Γ₂ ρ) → 
       Evidence Γ₁ π →
       Evidence Γ₂ (renPredₜNF ρ π)
-renRecord : ∀ {xs : RowLiteral (NormalType Δ (★ {ι}))}
+renRecord : ∀ {xs : RowLiteral (NormalType Δ ★)}
             (Ρ : Renaming Γ₁ Γ₂ ρ) → 
             Record Γ₁ xs →
             Record Γ₂ (renRowₜNF ρ xs)
@@ -145,10 +139,6 @@ ren {ρ = r} R (syn ρ φ M) =
     (renₜNF r ρ)
     (renₜNF r φ)  
     (cast (renₜNF-SynNF φ ρ r) (ren R M))) 
-ren {ρ = r} R (syn₀ ρ M) = 
-  syn₀ 
-    (renₜNF r ρ) 
-    (cast (renₜNF-SynNF₀ ρ r) (ren R M)) 
 ren {Γ₂ = Γ₂} {ρ = r} R (ana ρ φ τ M) = 
   cast 
     (ap₂ _`→_ 
@@ -159,11 +149,6 @@ ren {Γ₂ = Γ₂} {ρ = r} R (ana ρ φ τ M) =
     (renₜNF r φ) 
     (renₜNF r τ) 
     (cast (renₜNF-AnaNF φ ρ τ r) (ren R M))) 
-ren {Γ₂ = Γ₂} {ρ = r} R (ana₀ ρ τ M) = 
-  ana₀ 
-    (renₜNF r ρ) 
-    (renₜNF r τ) 
-    (cast (renₜNF-AnaNF₀ ρ τ r) (ren R M))
 ren R ⟨ xs ⟩ = ⟨ renRecord R xs ⟩ 
 ren {ρ = r} R (⟨ l ▹ M ⟩via i) = ⟨ l ▹ (ren R M) ⟩via ∈-renₜNF r i 
 ren R (cast pf M) = cast (ap (renₜNF _) pf) (ren R M) 
@@ -209,9 +194,9 @@ renEvidence {ρ = ρ} R (n-map· {ρ₁ = ρ₁} {ρ₂} {ρ₃} {F} e eq-ρ₁ 
 renEvidence {ρ = ρ} R (n-complR-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) = n-complR-inert (renEvidence R e)
 renEvidence {ρ = r} R (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs = ωzs} e) = 
   convEnt 
-  (ap₃ _∙_~_ refl 
-    (cong-⦅⦆ 
-      {wf₁ = fromWitness (ordered-∖s (orderedRenRowₜNF r ys (toWitness ωys)))} 
+  (ap₃ _·_~_ refl 
+    (cong-⦅_⦆nf
+      {ω₁ = fromWitness (ordered-∖s (orderedRenRowₜNF r ys (toWitness ωys)))} 
       (sym (↻-renRowₜNF-∖s r {ys} {xs}))) 
     refl) 
   (n-complR (renEvidence R e))
@@ -219,9 +204,9 @@ renEvidence {ρ = r} R (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs = ωz
 renEvidence {ρ = ρ} R (n-complL-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) = n-complL-inert (renEvidence R e)
 renEvidence {ρ = r} R (n-complL {xs = xs} {ys} {ωys = ωys} {ωzs = ωzs} e) = 
   convEnt 
-  (ap₃ _∙_~_ 
-    (cong-⦅⦆ 
-      {wf₁ = fromWitness (ordered-∖s (orderedRenRowₜNF r ys (toWitness ωys)))} 
+  (ap₃ _·_~_ 
+    (cong-⦅_⦆nf
+      {ω₁ = fromWitness (ordered-∖s (orderedRenRowₜNF r ys (toWitness ωys)))} 
       (sym (↻-renRowₜNF-∖s r {ys} {xs}))) 
     refl
     refl) 
@@ -235,11 +220,11 @@ weakenTermByType : Term Γ τ₁ → Term (Γ , τ₂) τ₁
 weakenTermByType {τ₁ = τ₁} = 
   conv (renₜNF-id _) ∘ ren (convVar (sym (renₜNF-id _)) ∘ S , convPVar (sym (renₜNF-id-pred _)) ∘ T)
 
-weakenTermByKind : ∀ {τ : NormalType Δ (★ {ι})} → 
+weakenTermByKind : ∀ {τ : NormalType Δ ★} → 
                      Term Γ τ → Term (Γ ,, κ) (weakenₜNF τ)
 weakenTermByKind = ren (K , K)
 
-weakenTermByPred : ∀ {τ : NormalType Δ (★ {ι})} {π : NormalPred Δ R[ κ ]} → 
+weakenTermByPred : ∀ {τ : NormalType Δ ★} {π : Pred (NormalType Δ R[ κ ])} → 
                      Term Γ τ → Term (Γ ,,, π) τ
 weakenTermByPred {Γ = Γ} {τ = τ} {π} = 
     conv (renₜNF-id _)
@@ -249,15 +234,15 @@ weakenTermByPred {Γ = Γ} {τ = τ} {π} =
 --------------------------------------------------------------------------------
 -- Weakening of an entailment
 
-weakenEntByType : ∀ {π : NormalPred Δ R[ κ ]} → Evidence Γ π → Evidence (Γ , τ) π 
+weakenEntByType : ∀ {π : Pred (NormalType Δ R[ κ ])} → Evidence Γ π → Evidence (Γ , τ) π 
 weakenEntByType {π = π} =  
     convEnt (renₜNF-id-pred _) 
   ∘ renEvidence (convVar (sym (renₜNF-id _) ) ∘ S , convPVar (sym (renₜNF-id-pred _)) ∘ T)
 
-weakenEntByKind : ∀ {π : NormalPred Δ R[ κ₁ ]} → Evidence Γ π → Evidence (Γ ,, κ₂) (weakenPredₜNF π)
+weakenEntByKind : ∀ {π : Pred (NormalType Δ R[ κ₁ ])} → Evidence Γ π → Evidence (Γ ,, κ₂) (weakenPredₜNF π)
 weakenEntByKind = renEvidence (K , K)
 
-weakenEntByPred : ∀ {π₁ : NormalPred Δ R[ κ₁ ]} {π₂ : NormalPred Δ R[ κ₂ ]} → Evidence Γ π₁ → Evidence (Γ ,,, π₂) π₁
+weakenEntByPred : ∀ {π₁ : Pred (NormalType Δ R[ κ₁ ])} {π₂ : Pred (NormalType Δ R[ κ₂ ])} → Evidence Γ π₁ → Evidence (Γ ,,, π₂) π₁
 weakenEntByPred = 
     convEnt (renₜNF-id-pred _) 
   ∘ renEvidence (convVar (sym (renₜNF-id _) ) ∘ P , convPVar (sym (renₜNF-id-pred _)) ∘ S)

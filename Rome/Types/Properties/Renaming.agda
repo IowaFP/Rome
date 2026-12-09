@@ -13,17 +13,17 @@ open import Rome.Types.Substitution
 --------------------------------------------------------------------------------
 -- Renaming commutes over complement
 
-∈L-ren : ∀ (r : Renaming Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
+∈L-ren : ∀ (r : Renamingₜ Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
                  (l : Label) → l ∈L ρ → l ∈L ren r ρ
 ∈L-ren r {ρ} l Here = Here
 ∈L-ren r {ρ} l (There ev) = There (∈L-ren r l ev)
 
-renRowₜ-∈L : ∀ (r : Renaming Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
+renRowₜ-∈L : ∀ (r : Renamingₜ Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
                  (l : Label) → l ∈L ren r ρ → l ∈L ρ
 renRowₜ-∈L r {(l' , τ) ∷ ρ} l Here = Here
 renRowₜ-∈L r {(l' , τ) ∷ ρ} l (There ev) = There (renRowₜ-∈L r l ev)
 
-↻-renRowₜ-∖s : ∀ (r : Renaming Δ₁ Δ₂) → {ρ₂ ρ₁ : RowLiteral (Type Δ₁ κ)} → 
+↻-renRowₜ-∖s : ∀ (r : Renamingₜ Δ₁ Δ₂) → {ρ₂ ρ₁ : RowLiteral (Type Δ₁ κ)} → 
        ren r (ρ₂ ∖s ρ₁) ≡ ren r ρ₂ ∖s ren r ρ₁
 ↻-renRowₜ-∖s r {[]} {ρ₁} = refl
 ↻-renRowₜ-∖s r {(l , τ) ∷ ρ₂} {ρ₁} with l ∈L? ρ₁ | l ∈L? ren r ρ₁
@@ -40,12 +40,12 @@ liftₜ-id : ∀ (x : TVar (Δ , κ₂) κ₁) → liftₜ id x ≡ x
 liftₜ-id Z = refl
 liftₜ-id (S x) = refl
 
-liftₜ-comp : ∀ (r₁ : Renaming Δ₁ Δ₂) (r₂ : Renaming Δ₂ Δ₃) → 
+liftₜ-comp : ∀ (r₁ : Renamingₜ Δ₁ Δ₂) (r₂ : Renamingₜ Δ₂ Δ₃) → 
             ∀ (x : TVar (Δ₁ , κ₂) κ₁) → liftₜ (r₂ ∘ r₁) x ≡ liftₜ r₂ (liftₜ r₁ x)
 liftₜ-comp r₁ r₂ Z = refl
 liftₜ-comp r₁ r₂ (S x) = refl
 
-liftₜ-cong : ∀ {r₁ r₂ : Renaming Δ₁ Δ₂} → (∀ {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
+liftₜ-cong : ∀ {r₁ r₂ : Renamingₜ Δ₁ Δ₂} → (∀ {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
               (x : TVar (Δ₁ , κ₂) κ) → liftₜ r₁ x ≡ liftₜ r₂ x
 liftₜ-cong eq Z = refl
 liftₜ-cong eq (S x) = ap S (eq x)
@@ -54,11 +54,11 @@ liftₜ-cong eq (S x) = ap S (eq x)
 --------------------------------------------------------------------------------
 -- Renaming respects congruence
 
-renₜ-cong :  ∀ {r₁ r₂ : Renaming Δ₁ Δ₂} →  (∀  {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
+renₜ-cong :  ∀ {r₁ r₂ : Renamingₜ Δ₁ Δ₂} →  (∀  {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
               (τ : Type Δ₁ κ) → renₜ r₁ τ ≡ renₜ r₂ τ
-renRowₜ-cong : ∀ {r₁ r₂ : Renaming Δ₁ Δ₂} →  (∀ {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
+renRowₜ-cong : ∀ {r₁ r₂ : Renamingₜ Δ₁ Δ₂} →  (∀ {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
                   (xs : RowLiteral (Type Δ₁ κ)) → ren r₁ xs ≡ ren r₂ xs
-renPredₜ-cong : ∀ {r₁ r₂ : Renaming Δ₁ Δ₂} →  (∀ {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
+renPredₜ-cong : ∀ {r₁ r₂ : Renamingₜ Δ₁ Δ₂} →  (∀ {κ : Kind} (x : TVar Δ₁ κ) → r₁ x ≡ r₂ x) → 
                   (π : Pred (Type Δ₁ R[ κ ])) → ren r₁ π ≡ ren r₂ π
                   
 renₜ-cong eq (` x) rewrite eq x = refl
@@ -119,11 +119,11 @@ renRowₜ-id ((l , τ) ∷ xs) = ap₂ _∷_ (cong₂ _,_ refl (renₜ-id τ)) (
 --------------------------------------------------------------------------------
 -- Renaming respects composition.
 
-renₜ-comp : ∀ (r₁ : Renaming Δ₁ Δ₂) (r₂ : Renaming Δ₂ Δ₃) → 
+renₜ-comp : ∀ (r₁ : Renamingₜ Δ₁ Δ₂) (r₂ : Renamingₜ Δ₂ Δ₃) → 
            ∀ (τ : Type Δ₁ κ) → renₜ (r₂ ∘ r₁) τ ≡ renₜ r₂ (renₜ r₁ τ)
-renPredₜ-comp : ∀ (r₁ : Renaming Δ₁ Δ₂) (r₂ : Renaming Δ₂ Δ₃) → 
+renPredₜ-comp : ∀ (r₁ : Renamingₜ Δ₁ Δ₂) (r₂ : Renamingₜ Δ₂ Δ₃) → 
                 ∀ (π : Pred (Type Δ₁ R[ κ ])) → ren (r₂ ∘ r₁) π ≡ ren r₂ (ren r₁ π)
-renRowₜ-comp : ∀ (r₁ : Renaming Δ₁ Δ₂) (r₂ : Renaming Δ₂ Δ₃) → 
+renRowₜ-comp : ∀ (r₁ : Renamingₜ Δ₁ Δ₂) (r₂ : Renamingₜ Δ₂ Δ₃) → 
                 ∀ (ρ : RowLiteral (Type Δ₁ κ)) → ren (r₂ ∘ r₁) ρ ≡ ren r₂ (ren r₁ ρ)
 
 renₜ-comp r₁ r₂ (` x) = refl
@@ -157,14 +157,14 @@ renPredₜ-comp r r' (r₁ ≲ r₂)
 renRowₜ-comp r₁ r₂ [] = refl
 renRowₜ-comp r₁ r₂ ((l , τ) ∷ r) = ap₂ _∷_ (cong₂ _,_ refl (renₜ-comp r₁ r₂ τ)) (renRowₜ-comp r₁ r₂ r)
 
-↻-liftₜ-weaken : ∀ {κ' : Kind} (r : Renaming Δ₁ Δ₂) (τ : Type Δ₁ κ) → 
+↻-liftₜ-weaken : ∀ {κ' : Kind} (r : Renamingₜ Δ₁ Δ₂) (τ : Type Δ₁ κ) → 
                 renₜ (liftₜ {κ = κ'} r) (renₜ S τ) ≡ renₜ S (renₜ r τ)
 ↻-liftₜ-weaken {κ' = κ'} r τ rewrite sym (renₜ-comp (S {κ₂ = κ'}) (liftₜ r) τ) | renₜ-comp r (S {κ₂ = κ'}) τ = refl
     
 --------------------------------------------------------------------------------
 -- Renaming commutes with mapping over rows
 
-↻-ren-map : ∀ (r : Renaming Δ₁ Δ₂) (F : Type Δ₁ (κ₁ `→ κ₂)) (ρ : RowLiteral (Type Δ₁ κ₁)) → 
+↻-ren-map : ∀ (r : Renamingₜ Δ₁ Δ₂) (F : Type Δ₁ (κ₁ `→ κ₂)) (ρ : RowLiteral (Type Δ₁ κ₁)) → 
               map (map₂ (renₜ r F ·_)) (ren r ρ) ≡ ren r (map (map₂ (F ·_)) ρ)
 ↻-ren-map φ F [] = refl 
 ↻-ren-map φ F (x ∷ ρ) = ap (_ ∷_) (↻-ren-map φ F ρ)

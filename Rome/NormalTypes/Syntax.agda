@@ -6,7 +6,7 @@ open import Rome.Kinds.Syntax
 open import Rome.Kinds.GVars
 
 open import Rome.Types.Syntax
-open import Rome.Types.Renaming using (liftₜ ; Renaming)
+open import Rome.Types.Renaming using (liftₜ ; Renamingₜ)
 
 
 
