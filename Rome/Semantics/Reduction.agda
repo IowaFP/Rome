@@ -1,21 +1,14 @@
--- #TODO[Add safe flag back once holes are filled]
--- {-# OPTIONS --safe #-}
-
 module Rome.Semantics.Reduction where
 
 open import Rome.Prelude
 
-
 open import Rome.Kinds.Syntax
 
-
 open import Rome.Types.Syntax
-open import Rome.Types.SynAna
 open import Rome.Types.Renaming
 open import Rome.Types.Substitution
 
 open import Rome.NormalTypes.Syntax
-open import Rome.NormalTypes.SynAna0
 open import Rome.NormalTypes.SynAna
 open import Rome.NormalTypes.Renaming
 open import Rome.NormalTypes.Substitution
@@ -30,8 +23,8 @@ open import Rome.Terms.Substitution
 open import Rome.NbE.Normalization
 open import Rome.NbE.Renaming
 
-open import Rome.Metatheory.NbE.Consistency
-open import Rome.Metatheory.NbE.Soundness
+open import Rome.Metatheory.Consistency
+open import Rome.Metatheory.Soundness
 
 open import Rome.Kinds.GVars
 open import Rome.Terms.GVars
@@ -117,22 +110,22 @@ _⊹⊹_ {zs = (l , τ) ∷ zs} rxs rys i₃ with i₃ (l , τ) (here refl)
 
 --------------------------------------------------------------------------------
 -- #NOTE[Algorithmic synthesis: recursion over subrows]
--- It would seem more straightforward to instead define synthesize₀ via recursion
+-- It would seem more straightforward to instead define synthesize via recursion
 -- on xs, as so:
---   synthesize₀ [] {ω} M = ∅
---   synthesize₀ ((l , τ) ∷ xs) {ω} M = 
+--   synthesize [] {ω} M = ∅
+--   synthesize ((l , τ) ∷ xs) {ω} M = 
 --     l ▹ cast 
---         (saturate-Syn₀ (⦅ (l , τ) ∷ xs ⦆ ω) l τ) 
+--         (saturate-Syn (⦅ (l , τ) ∷ xs ⦆ ω) l τ) 
 --         (M ·[ lab l ] ·[ τ ]) ·⟨ n-incl (∈→⊆ (here refl)) ⟩ · (# (lab l)) 
---     ⨾ synthesize₀ xs {ωmap ordered-cons ω} {!   !}
+--     ⨾ synthesize xs {ωmap ordered-cons ω} {!   !}
 -- But the hole in the recursive case is frustrating: as xs has gotten smaller,
 -- the body of Syn is now for a smaller row. That is, we have
---   M : SynNF₀ Γ (⦅ (l , τ) ∷ xs ⦆ ω)
+--   M : SynNF Γ (⦅ (l , τ) ∷ xs ⦆ ω)
 -- But we need
---   M′ : SynNF₀ Γ (⦅ xs ⦆ (ωmap ordered-cons ω)).
+--   M′ : SynNF Γ (⦅ xs ⦆ (ωmap ordered-cons ω)).
 -- Yet this is sily: M isn't, as a term, behaviorally changing. It just needs
 -- to accomodate different type indices. Not only is a definition to re-base M tedious, e.g.:
---   rebase : SynNF₀ Γ (⦅ (l , τ) ∷ xs ⦆ ω) → SynNF₀ Γ (⦅ xs ⦆ (ωmap ordered-cons ω))
+--   rebase : SynNF Γ (⦅ (l , τ) ∷ xs ⦆ ω) → SynNF Γ (⦅ xs ⦆ (ωmap ordered-cons ω))
 -- but it also complicates the semantic soundness proof.
 -- 
 -- The alternative is to iterate over xs, a copy of ys, knowing that xs ⊆
@@ -142,33 +135,9 @@ _⊹⊹_ {zs = (l , τ) ∷ zs} rxs rys i₃ with i₃ (l , τ) (here refl)
 -- 
 
 --------------------------------------------------------------------------------
--- Algorithmic syn₀thesis
-
-go-syn₀ : (xs : RowLiteral (NormalType Δ ★))
-         (ys : RowLiteral (NormalType Δ ★))
-         {ωys : True (ordered? ys)} → 
-         xs ⊆ ys → 
-         Term Γ (SynNF₀ (⦅ ys ⦆ ωys)) → 
-         Record Γ xs
-go-syn₀ [] ys 𝒾 M = ∅
-go-syn₀ ((l , τ) ∷ xs) ys {ωys} 𝒾 M = 
-  l ▹ cast 
-        (saturate-Syn₀ (⦅ ys ⦆ ωys) l τ) 
-        (M ·[ lab l ] ·[ τ ]) 
-        ·⟨ n-incl (∈→⊆ (𝒾 (l , τ) (here refl))) ⟩ 
-        · (# (lab l)) 
-  ⨾ go-syn₀ xs ys {ωys} (truncate-⊆ 𝒾) M 
-                       
-synthesize₀ : (xs : RowLiteral (NormalType Δ ★)) 
-              {ω : True (ordered? xs)} → 
-              Term Γ (SynNF₀ (⦅ xs ⦆ ω)) → 
-              Record Γ xs
-synthesize₀ xs {ω} M = go-syn₀ xs xs {ω} refl-⊆ M                 
-
---------------------------------------------------------------------------------
 -- Algorithmic synthesis
 
-go-syn : (φ : NormalType Δ (κ `→ ★ {ι}))
+go-syn : (φ : NormalType Δ (κ `→ ★))
          (xs ys : RowLiteral (NormalType Δ κ)) 
          {ωys : True (ordered? ys)} → 
          xs ⊆ ys → 
@@ -186,7 +155,7 @@ go-syn φ ((l , τ) ∷ xs) ys {ωys} 𝒾 M =
         · # (lab l) 
   ⨾ go-syn φ xs ys {ωys} (truncate-⊆ 𝒾) M 
                        
-synthesize : (φ : NormalType Δ (κ `→ ★ {ι}))
+synthesize : (φ : NormalType Δ (κ `→ ★))
              (xs : RowLiteral (NormalType Δ κ)) 
              {ω : True (ordered? xs)} →
              Term Γ (SynNF φ (⦅ xs ⦆ ω)) → 
@@ -216,14 +185,14 @@ data _=⇒_ : ∀ {π : Pred (NormalType Δ R[ κ ])} → Evidence Γ π → Evi
               (M n-⨾ N) =⇒ (M n-⨾ N')
 
   ξ-plusL≲ : ∀ {ρ₁ ρ₂ ρ₃ : NormalType Δ R[ κ₁ ]}
-            {M M' : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)} →
+            {M M' : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)} →
 
             M =⇒ M' →
             -----------
             n-plusL≲ M =⇒ n-plusL≲ M'
 
   ξ-plusR≲ : ∀ {ρ₁ ρ₂ ρ₃ : NormalType Δ R[ κ₁ ]}
-            {M M' : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)} →
+            {M M' : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)} →
 
             M =⇒ M' →
             -----------
@@ -247,7 +216,7 @@ data _=⇒_ : ∀ {π : Pred (NormalType Δ R[ κ ])} → Evidence Γ π → Evi
   ξ-map· : ∀ {ρ₁ ρ₂ ρ₃ : NormalType Δ R[ κ₁ ]}
                {F : NormalType Δ (κ₁ `→ κ₂)} →
 
-             (N N' : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) →
+             (N N' : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) →
              {x y  z : NormalType Δ R[ κ₂ ]} → 
              (eq₁ : x ≡ (F $' ρ₁)) → 
              (eq₂ : y ≡ F $' ρ₂) → 
@@ -293,7 +262,7 @@ data _=⇒_ : ∀ {π : Pred (NormalType Δ R[ κ ])} → Evidence Γ π → Evi
 
            n-emptyL =⇒ n-plus {Γ = Γ} {ys = ys} {ωys = ωys} (λ x ()) (λ _ i → i) (λ _ i → right i) (λ l ())
 
-  δ-⨾ : {Δ : KEnv ιΔ} {κ : Kind}
+  δ-⨾ : {Δ : KEnv} {κ : Kind}
         {Γ : Env Δ} 
         {xs ys zs : RowLiteral (NormalType Δ κ)}
         {ωxs : True (ordered? xs)} 
@@ -515,28 +484,28 @@ data _—→_ where
 
   ξ-⊹₁ : ∀
          (M₁ M₂ : Term Γ (Π ρ₁)) (N : Term Γ (Π ρ₂)) 
-         (e : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) → 
+         (e : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) → 
     
          (M₁ —→ M₂) → 
          (M₁ ⊹ N) e —→ (M₂ ⊹ N) e
 
   ξ-⊹₂ : ∀
          (M : Term Γ (Π ρ₁)) (N₁ N₂ : Term Γ (Π ρ₂)) 
-         (e : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) → 
+         (e : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) → 
     
        (N₁ —→ N₂) → 
        (M ⊹ N₁) e —→ (M ⊹ N₂) e
 
   ξ-⊹₃ : ∀
          (M : Term Γ (Π ρ₁)) (N : Term Γ (Π ρ₂)) 
-         (e₁ e₂ : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) → 
+         (e₁ e₂ : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) → 
     
        (e₁ =⇒ e₂) → 
        (M ⊹ N) e₁ —→ (M ⊹ N) e₂
 
   ξ-▿₁ : ∀
          (M₁ M₂ : Term Γ (Σ ρ₁ `→ τ)) (N : Term Γ (Σ ρ₂ `→ τ)) 
-         (e : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) → 
+         (e : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) → 
     
        (M₁ —→ M₂) → 
        (M₁ ▿ N) e —→ (M₂ ▿ N) e
@@ -544,7 +513,7 @@ data _—→_ where
   ξ-▿₂ : 
 
          (M : Term Γ (Σ ρ₁ `→ τ)) (N₁ N₂ : Term Γ (Σ ρ₂ `→ τ)) 
-         (e : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) → 
+         (e : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) → 
     
        (N₁ —→ N₂) → 
        (M ▿ N₁) e —→ (M ▿ N₂) e
@@ -552,7 +521,7 @@ data _—→_ where
   ξ-▿₃ : 
 
          (M : Term Γ (Σ ρ₁ `→ τ)) (N : Term Γ (Σ ρ₂ `→ τ)) 
-         (e₁ e₂ : Evidence Γ (ρ₁ ∙ ρ₂ ~ ρ₃)) → 
+         (e₁ e₂ : Evidence Γ (ρ₁ · ρ₂ ~ ρ₃)) → 
     
          (e₁ =⇒ e₂) → 
          (M ▿ N) e₁ —→ (M ▿ N) e₂
@@ -573,21 +542,6 @@ data _—→_ where
           M₁ —→ M₂ → 
           ------------
           ana ρ φ τ M₁ —→ ana ρ φ τ M₂  
-
-  ξ-Ana₀ : (ρ : NormalType Δ R[ ★ ]) →
-          (τ : NormalType Δ ★) → 
-          (M₁ M₂ : Term Γ (AnaNF₀ ρ τ)) →
-          M₁ —→ M₂ → 
-          ------------
-          ana₀ ρ τ M₁ —→ ana₀ ρ τ M₂  
-
-  ξ-Syn₀ : (ρ : NormalType Δ R[ ★ ]) →
-           (M₁ M₂ : Term Γ (SynNF₀ ρ)) →
-
-           M₁ —→ M₂ → 
-           ------------
-           syn₀ ρ M₁ —→ syn₀ ρ M₂  
-
 
   ξ-⟨⟩ : ∀  {xs : RowLiteral (NormalType Δ ★)} {ω : True (ordered? xs)} {r r' : Record Γ xs} → 
 
@@ -701,7 +655,7 @@ data _—→_ where
            G · (⟨ l ▹ M ⟩via g)
 
           
-  δ-ana : ∀ {Δ : KEnv ιΔ} {κ : Kind} {Γ : Env Δ} 
+  δ-ana : ∀ {Δ : KEnv} {κ : Kind} {Γ : Env Δ} 
             {xs : RowLiteral (NormalType Δ κ)} 
             {ω : True (ordered? xs)}
             (φ : NormalType Δ (κ `→ ★))
@@ -721,46 +675,12 @@ data _—→_ where
                 (M ·[ (lab l) ] ·[ υ ]) ·⟨ n ⟩ · (# (lab l)) · (cast e N)
 
   δ-syn : 
-          (φ : NormalType Δ (κ `→ ★ {ι}))
+          (φ : NormalType Δ (κ `→ ★))
           (xs : RowLiteral (NormalType Δ κ)) 
           {ω : True (ordered? xs)} 
           (M : Term Γ (SynNF φ (⦅ xs ⦆ ω))) → 
           ------------------------------------------------
           syn (⦅ xs ⦆ ω) φ M —→ ⟨ synthesize φ xs {ω} M ⟩
-
-  -- #NOTE[Generalized evidence in δ-ana]
-  -- We don't strictly need to generalize the evidence 
-  --   n : Evidence Γ ([ (l ▹′ υ) ≲ ⦅ xs ⦆ ω),
-  -- but it reduces the size of the buffer in the semantic soundness proof.
-  -- It feels a bit more "honest" to be more specific, and use
-  --   n-incl (∈→⊆ i) : Evidence Γ [ (l ▹′ υ) ≲ ⦅ xs ⦆ ω).
-  -- With how things are written, it seems to imply the particular evidence 
-  -- doesn't matter! But this is true, it doesn't! All evidence is irrelevant 
-  -- in the simple row theory. So we could not perform this generalization 
-  -- over e.g. the scoped row theory.
-  δ-ana₀ : ∀ {Δ : KEnv ιΔ} {Γ : Env Δ} 
-            {xs : RowLiteral (NormalType Δ ★)} 
-            {ω : True (ordered? xs)}
-            (τ : NormalType Δ ★) 
-            (υ : NormalType Δ ★)
-            (M : Term Γ (AnaNF₀ (⦅ xs ⦆ ω) τ)) 
-            (l : Label) 
-            (N : Term Γ υ)
-            (V : Value N)
-            (i : (l , υ) ∈ xs)
-            (n : Evidence Γ ((l ▹ᴸ υ) ≲ ⦅ xs ⦆ ω)) → 
-
-            ana₀ (⦅ xs ⦆ ω) τ M · (⟨ l ▹ N ⟩via i) —→ 
-            cast (saturate-ana₀ (⦅ xs ⦆ ω) τ l υ) 
-               (M ·[ (lab l) ] ·[ υ ]) ·⟨ n ⟩ · (# (lab l)) · N
-
-  δ-syn₀ : 
-          
-          (xs : RowLiteral (NormalType Δ ★)) 
-          {ω : True (ordered? xs)} 
-          (M : Term Γ (SynNF₀ (⦅ xs ⦆ ω))) → 
-          ------------------------------------------------
-          syn₀ (⦅ xs ⦆ ω) M —→ ⟨ synthesize₀ xs {ω} M ⟩
 
   δ-cast : (M : Term Γ τ) → 
            cast refl M —→ M 
