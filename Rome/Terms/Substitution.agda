@@ -9,7 +9,6 @@ open import Rome.Kinds.GVars
 
 open import Rome.Types.Syntax
 open import Rome.Types.Renaming
-open import Rome.Types.SynAna hiding (doublelifts)
 open import Rome.Types.Substitution
 open import Rome.Types.Equivalence 
 open import Rome.Types.Properties.Substitution
@@ -19,7 +18,6 @@ open import Rome.NormalTypes.Syntax
 -- open import Rome.Rewrites.NormalTypes
 open import Rome.NormalTypes.Renaming
 open import Rome.NormalTypes.SynAna
-open import Rome.NormalTypes.SynAna0
 open import Rome.NormalTypes.Substitution
 open import Rome.NormalTypes.Properties.Renaming
 open import Rome.NormalTypes.Properties.Substitution
@@ -28,27 +26,29 @@ open import Rome.NbE.Syntax
 open import Rome.NbE.Normalization 
 open import Rome.NbE.Renaming
 
-open import Rome.Metatheory.NbE.Soundness
-open import Rome.Metatheory.NbE.Consistency
-open import Rome.Metatheory.NbE.Stability
+open import Rome.Metatheory.Soundness
+open import Rome.Metatheory.Consistency
+open import Rome.Metatheory.Stability
 
 open import Rome.Terms.Syntax
 open import Rome.Terms.Entailment
 open import Rome.Terms.GVars
 open import Rome.Terms.Renaming
 
-
-
 --------------------------------------------------------------------------------
 -- Term and entailmEvidence substitutions
                            
-TermSubstitution EvidenceSubstitution : ∀ {ιΓ₁} {ιΓ₂} {Δ₁ : KEnv ιΔ₁} {Δ₂ : KEnv ιΔ₂} 
-               (Γ₁ : Env Δ₁) → 
-               SubstitutionₜNF Δ₁ Δ₂ → Set
-TermSubstitution Γ₁ Γ₂ σ = ∀ {ι} {τ : NormalType _ ★} → Var Γ₁ τ → Term Γ₂ (subₜNF σ τ)
+TermSubstitution EvidenceSubstitution : 
+  {Δ₁ : KEnv} {Δ₂ : KEnv} 
+  (Γ₁ : Env Δ₁) → 
+  (Γ₂ : Env Δ₂) → 
+  SubstitutionₜNF Δ₁ Δ₂ → Set
+TermSubstitution Γ₁ Γ₂ σ = 
+  {τ : NormalType _ ★} → Var Γ₁ τ → Term Γ₂ (subₜNF σ τ)
 
-EvidenceSubstitution Γ₁ Γ₂ σ = ∀ {ικ}{κ : Kind} {π : Pred (NormalType _ R[ κ ])} → 
-                               PVar Γ₁ π → Evidence Γ₂ (subPredₜNF σ π)
+EvidenceSubstitution Γ₁ Γ₂ σ = 
+  {κ : Kind} {π : Pred (NormalType _ R[ κ ])} → 
+  PVar Γ₁ π → Evidence Γ₂ (subPredₜNF σ π)
 
 record Substitution 
   (Γ₁ : Env Δ₁) 
@@ -117,7 +117,7 @@ which completes the proof.
 baddie : (κ : Kind) (σ : SubstitutionₜNF Δ₁ Δ₂) → 
          reify 
            (eval 
-             (subₜ (liftsₜ (liftsₜ {κ = L {ℓ}} (⇑ ∘ σ))) (⇑ (η-norm (` {κ = κ} Z)))) 
+             (subₜ (liftsₜ (liftsₜ {κ = L} (⇑ ∘ σ))) (⇑ (η-norm (` {κ = κ} Z)))) 
              (lifte (lifte idEnv)))
          ≡ η-norm (` {κ = κ} Z) 
 baddie κ σ = 
@@ -125,10 +125,10 @@ baddie κ σ =
     (weaken-⇓² (subₜ (liftsₜ (liftsₜ (⇑ ∘ σ))) (⇑ (η-norm (` {κ = κ} Z))))) 
     (soundness step) 
   where
-    step : subₜ (liftsₜ (liftsₜ {κ = L {ℓ}} (⇑ ∘ σ))) (⇑ (η-norm (` {κ = κ} Z))) ≡ₜ (` Z)
+    step : subₜ (liftsₜ (liftsₜ {κ = L} (⇑ ∘ σ))) (⇑ (η-norm (` {κ = κ} Z))) ≡ₜ (` Z)
     step = subₜ-≡ₜ {σ = liftsₜ (liftsₜ (⇑ ∘ σ))} (η-norm-≡ₜ (` Z))
 
-sub : {σ : SubstitutionₜNF Δ₁ Δ₂} → 
+subst : {σ : SubstitutionₜNF Δ₁ Δ₂} → 
       Substitution Γ₁ Γ₂ σ → 
       Term Γ₁ τ → 
       Term Γ₂ (subₜNF σ τ)
@@ -143,84 +143,75 @@ subRecord : {xs : RowLiteral (NormalType Δ₁ ★)}
             Record Γ₁ xs →
             Record Γ₂ (subRowₜNF σ xs)
 
-sub {τ = τ} (s , p) (` x) = s x
-sub {σ = σ} s  (`λ {τ₁ = τ₁} {τ₂ = τ₂} M) = 
-  `λ {τ₁ = subₜNF σ τ₁} (sub (liftsType {σ = σ} s) M)
-sub s (M · N) = sub s M · sub s N
-sub {σ = σ} s (Λ {τ = τ} M) = 
-  Λ (cast (↻-lifted-subₜNF-eval σ τ) (sub {σ = liftsₜNF σ} (lifts s) M))
-sub {σ = σ} s (_·[_] {τ₂ = τ₁} M τ₂) = 
-  cast (↻-subₜNF-β σ τ₁ τ₂ ⁻¹) (sub s M ·[ subₜNF σ τ₂ ])
-sub {σ = σ} s (# l) = # (subₜNF σ l)
-sub s (l Π▹ M) = sub s l Π▹ sub s M
-sub s (M Π/ l) = sub s M Π/ sub s l
-sub s (l Σ▹ M) = sub s l Σ▹ sub s M
-sub s (M Σ/ l) = sub s M Σ/ sub s l
-sub {σ = σ} s (_Π▹ne_ {l = l} ℓ M) with subₜNE σ l | sub s ℓ
-... | ne l'  | ℓ' = ℓ' Π▹ne sub s M
-... | lab l' | ℓ' = ℓ' Π▹ sub s M
-sub {σ = σ} s (_Π/ne_ {l = l} M ℓ) with subₜNE σ l | (sub s M) | (sub s ℓ)
+subst {τ = τ} (s , p) (` x) = s x
+subst {σ = σ} s  (`λ {τ₁ = τ₁} {τ₂ = τ₂} M) = 
+  `λ {τ₁ = subₜNF σ τ₁} (subst (liftsType {σ = σ} s) M)
+subst s (M · N) = subst s M · subst s N
+subst {σ = σ} s (Λ {τ = τ} M) = 
+  Λ (cast (↻-lifted-subₜNF-eval σ τ) (subst {σ = liftsₜNF σ} (lifts s) M))
+subst {σ = σ} s (_·[_] {τ₂ = τ₁} M τ₂) = 
+  cast (↻-subₜNF-β σ τ₁ τ₂ ⁻¹) (subst s M ·[ subₜNF σ τ₂ ])
+subst {σ = σ} s (# l) = # (subₜNF σ l)
+subst s (l Π▹ M) = subst s l Π▹ subst s M
+subst s (M Π/ l) = subst s M Π/ subst s l
+subst s (l Σ▹ M) = subst s l Σ▹ subst s M
+subst s (M Σ/ l) = subst s M Σ/ subst s l
+subst {σ = σ} s (_Π▹ne_ {l = l} ℓ M) with subₜNE σ l | subst s ℓ
+... | ne l'  | ℓ' = ℓ' Π▹ne subst s M
+... | lab l' | ℓ' = ℓ' Π▹ subst s M
+subst {σ = σ} s (_Π/ne_ {l = l} M ℓ) with subₜNE σ l | (subst s M) | (subst s ℓ)
 ... | ne l'  | M' | ℓ' = M'  Π/ne ℓ'
 ... | lab l' | M' | ℓ' = M' Π/ ℓ'
-sub {σ = σ} s (_Σ▹ne_ {l = l} ℓ M) with subₜNE σ l | sub s ℓ
-... | ne l'  | ℓ' = ℓ' Σ▹ne sub s M
-... | lab l' | ℓ' = ℓ' Σ▹ sub s M
-sub {σ = σ} s (_Σ/ne_ {l = l} M ℓ) with subₜNE σ l | (sub s M) | (sub s ℓ)
+subst {σ = σ} s (_Σ▹ne_ {l = l} ℓ M) with subₜNE σ l | subst s ℓ
+... | ne l'  | ℓ' = ℓ' Σ▹ne subst s M
+... | lab l' | ℓ' = ℓ' Σ▹ subst s M
+subst {σ = σ} s (_Σ/ne_ {l = l} M ℓ) with subₜNE σ l | (subst s M) | (subst s ℓ)
 ... | ne l'  | M' | ℓ' = M'  Σ/ne ℓ'
 ... | lab l' | M' | ℓ' = M' Σ/ ℓ'
-sub {Γ₂ = Γ₂} {σ = σ} s (`ƛ {π = π} {τ = τ} M) = `ƛ (sub (liftsPred {σ = σ} s) M)
-sub {σ = σ} s (_·⟨_⟩ {κ = κ} {π = π} τ e) = sub s τ ·⟨ (subEvidence s e) ⟩
-sub {σ = σ} s (prj M e) = prj (sub s M) (subEvidence s e)
-sub {σ = σ} s (inj M e) = inj (sub s M) (subEvidence s e)
-sub {σ = σ} s ((M ⊹ N) e) = (sub s M ⊹ sub s N) (subEvidence s e)
-sub {σ = σ} s ((M ▿ N) e) = (sub s M ▿ sub s N) (subEvidence s e)
+subst {Γ₂ = Γ₂} {σ = σ} s (`ƛ {π = π} {τ = τ} M) = `ƛ (subst (liftsPred {σ = σ} s) M)
+subst {σ = σ} s (_·⟨_⟩ {κ = κ} {π = π} τ e) = subst s τ ·⟨ (subEvidence s e) ⟩
+subst {σ = σ} s (prj M e) = prj (subst s M) (subEvidence s e)
+subst {σ = σ} s (inj M e) = inj (subst s M) (subEvidence s e)
+subst {σ = σ} s ((M ⊹ N) e) = (subst s M ⊹ subst s N) (subEvidence s e)
+subst {σ = σ} s ((M ▿ N) e) = (subst s M ▿ subst s N) (subEvidence s e)
 -- #HOLE[substitution over syn]
-sub {σ = σ} s (syn ρ φ M) = 
+subst {σ = σ} s (syn ρ φ M) = 
   cast (ap Π (↻-subₜNF-$' σ φ ρ ⁻¹)) 
     (syn
       (subₜNF σ ρ)
       (subₜNF σ φ)
-      (cast (subₜNF-SynNF φ ρ σ) (sub s M)))
-sub {σ = σ} s (ana {κ = κ} {ι₁ = ι₁} {ι₂ = ι₂} ρ φ τ M) = 
+      (cast (subₜNF-SynNF φ ρ σ) (subst s M)))
+subst {σ = σ} s (ana {κ = κ} ρ φ τ M) = 
   cast ((ap₂ _`→_ (ap Σ (↻-subₜNF-$' σ φ ρ ⁻¹)) refl)) 
     (ana 
       (subₜNF σ ρ)
       (subₜNF σ φ)
       (subₜNF σ τ) 
-      (cast (subₜNF-AnaNF φ ρ τ σ) (sub s M)))
-sub {σ = σ} s (ana₀ ρ τ M) = 
-  ana₀ 
-    (subₜNF σ ρ)
-    (subₜNF σ τ) 
-    (cast (subₜNF-AnaNF₀ ρ τ σ) (sub s M))
-sub {σ = σ} s (syn₀ ρ M) = 
-  syn₀ 
-    (subₜNF σ ρ) 
-    (cast (subₜNF-SynNF₀ ρ σ) (sub s M))    
-sub s ⟨ V ⟩ = ⟨ subRecord s V ⟩ 
-sub {σ = σ} s (⟨_▹_⟩via_ {τ} {xs = xs} {ω} l M i) = 
-  ⟨ l ▹ sub s M ⟩via (∈-subₜNF σ i)
-sub {σ = σ} s (cast pf M) = cast (ap (subₜNF σ) pf) (sub s M) 
+      (cast (subₜNF-AnaNF φ ρ τ σ) (subst s M)))
+subst s ⟨ V ⟩ = ⟨ subRecord s V ⟩ 
+subst {σ = σ} s (⟨_▹_⟩via_ {τ} {xs = xs} {ω} l M i) = 
+  ⟨ l ▹ subst s M ⟩via (∈-subₜNF σ i)
+subst {σ = σ} s (cast pf M) = cast (ap (subₜNF σ) pf) (subst s M) 
 
 subRecord s ∅ = ∅
-subRecord s (l ▹ τ ⨾ r) = l ▹ sub s τ ⨾ (subRecord s r)
+subRecord s (l ▹ τ ⨾ r) = l ▹ subst s τ ⨾ (subRecord s r)
 
 subEvidence {σ = σ} s {π} (n-incl {xs = xs} {ys} i) = 
   n-incl 
-    (⊆-cong _ _ (⇓ρ-isMap idEnv) 
+    (⊆-cong _ _ (⇓ᵣ-isMap idEnv) 
     (⊆-cong _ _ (subRowₜ-isMap (⇑ ∘ σ)) 
-    (⊆-cong _ _ ⇑ρ-isMap i)))
+    (⊆-cong _ _ ⇑ᵣ-isMap i)))
 subEvidence {σ = σ} s {π} (n-plus {xs = xs} {ys} {zs} i₁ i₂ i₃ dsj) = 
     n-plus
-      (⊆-cong _ _ (⇓ρ-isMap idEnv) 
+      (⊆-cong _ _ (⇓ᵣ-isMap idEnv) 
         (⊆-cong _ _ (subRowₜ-isMap (⇑ ∘ σ)) 
-        (⊆-cong _ _ ⇑ρ-isMap i₁))) 
-      (⊆-cong _ _ (⇓ρ-isMap idEnv) 
+        (⊆-cong _ _ ⇑ᵣ-isMap i₁))) 
+      (⊆-cong _ _ (⇓ᵣ-isMap idEnv) 
         (⊆-cong _ _ (subRowₜ-isMap (⇑ ∘ σ)) 
-        (⊆-cong _ _ ⇑ρ-isMap i₂))) 
-      (⊆-cong-or _ _ (⇓ρ-isMap idEnv) 
+        (⊆-cong _ _ ⇑ᵣ-isMap i₂))) 
+      (⊆-cong-or _ _ (⇓ᵣ-isMap idEnv) 
         (⊆-cong-or _ _ (subRowₜ-isMap (⇑ ∘ σ)) 
-        (⊆-cong-or _ _ ⇑ρ-isMap i₃)))
+        (⊆-cong-or _ _ ⇑ᵣ-isMap i₃)))
       (Preserves＃ (subRowₜNF σ) (λ xs l → subRowₜNF-∈L {l = l} {xs = xs} σ) xs ys dsj)
 subEvidence (s , p) {π} (n-var x) = p x
 subEvidence s {π} n-refl = n-refl
@@ -270,8 +261,8 @@ subEvidence {σ = σ} s (n-complR-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) with ev
   convEnt 
     (ap₃ _·_~_ 
       refl
-      (cong-⦅⦆ 
-        {wf₁ = fromWitness (ordered-∖s (reifyRowOrdered _ ω₄))} 
+      (cong-⦅_⦆nf 
+        {ω₁ = fromWitness (ordered-∖s (reifyRowOrdered ω₄))} 
         (↻-∖s-∖v Ρ Q)) 
       refl)
     (n-complR ih)
@@ -294,8 +285,8 @@ subEvidence {σ = σ} s (n-complL-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) with ev
 ... | row (n , Ρ) ω₄ | row (m , Q) ω₃ | ih = 
   convEnt 
     (ap₃ _·_~_ 
-      (cong-⦅⦆ 
-        {wf₁ = fromWitness (ordered-∖s (reifyRowOrdered _ ω₄))} 
+      (cong-⦅_⦆nf
+        {ω₁ = fromWitness (ordered-∖s (reifyRowOrdered ω₄))} 
         (↻-∖s-∖v Ρ Q)) 
       refl
       refl)
@@ -304,29 +295,29 @@ subEvidence {σ = σ} s (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs} e) 
   convEnt 
     (ap₃ _·_~_ 
       refl 
-      (cong-⦅⦆ 
-        {wf₁ = fromWitness (ordered-∖s 
-               (reifyRowOrdered _ (evalRowOrdered (subRowₜ (⇑ ∘ σ) (⇑ρ ys)) idEnv 
-               (ordered-subRowₜ-⇑ σ (toWitness ωys)))) )} 
+      (cong-⦅_⦆nf
+        {ω₁ = fromWitness (ordered-∖s 
+               (reifyRowOrdered 
+                (⟦ ordered-subRowₜ-⇑ σ (toWitness ωys) ⟧ₒ idEnv)) )} 
         (trans 
-           (sym (↻-⇓ρ-∖s (subRowₜ (⇑ ∘ σ) (⇑ρ ys)) (subRowₜ (⇑ ∘ σ) (⇑ρ xs))))
+           (sym (↻-⇓ᵣ-∖s (subRowₜ (⇑ ∘ σ) (⇑ᵣ ys)) (subRowₜ (⇑ ∘ σ) (⇑ᵣ xs))))
         (trans 
-          (ap ⇓ρ (sym (↻-subRowₜ-∖s (⇑ ∘ σ) {⇑ρ ys} {⇑ρ xs}))) 
-          (ap ⇓ρ (ap (subRowₜ (⇑ ∘ σ)) (sym (↻-⇑ρ-∖s ys xs)))))))
+          (ap ⇓ᵣ (sym (↻-subRowₜ-∖s (⇑ ∘ σ) {⇑ᵣ ys} {⇑ᵣ xs}))) 
+          (ap ⇓ᵣ (ap (subRowₜ (⇑ ∘ σ)) (sym (↻-⇑ᵣ-∖s ys xs)))))))
       refl) 
     (n-complR (subEvidence s e))
 subEvidence {σ = σ} s (n-complL {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs} e) = 
   convEnt 
     (ap₃ _·_~_ 
-      (cong-⦅⦆ 
-        {wf₁ = fromWitness (ordered-∖s 
-               (reifyRowOrdered _ (evalRowOrdered (subRowₜ (⇑ ∘ σ) (⇑ρ ys)) idEnv 
-               (ordered-subRowₜ-⇑ σ (toWitness ωys)))) )} 
+      (cong-⦅_⦆nf 
+        {ω₁ = fromWitness (ordered-∖s 
+               (reifyRowOrdered 
+                (⟦ ordered-subRowₜ-⇑ σ (toWitness ωys) ⟧ₒ idEnv)) )} 
         (trans 
-           (sym (↻-⇓ρ-∖s (subRowₜ (⇑ ∘ σ) (⇑ρ ys)) (subRowₜ (⇑ ∘ σ) (⇑ρ xs))))
+           (sym (↻-⇓ᵣ-∖s (subRowₜ (⇑ ∘ σ) (⇑ᵣ ys)) (subRowₜ (⇑ ∘ σ) (⇑ᵣ xs))))
         (trans 
-          (ap ⇓ρ (sym (↻-subRowₜ-∖s (⇑ ∘ σ) {⇑ρ ys} {⇑ρ xs}))) 
-          (ap ⇓ρ (ap (subRowₜ (⇑ ∘ σ)) (sym (↻-⇑ρ-∖s ys xs)))))))
+          (ap ⇓ᵣ (sym (↻-subRowₜ-∖s (⇑ ∘ σ) {⇑ᵣ ys} {⇑ᵣ xs}))) 
+          (ap ⇓ᵣ (ap (subRowₜ (⇑ ∘ σ)) (sym (↻-⇑ᵣ-∖s ys xs)))))))
       refl
       refl) 
     (n-complL (subEvidence s e))
@@ -381,16 +372,16 @@ idSubstitution .entailments {π = π} v = cast (subPredₜNF-id π ⁻¹) (n-var
 -- infix names, and I prefer my notation to be canonical. However, 
 -- substitution is a case where I like both and which notation I want
 -- is context-sensitive.
-sub-syntax : {σ : SubstitutionₜNF Δ₁ Δ₂} → 
+subst-syntax : {σ : SubstitutionₜNF Δ₁ Δ₂} → 
              Substitution Γ₁ Γ₂ σ → 
              Term Γ₁ τ → 
              Term Γ₂ (subₜNF σ τ)
-sub-syntax = sub
+subst-syntax = subst
 
-syntax sub-syntax σ M = M [ σ ]
-infixl 5 sub-syntax
+syntax subst-syntax σ M = M [ σ ]
+infixl 5 subst-syntax
 
-{-# DISPLAY sub σ M = M [ σ ] #-}
+{-# DISPLAY subst σ M = M [ σ ] #-}
 
 --------------------------------------------------------------------------------
 -- β-reduction of a Term by a term
@@ -415,7 +406,8 @@ _βπ[_] {τ = τ} {π} M e =
 --------------------------------------------------------------------------------
 -- β-reduction of a Term by a type
 
-_β·[_] : ∀ {τ₁ : NormalType (Δ ,, κ) ★} → 
-         Term (Γ ,, κ) τ₁ → (τ₂ : NormalType Δ κ) → Term Γ (τ₁ βₜNF[ τ₂ ])
+_β·[_] : ∀ {τ₁ : NormalType (Δ , κ) ★} → 
+         Term (Γ ,, κ) τ₁ → 
+         (τ₂ : NormalType Δ κ) → Term Γ (τ₁ βₜNF[ τ₂ ])
 M β·[ τ₂ ] =  M [ extendByNormalType idSubstitution τ₂ ] 
    

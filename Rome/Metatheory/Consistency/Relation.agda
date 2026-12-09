@@ -294,7 +294,7 @@ ren-⟦⟧≈ {κ = R[ κ ]} r {v} {(V₂ ∖ V₁) {nr}} (eq , rel₂ , rel₁)
 --------------------------------------------------------------------------------
 -- Relating syntactic substitutions to semantic environments
  
-⟦_⟧≈ₑ_ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} → Substitution Δ₁ Δ₂ → SemEnv Δ₁ Δ₂ → Set  
+⟦_⟧≈ₑ_ : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} → Substitutionₜ Δ₁ Δ₂ → SemEnv Δ₁ Δ₂ → Set  
 ⟦_⟧≈ₑ_ {Δ₁ = Δ₁} σ η = ∀ {κ : Kind} (α : TVar Δ₁ κ) → ⟦ (σ α) ⟧≈ (η α)
 
 -- Identity relation
@@ -304,7 +304,7 @@ idEnv-⟦⟧≈ α = reflect-⟦⟧≈ eq-refl
 --------------------------------------------------------------------------------
 -- Extended substitutions relate to extended environments
 
-extend-⟦⟧≈ : ∀ {κ : Kind} {σ : Substitution Δ₁ Δ₂} {η : SemEnv Δ₁ Δ₂} → 
+extend-⟦⟧≈ : ∀ {κ : Kind} {σ : Substitutionₜ Δ₁ Δ₂} {η : SemEnv Δ₁ Δ₂} → 
              ⟦ σ ⟧≈ₑ η →
              ∀ {τ : Type Δ₂ κ} {V : SemType Δ₂ κ} → 
              ⟦ τ ⟧≈ V → 
@@ -315,7 +315,7 @@ extend-⟦⟧≈ p q (S x) = p x
 --------------------------------------------------------------------------------
 -- Weakened substitutions relate to weakened environments
  
-weaken-⟦⟧≈ : ∀ {κ : Kind} {σ : Substitution Δ₁ Δ₂} {η : SemEnv Δ₁ Δ₂} → 
+weaken-⟦⟧≈ : ∀ {κ : Kind} {σ : Substitutionₜ Δ₁ Δ₂} {η : SemEnv Δ₁ Δ₂} → 
            ⟦ σ ⟧≈ₑ η → 
            ⟦ liftsₜ {κ = κ} σ ⟧≈ₑ (extende (λ {κ'} v → renSem S (η v)) (reflect (` Z)))
 weaken-⟦⟧≈ e Z = reflect-⟦⟧≈ eq-refl
@@ -324,7 +324,7 @@ weaken-⟦⟧≈ e (S α) = ren-⟦⟧≈ S (e α)
 --------------------------------------------------------------------------------
 --  Substituting syntactic substitutions in related environments
 
-substEnv-⟦⟧≈ : ∀ {σ₁ σ₂ : Substitution Δ₁ Δ₂} {η : SemEnv Δ₁ Δ₂} → 
+substEnv-⟦⟧≈ : ∀ {σ₁ σ₂ : Substitutionₜ Δ₁ Δ₂} {η : SemEnv Δ₁ Δ₂} → 
              (∀ {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ σ₂ x) →
              ⟦ σ₁ ⟧≈ₑ η →
              ⟦ σ₂ ⟧≈ₑ η
@@ -335,7 +335,7 @@ substEnv-⟦⟧≈ eq rel x rewrite sym (eq x) = rel x
 
 map₂-⟦⟧≈ : ∀ {n : ℕ} {Δ₂ : KEnv} {κ₁ : Kind} {κ₂ : Kind}
              {P : Fin n → Label × SemType Δ₂ κ₁} 
-             {σ : Substitution Δ₁ Δ₂}
+             {σ : Substitutionₜ Δ₁ Δ₂}
              {η : SemEnv Δ₁ Δ₂}
              (f : Type Δ₁ (κ₁ `→ κ₂)) → 
              ⟦ subₜ σ f ⟧≈ (⟦ f ⟧ₜ η) → 

@@ -6,6 +6,7 @@ module Rome.Terms.GVars where
 open import Rome.Kinds.Syntax
 open import Rome.Kinds.GVars public
 open import Rome.Terms.Syntax
+open import Rome.Types.Syntax
 open import Rome.NormalTypes.Syntax
 
 variable

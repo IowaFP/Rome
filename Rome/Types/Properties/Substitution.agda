@@ -15,17 +15,17 @@ open import Rome.Types.Properties.Renaming
 --------------------------------------------------------------------------------
 -- Renaming commutes over Substitution
 
-∈L-sub : ∀ (r : Substitution Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
+∈L-sub : ∀ (r : Substitutionₜ Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
                  (l : Label) → l ∈L ρ → l ∈L sub r ρ
 ∈L-sub r {ρ} l Here = Here
 ∈L-sub r {ρ} l (There ev) = There (∈L-sub r l ev)
 
-subRowₜ-∈L : ∀ (r : Substitution Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
+subRowₜ-∈L : ∀ (r : Substitutionₜ Δ₁ Δ₂) → {ρ : RowLiteral (Type Δ₁ κ)} → 
                  (l : Label) → l ∈L sub r ρ → l ∈L ρ
 subRowₜ-∈L r {(l' , τ) ∷ ρ} l Here = Here
 subRowₜ-∈L r {(l' , τ) ∷ ρ} l (There ev) = There (subRowₜ-∈L r l ev)
 
-↻-subRowₜ-∖s : ∀ (r : Substitution Δ₁ Δ₂) → {ρ₂ ρ₁ : RowLiteral (Type Δ₁ κ)} → 
+↻-subRowₜ-∖s : ∀ (r : Substitutionₜ Δ₁ Δ₂) → {ρ₂ ρ₁ : RowLiteral (Type Δ₁ κ)} → 
        sub r (ρ₂ ∖s ρ₁) ≡ sub r ρ₂ ∖s sub r ρ₁
 ↻-subRowₜ-∖s r {[]} {ρ₁} = refl
 ↻-subRowₜ-∖s r {(l , τ) ∷ ρ₂} {ρ₁} with l ∈L? ρ₁ | l ∈L? sub r ρ₁
@@ -37,7 +37,7 @@ subRowₜ-∈L r {(l' , τ) ∷ ρ} l (There ev) = There (subRowₜ-∈L r l ev)
 -------------------------------------------------------------------------------
 -- Functor laws for lifting
 
-liftsₜ-cong : ∀ {σ₁ : Substitution Δ₁ Δ₂}{σ₂ : Substitution Δ₁ Δ₂} →
+liftsₜ-cong : ∀ {σ₁ : Substitutionₜ Δ₁ Δ₂}{σ₂ : Substitutionₜ Δ₁ Δ₂} →
               (∀ {κ} (x : TVar Δ₁ κ) → σ₁ x ≡ σ₂ x) → 
               (x : TVar (Δ₁ , κ₁) κ₂) → liftsₜ σ₁ x ≡ liftsₜ σ₂ x
 liftsₜ-cong e Z = refl
@@ -48,13 +48,13 @@ liftsₜ-id Z = refl
 liftsₜ-id (S x) = refl
 
 -- Fusion for liftsₜ and lift
-liftsₜ-liftₜ      : ∀ {ρ : Renamingₜ Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃} 
+liftsₜ-liftₜ      : ∀ {ρ : Renamingₜ Δ₁ Δ₂}{σ : Substitutionₜ Δ₂ Δ₃} 
                     (x : TVar (Δ₁ , κ₁) κ₂) → 
                     liftsₜ (σ ∘ ρ) x ≡ liftsₜ σ (liftₜ ρ x)
 liftsₜ-liftₜ Z = refl
 liftsₜ-liftₜ (S x) = refl
 
-renₜ-liftₜ-liftsₜ : ∀ {σ : Substitution Δ₁ Δ₂}{ρ : Renamingₜ Δ₂ Δ₃}(x : TVar (Δ₁ , κ₁) κ₂) → 
+renₜ-liftₜ-liftsₜ : ∀ {σ : Substitutionₜ Δ₁ Δ₂}{ρ : Renamingₜ Δ₂ Δ₃}(x : TVar (Δ₁ , κ₁) κ₂) → 
                     liftsₜ (renₜ ρ ∘ σ) x ≡ renₜ (liftₜ ρ) (liftsₜ σ x)
 renₜ-liftₜ-liftsₜ Z = refl
 renₜ-liftₜ-liftsₜ {σ = σ} {ρ} (S x) = trans (sym (renₜ-comp ρ S (σ x))) (renₜ-comp S (liftₜ ρ) (σ x))                    
@@ -62,10 +62,10 @@ renₜ-liftₜ-liftsₜ {σ = σ} {ρ} (S x) = trans (sym (renₜ-comp ρ S (σ 
 -------------------------------------------------------------------------------
 -- Substitution respects congruence
 
-subₜ-cong : ∀ {σ₁ : Substitution Δ₁ Δ₂}{σ₂ : Substitution Δ₁ Δ₂} →
+subₜ-cong : ∀ {σ₁ : Substitutionₜ Δ₁ Δ₂}{σ₂ : Substitutionₜ Δ₁ Δ₂} →
               (∀ {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ σ₂ x) → 
               (τ : Type Δ₁ κ) → sub σ₁ τ ≡ sub σ₂ τ
-subRowₜ-cong : ∀ {σ₁ : Substitution Δ₁ Δ₂}{σ₂ : Substitution Δ₁ Δ₂} →
+subRowₜ-cong : ∀ {σ₁ : Substitutionₜ Δ₁ Δ₂}{σ₂ : Substitutionₜ Δ₁ Δ₂} →
               (∀ {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ σ₂ x) → 
               (ρ : RowLiteral (Type Δ₁ κ)) → sub σ₁ ρ ≡ sub σ₂ ρ
 
@@ -122,9 +122,9 @@ subRowₜ-id ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (sub-id τ)) (sub
 -------------------------------------------------------------------------------
 -- subₜstitution and renₜaming commute
 
-↻-subₜ-renₜ : ∀ {r : Renamingₜ Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃}  
+↻-subₜ-renₜ : ∀ {r : Renamingₜ Δ₁ Δ₂}{σ : Substitutionₜ Δ₂ Δ₃}  
                 (τ : Type Δ₁ κ) → sub (σ ∘ r) τ ≡ sub σ (renₜ r τ)
-↻-subRowₜ-ren : ∀ {r : Renamingₜ Δ₁ Δ₂}{σ : Substitution Δ₂ Δ₃}  
+↻-subRowₜ-ren : ∀ {r : Renamingₜ Δ₁ Δ₂}{σ : Substitutionₜ Δ₂ Δ₃}  
                 (τ : RowLiteral (Type Δ₁ κ)) → sub (σ ∘ r) τ ≡ sub σ (ren r τ)
 
 ↻-subₜ-renₜ {r = r} {σ} (` α) = refl
@@ -154,9 +154,9 @@ subRowₜ-id ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (sub-id τ)) (sub
 ↻-subRowₜ-ren [] = refl
 ↻-subRowₜ-ren {r = r} {σ} ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (↻-subₜ-renₜ τ)) (↻-subRowₜ-ren ρ)
 
-↻-renₜ-sub         : ∀ {σ : Substitution Δ₁ Δ₂}{r : Renamingₜ Δ₂ Δ₃}(τ : Type Δ₁ κ) →
+↻-renₜ-sub         : ∀ {σ : Substitutionₜ Δ₁ Δ₂}{r : Renamingₜ Δ₂ Δ₃}(τ : Type Δ₁ κ) →
                     sub (renₜ r ∘ σ) τ ≡ renₜ r (sub σ τ)
-↻-renRowₜ-sub   : ∀ {σ : Substitution Δ₁ Δ₂}{r : Renamingₜ Δ₂ Δ₃}(τ : RowLiteral (Type Δ₁ κ)) →
+↻-renRowₜ-sub   : ∀ {σ : Substitutionₜ Δ₁ Δ₂}{r : Renamingₜ Δ₂ Δ₃}(τ : RowLiteral (Type Δ₁ κ)) →
                         sub (renₜ r ∘ σ) τ ≡ ren r (sub σ τ)
 
 ↻-renₜ-sub {σ = σ} {r} (` α) = refl
@@ -193,14 +193,14 @@ subₜ-weaken τ v = trans (sym (↻-subₜ-renₜ {r = S} {σ = extendₜ ` v} 
 -------------------------------------------------------------------------------
 -- Arrow functor law for liftsₜ & sub (needs commutativity of sub and renₜ)
 
-liftsₜ-comp : ∀ (σ₁ : Substitution Δ₁ Δ₂)(σ₂ : Substitution Δ₂ Δ₃)
+liftsₜ-comp : ∀ (σ₁ : Substitutionₜ Δ₁ Δ₂)(σ₂ : Substitutionₜ Δ₂ Δ₃)
                 (x : TVar (Δ₁ , κ₁) κ₂) → liftsₜ (sub σ₂ ∘ σ₁) x ≡ sub (liftsₜ σ₂) (liftsₜ σ₁ x)
 liftsₜ-comp σ₁ σ₂ Z = refl
 liftsₜ-comp σ₁ σ₂ (S x) = trans (sym (↻-renₜ-sub (σ₁ x))) (↻-subₜ-renₜ (σ₁ x)) 
 
-subₜ-comp : ∀ {σ₁ : Substitution Δ₁ Δ₂}{σ₂ : Substitution Δ₂ Δ₃}
+subₜ-comp : ∀ {σ₁ : Substitutionₜ Δ₁ Δ₂}{σ₂ : Substitutionₜ Δ₂ Δ₃}
                 (τ : Type Δ₁ κ) → sub (sub σ₂ ∘ σ₁) τ ≡ sub σ₂ (sub σ₁ τ)
-subRowₜ-comp : ∀ {σ₁ : Substitution Δ₁ Δ₂}{σ₂ : Substitution Δ₂ Δ₃}
+subRowₜ-comp : ∀ {σ₁ : Substitutionₜ Δ₁ Δ₂}{σ₂ : Substitutionₜ Δ₂ Δ₃}
                 (τ : RowLiteral (Type Δ₁ κ)) → sub (sub σ₂ ∘ σ₁) τ ≡ sub σ₂ (sub σ₁ τ)
 
 subₜ-comp (` α) = refl
@@ -239,7 +239,7 @@ subRowₜ-comp ((l , τ) ∷ ρ) = ap₂ _∷_ (cong₂ _,_ refl (subₜ-comp τ
 -------------------------------------------------------------------------------
 -- lifting commutes with weakening
 
-↻-liftsₜ-weaken : ∀ {κ' : Kind} (σ : Substitution Δ₁ Δ₂) (τ : Type Δ₁ κ) → 
+↻-liftsₜ-weaken : ∀ {κ' : Kind} (σ : Substitutionₜ Δ₁ Δ₂) (τ : Type Δ₁ κ) → 
                 sub (liftsₜ {κ = κ'} σ) (renₜ S τ) ≡ renₜ S (sub σ τ)
 ↻-liftsₜ-weaken {κ' = κ'} σ τ = 
   trans 
@@ -268,7 +268,7 @@ renₜ-sub-id r τ = trans (ap (renₜ r) (sym (sub-id τ))) (trans (sym (↻-re
 -------------------------------------------------------------------------------
 -- Substitution commutes with β-reduction 
 
-↻-subₜ-β      : (σ : Substitution Δ₁ Δ₂) (τ₁ : Type (Δ₁ , κ₁) κ₂) (τ₂ : Type Δ₁ κ₁) → 
+↻-subₜ-β      : (σ : Substitutionₜ Δ₁ Δ₂) (τ₁ : Type (Δ₁ , κ₁) κ₂) (τ₂ : Type Δ₁ κ₁) → 
                 (sub (liftsₜ σ) τ₁ βₜ[ sub σ τ₂ ]) ≡ sub σ (τ₁ βₜ[ τ₂ ])
 ↻-subₜ-β σ τ₁ τ₂ = 
   trans 
@@ -283,7 +283,7 @@ renₜ-sub-id r τ = trans (ap (renₜ r) (sym (sub-id τ))) (trans (sym (↻-re
 --------------------------------------------------------------------------------
 -- Substitution commutes with mapping over rows
 
-↻-sub-map : ∀ (σ : Substitution Δ₁ Δ₂) (F : Type Δ₁ (κ₁ `→ κ₂)) (ρ : RowLiteral (Type Δ₁ κ₁)) → 
+↻-sub-map : ∀ (σ : Substitutionₜ Δ₁ Δ₂) (F : Type Δ₁ (κ₁ `→ κ₂)) (ρ : RowLiteral (Type Δ₁ κ₁)) → 
               map (map₂ (sub σ F ·_)) (sub σ ρ) ≡ sub σ (map (map₂ (F ·_)) ρ)
 ↻-sub-map σ F [] = refl 
 ↻-sub-map σ F (x ∷ ρ) = ap (_ ∷_) (↻-sub-map σ F ρ)
@@ -291,7 +291,7 @@ renₜ-sub-id r τ = trans (ap (renₜ r) (sym (sub-id τ))) (trans (sym (↻-re
 --------------------------------------------------------------------------------
 -- An empty substitution behaves as the identity
 
-emptySub : ∀ (τ : Type ∅ κ) → (σ : Substitution ∅ ∅) → 
+emptySub : ∀ (τ : Type ∅ κ) → (σ : Substitutionₜ ∅ ∅) → 
                 sub σ τ ≡ τ
 emptySub τ σ = trans (subₜ-cong {σ₁ = σ} {σ₂ = `} (λ { () }) τ) (sub-id τ)
 

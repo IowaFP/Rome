@@ -79,7 +79,7 @@ renₜ-≡ₚ {π₁} {π₂} ρ (eq₁ eq-· eq₂ ~ eq₃) = (renₜ-≡ₜ ρ
 --------------------------------------------------------------------------------
 -- Lifting of substitutions respects type equivalence
 
-liftsₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitution Δ₁ Δ₂} → 
+liftsₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitutionₜ Δ₁ Δ₂} → 
                 (∀ {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ₜ σ₂ x) → 
                  ∀ {κ' : Kind} (x : TVar (Δ₁ , κ') κ) → liftsₜ σ₁ x ≡ₜ liftsₜ σ₂ x
 liftsₜ-cong-≡ₜ c Z = eq-refl
@@ -88,10 +88,10 @@ liftsₜ-cong-≡ₜ c (S x) = renₜ-≡ₜ S (c x)
 --------------------------------------------------------------------------------
 -- Equivalent substitutions are congruent over types w.r.t. type equivalence
 
-subₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitution Δ₁ Δ₂}  → 
+subₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitutionₜ Δ₁ Δ₂}  → 
                 (∀  {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ₜ σ₂ x) → 
                  (τ : Type Δ₁ κ) → sub σ₁ τ ≡ₜ sub σ₂ τ
-subRowₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitution Δ₁ Δ₂}  → 
+subRowₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitutionₜ Δ₁ Δ₂}  → 
                 (∀  {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ₜ σ₂ x) → 
                  (ρ : RowLiteral (Type Δ₁ κ)) → sub σ₁ ρ ≡ᵣ sub σ₂ ρ
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (` α) = c α
@@ -124,9 +124,9 @@ subRowₜ-cong-≡ₜ c ((l , τ) ∷ ρ) = eq-cons refl (subₜ-cong-≡ₜ c �
 --------------------------------------------------------------------------------
 -- substitution respects type equivalence
 
-subₜ-≡ₜ :  ∀ {σ : Substitution Δ₁ Δ₂} {τ₁ τ₂ : Type Δ₁ κ} → 
+subₜ-≡ₜ :  ∀ {σ : Substitutionₜ Δ₁ Δ₂} {τ₁ τ₂ : Type Δ₁ κ} → 
                   τ₁ ≡ₜ τ₂ → sub σ τ₁ ≡ₜ sub σ τ₂
-subₜ-≡ᵣ :  ∀ {σ : Substitution Δ₁ Δ₂} {ρ₁ ρ₂ : RowLiteral (Type Δ₁ κ)} →
+subₜ-≡ᵣ :  ∀ {σ : Substitutionₜ Δ₁ Δ₂} {ρ₁ ρ₂ : RowLiteral (Type Δ₁ κ)} →
                   ρ₁ ≡ᵣ ρ₂ → sub σ ρ₁ ≡ᵣ sub σ ρ₂
 
 
