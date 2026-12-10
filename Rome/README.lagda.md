@@ -1,4 +1,4 @@
-# Normalization by Evaluation of Higher-Order Rows: a walk-through
+# Rome: A walk-through
 
 ```agda 
 module Rome.README where 
@@ -15,20 +15,15 @@ You can install specific agda versions either by:
 
 Rome should compile on slightly older/newer versions. At the time of writing, Agda 2.9 and 2.10 have been released, but do not have a compatible standard library release.
 
-# Summary & Main Claims
-For those seeking a brief exposé: the main claims of our paper
-are given by: 
-
-1. [Canonicity of normal types](./Metatheory/Canonicity.agda)
-2. [Stability, idempotency, and surjectivity of normalization](./Metatheory/Stability.agda)
-3. [Soundness of the equational theory](./Metatheory/Soundness.agda)
-4. [Consistency of the equational theory](./Metatheory/Consistency.agda)
-4. [Completeness of the equational theory](./Metatheory/Completeness.agda)
-5. [Decidability of Type Equivalence](./Metatheory/Decidability.agda)
-
 # Technical Overview
 
-The rest of this document serves to guide the reader through the Rome development and its correspondence to the claims in the paper. 
+This document serves to guide the reader through the Rome development. If you wish to quick-check that every file in this development compiles, you may compile the following "All" file:
+
+```agda
+open import Rome.All public
+```
+
+N.b., as to the "safeness" of this development, that `--safe` is a flag in the parent directory's [agda-lib](../Rome.agda-lib), and `--safe` is specified as a flag in each file's OPTIONS pragma.
 
 ## Prelude 
 
@@ -75,7 +70,7 @@ The `Containment` module contains some definitions and lemmas for list containme
 open import Rome.Prelude.Containment public
 ``` 
 
-## Kind syntax (§ 3.1)
+## Kind syntax
 
 The syntax of kinds, kinding environments, and type variables is given by:
 
@@ -88,13 +83,13 @@ We also define some generalized variables, e.g., Δ for kinding envs and κ for 
 open import Rome.Kinds.GVars public
 ```
 
-That syntactic kind equality is decidable (§7.3) is defined in: 
+That syntactic kind equality is decidable is defined in: 
 
 ```agda 
 open import Rome.Kinds.Properties.Decidability public
 ```
 
-## Types (§3.2)
+## Types
 
 The syntax of types, row literals, and predicates is defined in: 
 
@@ -102,7 +97,7 @@ The syntax of types, row literals, and predicates is defined in:
 open import Rome.Kinds.Syntax public
 ``` 
 
-Type renaming (§4.2) and substitution (§4.2) are defined in: 
+Type renaming and substitution are defined in: 
 
 ```agda 
 open import Rome.Types.Renaming public
@@ -116,7 +111,7 @@ open import Rome.Types.Properties.Renaming public
 open import Rome.Types.Properties.Substitution public
 ```
 
-### Type Equivalence (§3.3)
+### Type Equivalence
 
 The inductive relation `_≡ₜ_` for type equivalence, predicate equivalence (≡ₚ), and row literal equivalence (≡ᵣ), as well as their metatheoretic properties, are defined in:
 
@@ -127,13 +122,13 @@ open import Rome.Types.Properties.Equivalence public
 
 We also define instances for Groupoid Syntax and a module permitting equational reasoning (see e.g. [Metatheory.Completeness](./Metatheory/Completeness.agda)) in Types.Equivalence.
 
-The claim in §3.3 that Π and Σ commute over λ-bindings is given in:
+The claim that Π and Σ commute over λ-bindings is given in:
 
 ```agda 
 open import Rome.Types.Derivable public
 ```
 
-## Normal Types (§3.4)
+## Normal Types
 
 The syntax of normal types is defined in: 
 
@@ -141,7 +136,7 @@ The syntax of normal types is defined in:
 open import Rome.NormalTypes.Syntax public
 ``` 
 
-Renaming (§4.1) and substitution (§4.2), as well as their properties, are defined in:
+Renaming and substitution, as well as their properties, are defined in:
 
 ```agda 
 open import Rome.NormalTypes.Renaming public
@@ -150,38 +145,36 @@ open import Rome.NormalTypes.Properties.Renaming public
 open import Rome.NormalTypes.Properties.Substitution public
 ``` 
 
-That normal type equality is syntactically decidable (§7.5) is decidable is defined in: 
+That normal type equality is syntactically decidable is decidable is defined in: 
 
 ```agda 
 open import Rome.NormalTypes.Properties.Decidability public
 ``` 
 
-Canonicity of normal forms (§7.1) is given in: 
+Canonicity of normal forms is given in: 
 
 ```agda 
 open import Rome.Metatheory.Canonicity public
 ``` 
 
-## Semantic Domain (§5) 
+## Semantic Domain 
 
 The semantic domains and Normalization by Evaluation (NbE) machinery is all defined in `NbE`.
 
-The syntax and renaming (§5.1) of semantic types are defined in: 
+The syntax and renaming of semantic types are defined in: 
 
 ```agda 
 open import Rome.NbE.Syntax public
 open import Rome.NbE.Renaming public
 ```
 
-### Normalization by Evaluation (§5--§6)
-
-Reflection (§5.2), reification (§5.3), and evaluation (§6) are defined in: 
+### Normalization by Evaluatio reification, and evaluation are defined in: 
 
 ```agda 
 open import Rome.NbE.Normalization public
 ``` 
 
-## Metatheory (§7)
+## Metatheory
 
 most main theorems and lemmas are housed in `Rome.Metatheory`.
 
@@ -268,6 +261,42 @@ and the decidability of equality on normal forms:
 open import Rome.Metatheory.Decidability public
 ``` 
 
+## Terms
 
+Rome terms, renaming, and substitution are defined in:
 
+```agda
+open import Rome.Terms.Syntax public
+open import Rome.Terms.Renaming public
+open import Rome.Terms.Substitution public
+```
+
+We also define some helpful generalized variables in:
+
+```agda
+open import Rome.Terms.GVars public
+```
+
+We define a number of helpful lemmata in [Entailment](./Terms/Entailment.agda) 
+concerning, effectively, that evidence in empty contexts have literal types. For example, given (v : Evidence ∅ (ρ₁ ≲ ρ₂)), we may conclude that ρ₁ and ρ₂ are row literals. This is fairly crucial in our proof of progress.
+
+```agda
+open import Rome.Terms.Entailment public
+```
+
+### Semantics
+
+We define a reduction of evidence and of terms in:
+
+```agda
+open import Rome.Semantics.Reduction public
+```
+
+### Progress
+
+Progress for evidence, records, and terms is proven in:
+
+```agda
+open import Rome.Metatheory.Progress public
+```
 

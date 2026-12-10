@@ -12,7 +12,6 @@ open import Rome.NormalTypes public
 open import Rome.Prelude public
 open import Rome.Terms public
 open import Rome.Types public
-open import Rome.README public
 
 --------------------------------------------------------------------------------
 -- ./Kinds:

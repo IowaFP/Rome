@@ -1,17 +1,17 @@
 <!DOCTYPE HTML>
-<html><head><meta charset="utf-8"><title>Rome.Kinds.GVars</title><link rel="stylesheet" href="Agda.css"></head><body><pre class="Agda">
-<a id="2" class="Keyword">module</a> <a id="9" href="Rome.Kinds.GVars.html" class="Module">Rome.Kinds.GVars</a> <a id="26" class="Keyword">where</a>
+<html><head><meta charset="utf-8"><title>Rome.Kinds.GVars</title><link rel="stylesheet" href="Agda.css"></head><body><pre class="Agda"><a id="1" class="Symbol">{-#</a> <a id="5" class="Keyword">OPTIONS</a> <a id="13" class="Pragma">--safe</a> <a id="20" class="Symbol">#-}</a>
+<a id="24" class="Keyword">module</a> <a id="31" href="Rome.Kinds.GVars.html" class="Module">Rome.Kinds.GVars</a> <a id="48" class="Keyword">where</a>
 
-<a id="33" class="Keyword">open</a> <a id="38" class="Keyword">import</a> <a id="45" href="Rome.Prelude.html" class="Module">Rome.Prelude</a>
-<a id="58" class="Keyword">open</a> <a id="63" class="Keyword">import</a> <a id="70" href="Rome.Prelude.GVars.Levels.html" class="Module">Rome.Prelude.GVars.Levels</a> <a id="96" class="Keyword">public</a> 
-<a id="104" class="Keyword">open</a> <a id="109" class="Keyword">import</a> <a id="116" href="Rome.Kinds.Syntax.html" class="Module">Rome.Kinds.Syntax</a>
+<a id="55" class="Keyword">open</a> <a id="60" class="Keyword">import</a> <a id="67" href="Rome.Prelude.html" class="Module">Rome.Prelude</a>
+<a id="80" class="Keyword">open</a> <a id="85" class="Keyword">import</a> <a id="92" href="Rome.Prelude.GVars.Levels.html" class="Module">Rome.Prelude.GVars.Levels</a> <a id="118" class="Keyword">public</a> 
+<a id="126" class="Keyword">open</a> <a id="131" class="Keyword">import</a> <a id="138" href="Rome.Kinds.Syntax.html" class="Module">Rome.Kinds.Syntax</a>
 
-<a id="135" class="Keyword">variable</a>
-  <a id="146" href="Rome.Kinds.GVars.html#146" class="Generalizable">κ</a> <a id="148" href="Rome.Kinds.GVars.html#148" class="Generalizable">κ&#39;</a> <a id="151" class="Symbol">:</a> <a id="153" href="Rome.Kinds.Syntax.html#161" class="Datatype">Kind</a>
-  <a id="160" href="Rome.Kinds.GVars.html#160" class="Generalizable">κ₁</a> <a id="163" class="Symbol">:</a> <a id="165" href="Rome.Kinds.Syntax.html#161" class="Datatype">Kind</a>
-  <a id="172" href="Rome.Kinds.GVars.html#172" class="Generalizable">κ₂</a> <a id="175" class="Symbol">:</a> <a id="177" href="Rome.Kinds.Syntax.html#161" class="Datatype">Kind</a>
-  <a id="184" href="Rome.Kinds.GVars.html#184" class="Generalizable">κ₃</a> <a id="187" class="Symbol">:</a> <a id="189" href="Rome.Kinds.Syntax.html#161" class="Datatype">Kind</a>
-  <a id="196" href="Rome.Kinds.GVars.html#196" class="Generalizable">κ₄</a> <a id="199" class="Symbol">:</a> <a id="201" href="Rome.Kinds.Syntax.html#161" class="Datatype">Kind</a>
-  <a id="208" href="Rome.Kinds.GVars.html#208" class="Generalizable">κ₅</a> <a id="211" class="Symbol">:</a> <a id="213" href="Rome.Kinds.Syntax.html#161" class="Datatype">Kind</a>
-  <a id="220" href="Rome.Kinds.GVars.html#220" class="Generalizable">Δ</a> <a id="222" href="Rome.Kinds.GVars.html#222" class="Generalizable">Δ₁</a> <a id="225" href="Rome.Kinds.GVars.html#225" class="Generalizable">Δ₂</a> <a id="228" href="Rome.Kinds.GVars.html#228" class="Generalizable">Δ₃</a> <a id="231" class="Symbol">:</a> <a id="233" href="Rome.Kinds.Syntax.html#1392" class="Datatype">KEnv</a> 
+<a id="157" class="Keyword">variable</a>
+  <a id="168" href="Rome.Kinds.GVars.html#168" class="Generalizable">κ</a> <a id="170" href="Rome.Kinds.GVars.html#170" class="Generalizable">κ&#39;</a> <a id="173" class="Symbol">:</a> <a id="175" href="Rome.Kinds.Syntax.html#183" class="Datatype">Kind</a>
+  <a id="182" href="Rome.Kinds.GVars.html#182" class="Generalizable">κ₁</a> <a id="185" class="Symbol">:</a> <a id="187" href="Rome.Kinds.Syntax.html#183" class="Datatype">Kind</a>
+  <a id="194" href="Rome.Kinds.GVars.html#194" class="Generalizable">κ₂</a> <a id="197" class="Symbol">:</a> <a id="199" href="Rome.Kinds.Syntax.html#183" class="Datatype">Kind</a>
+  <a id="206" href="Rome.Kinds.GVars.html#206" class="Generalizable">κ₃</a> <a id="209" class="Symbol">:</a> <a id="211" href="Rome.Kinds.Syntax.html#183" class="Datatype">Kind</a>
+  <a id="218" href="Rome.Kinds.GVars.html#218" class="Generalizable">κ₄</a> <a id="221" class="Symbol">:</a> <a id="223" href="Rome.Kinds.Syntax.html#183" class="Datatype">Kind</a>
+  <a id="230" href="Rome.Kinds.GVars.html#230" class="Generalizable">κ₅</a> <a id="233" class="Symbol">:</a> <a id="235" href="Rome.Kinds.Syntax.html#183" class="Datatype">Kind</a>
+  <a id="242" href="Rome.Kinds.GVars.html#242" class="Generalizable">Δ</a> <a id="244" href="Rome.Kinds.GVars.html#244" class="Generalizable">Δ₁</a> <a id="247" href="Rome.Kinds.GVars.html#247" class="Generalizable">Δ₂</a> <a id="250" href="Rome.Kinds.GVars.html#250" class="Generalizable">Δ₃</a> <a id="253" class="Symbol">:</a> <a id="255" href="Rome.Kinds.Syntax.html#1414" class="Datatype">KEnv</a> 
 </pre></body></html>
