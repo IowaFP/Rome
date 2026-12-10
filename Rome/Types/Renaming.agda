@@ -67,20 +67,20 @@ weakenPredₜ =  renPredₜ S
 --------------------------------------------------------------------------------
 -- Typeclass for renaming
 
-record RenamingTC (T : KEnv → Kind → Set) : Set where
+record Renamable (T : KEnv → Kind → Set) : Set where
   constructor Ren
   field
     ren : Renamingₜ Δ₁ Δ₂ → T Δ₁ κ → T Δ₂ κ
-open RenamingTC {{...}} public
+open Renamable {{...}} public
 
 instance
-  TypeRenaming : RenamingTC Type
+  TypeRenaming : Renamable Type
   TypeRenaming = Ren renₜ
 
-  PredRenaming : RenamingTC (λ Δ κ → Pred (Type Δ κ))
+  PredRenaming : Renamable (λ Δ κ → Pred (Type Δ κ))
   PredRenaming = Ren renPredₜ
 
-  RowRenaming : RenamingTC (λ Δ κ → RowLiteral (Type Δ κ))
+  RowRenaming : Renamable (λ Δ κ → RowLiteral (Type Δ κ))
   RowRenaming = Ren renRowₜ
 
 

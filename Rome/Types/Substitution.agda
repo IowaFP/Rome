@@ -70,23 +70,23 @@ B βₜ[ A ] = subₜ (extendₜ ` A) B
 --------------------------------------------------------------------------------
 -- Typeclass for Substitution
 
-record SubstitutionTC (T₁ T₂ T₃ : KEnv → Kind → Set) : Set where
+record Substitutable (T₁ T₂ T₃ : KEnv → Kind → Set) : Set where
   constructor Sub
   field
     _[_]ₛ : T₂ Δ₁ κ → (∀ {κ : Kind} → TVar Δ₁ κ → T₁ Δ₂ κ) → T₃ Δ₂ κ
   sub : (∀ {κ : Kind} → TVar Δ₁ κ → T₁ Δ₂ κ) → T₂ Δ₁ κ → T₃ Δ₂ κ
   sub σ τ = τ [ σ ]ₛ
   
-open SubstitutionTC {{...}} public
+open Substitutable {{...}} public
 
 instance
-  TypeSubstitution : SubstitutionTC Type Type Type
+  TypeSubstitution : Substitutable Type Type Type
   TypeSubstitution = Sub (λ τ σ → subₜ σ τ)
 
-  PredSubstitution : SubstitutionTC Type (λ Δ κ → Pred (Type Δ κ)) (λ Δ κ → Pred (Type Δ κ))
+  PredSubstitution : Substitutable Type (λ Δ κ → Pred (Type Δ κ)) (λ Δ κ → Pred (Type Δ κ))
   PredSubstitution = Sub (λ π σ → subPredₜ σ π)
 
-  RowSubstitution : SubstitutionTC Type (λ Δ κ → RowLiteral (Type Δ κ)) (λ Δ κ → RowLiteral (Type Δ κ))
+  RowSubstitution : Substitutable Type (λ Δ κ → RowLiteral (Type Δ κ)) (λ Δ κ → RowLiteral (Type Δ κ))
   RowSubstitution = Sub (λ ρ σ → subRowₜ σ ρ)
 
 

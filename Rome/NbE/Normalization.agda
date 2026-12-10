@@ -308,7 +308,7 @@ open Xi
 ... | zero , P | ih = l₁<l₂ , tt
 ... | suc n , P | ih₁ , ih₂ =  l₁<l₂ , ih₁ , ih₂
 
-record EvaluateTC (𝒯 𝒱 : KEnv → Kind → Set) : Set where
+record Evaluatable (𝒯 𝒱 : KEnv → Kind → Set) : Set where
   constructor Eval
   field
     ⟦_⟧ : 𝒯 Δ₁ κ → SemEnv Δ₁ Δ₂ → 𝒱 Δ₂ κ
@@ -318,18 +318,18 @@ record EvaluateTC (𝒯 𝒱 : KEnv → Kind → Set) : Set where
   -- but incurs a duplication of notations that can be hard to refactor later.
   eval :  𝒯 Δ₁ κ → SemEnv Δ₁ Δ₂ → 𝒱 Δ₂ κ
   eval = ⟦_⟧
-open EvaluateTC {{...}} public
+open Evaluatable {{...}} public
 
 instance
-  evalType : EvaluateTC Type SemType
+  evalType : Evaluatable Type SemType
   evalType = Eval ⟦_⟧ₜ 
 
-  evalPred : EvaluateTC 
+  evalPred : Evaluatable 
               (λ Δ → Pred ∘ Type Δ) 
               (λ Δ → Pred ∘ NormalType Δ)
   evalPred = Eval ⟦_⟧ₚ       
 
-  evalRow : EvaluateTC 
+  evalRow : Evaluatable 
               (λ Δ → RowLiteral ∘ Type Δ) 
               (λ Δ → Row ∘ SemType Δ)
   evalRow = Eval ⟦_⟧ᵣ
@@ -359,25 +359,25 @@ instance
 --------------------------------------------------------------------------------
 -- Normalization typeclass
 
-record NormalizeTC (𝒯 𝒱 : KEnv → Kind → Set) : Set where
+record Normalizable (𝒯 𝒱 : KEnv → Kind → Set) : Set where
   constructor Norm
   field
     ⇓ : 𝒯 Δ κ → 𝒱 Δ κ
-open NormalizeTC {{...}} public
+open Normalizable {{...}} public
 
 instance
-  norm : NormalizeTC Type NormalType
+  norm : Normalizable Type NormalType
   norm = Norm ⇓ₜ
 
-  normNE : NormalizeTC NeutralType NormalType
+  normNE : Normalizable NeutralType NormalType
   normNE = Norm ⇓ₙₑ
 
-  normPred : NormalizeTC 
+  normPred : Normalizable 
               (λ Δ → Pred ∘ Type Δ) 
               (λ Δ → Pred ∘ NormalType Δ)
   normPred = Norm ⇓ₚ
 
-  normRow : NormalizeTC 
+  normRow : Normalizable 
               (λ Δ → RowLiteral ∘ Type Δ) 
               (λ Δ → RowLiteral ∘ NormalType Δ)
   normRow = Norm ⇓ᵣ 

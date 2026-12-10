@@ -82,16 +82,16 @@ weakenPredₜNF = renPredₜNF S
 -- Renaming instances
 
 instance
-  NormalTypeRenaming : RenamingTC NormalType
+  NormalTypeRenaming : Renamable NormalType
   NormalTypeRenaming = Ren renₜNF
 
-  NeutralTypeRenaming : RenamingTC NeutralType
+  NeutralTypeRenaming : Renamable NeutralType
   NeutralTypeRenaming = Ren renₜNE
 
-  NormalPredRenaming : RenamingTC (λ Δ κ → Pred (NormalType Δ R[ κ ]))
+  NormalPredRenaming : Renamable (λ Δ κ → Pred (NormalType Δ R[ κ ]))
   NormalPredRenaming = Ren renPredₜNF
 
-  NormalRowLitRenaming : RenamingTC (λ Δ κ → RowLiteral (NormalType Δ κ))
+  NormalRowLitRenaming : Renamable (λ Δ κ → RowLiteral (NormalType Δ κ))
   NormalRowLitRenaming = Ren renRowₜNF
 
 

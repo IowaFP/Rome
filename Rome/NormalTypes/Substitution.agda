@@ -94,14 +94,14 @@ _$′_ : NormalType Δ (κ₁ `→ κ₂) →
 -- Substitution instances
 
 instance
-  NormalTypeSubstitutionNF : SubstitutionTC NormalType NormalType NormalType
+  NormalTypeSubstitutionNF : Substitutable NormalType NormalType NormalType
   NormalTypeSubstitutionNF = Sub (λ τ σ → subₜNF σ τ)
 
-  NeutralTypeSubstitutionNF : SubstitutionTC NormalType NeutralType NormalType
+  NeutralTypeSubstitutionNF : Substitutable NormalType NeutralType NormalType
   NeutralTypeSubstitutionNF = Sub (λ n σ → subₜNE σ n)
 
-  NormalPredSubstitutionNF : SubstitutionTC NormalType (λ Δ κ → Pred (NormalType Δ R[ κ ])) (λ Δ κ → Pred (NormalType Δ R[ κ ]))
+  NormalPredSubstitutionNF : Substitutable NormalType (λ Δ κ → Pred (NormalType Δ R[ κ ])) (λ Δ κ → Pred (NormalType Δ R[ κ ]))
   NormalPredSubstitutionNF = Sub (λ π σ → subPredₜNF σ π)
 
-  NormalRowLitSubstitutionNF : SubstitutionTC NormalType (λ Δ κ → RowLiteral (NormalType Δ κ)) (λ Δ κ → RowLiteral (NormalType Δ κ))
+  NormalRowLitSubstitutionNF : Substitutable NormalType (λ Δ κ → RowLiteral (NormalType Δ κ)) (λ Δ κ → RowLiteral (NormalType Δ κ))
   NormalRowLitSubstitutionNF = Sub (λ ρ σ → subRowₜNF σ ρ)

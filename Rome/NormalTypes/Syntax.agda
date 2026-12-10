@@ -415,25 +415,25 @@ cong-ne {κ = κ} {g₁ = g₁} {g₂} refl rewrite GroundIrrelevant κ g₁ g�
 --------------------------------------------------------------------------------
 -- Typeclass for embedding
 
-record EmbedTC (𝒯 𝒱 : KEnv → Kind → Set) : Set where
+record Embeddable (𝒯 𝒱 : KEnv → Kind → Set) : Set where
   constructor Embed
   field
     ⇑ : 𝒯 Δ κ → 𝒱 Δ κ
-open EmbedTC {{...}} public
+open Embeddable {{...}} public
 
 instance
-  embed : EmbedTC NormalType Type
+  embed : Embeddable NormalType Type
   embed = Embed ⇑ₜ
 
-  embedNE : EmbedTC NeutralType Type
+  embedNE : Embeddable NeutralType Type
   embedNE = Embed ⇑ₙₑ
 
-  embedPred : EmbedTC 
+  embedPred : Embeddable 
               (λ Δ → Pred ∘ NormalType Δ)
               (λ Δ → Pred ∘ Type Δ) 
   embedPred = Embed ⇑ₚ
 
-  embedRow : EmbedTC 
+  embedRow : Embeddable 
               (λ Δ → RowLiteral ∘ NormalType Δ)
               (λ Δ → RowLiteral ∘ Type Δ) 
   embedRow = Embed ⇑ᵣ 
