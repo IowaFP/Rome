@@ -151,6 +151,9 @@ recordProgress (_▹_⨾_ {xs = xs} l M r) with progress M | recordProgress r
 --------------------------------------------------------------------------------
 -- Proof of Term progress 
 
+------------------------------------------------------------
+-- Progress: term-in-term abstraction and application
+
 progress (`λ M) = Done (V-λ M)
 progress (M₁ · M₂) with progress M₁ | progress M₂  
 progress (M₁ · M₂) | StepsTo M₃ via M₁→M₃ | _ = StepsTo (M₃ · M₂) via (ξ-·1 M₁→M₃)
@@ -170,15 +173,42 @@ progress (M₁ · M₂) | Done (V-ana ρ φ τ M VM) | Done (V-Σ {τ = φυ} l 
 ... | (υ , i′ , e) = 
   StepsTo _ via  
   δ-ana φ τ υ φυ e M l N V (n-incl (∈→⊆ i′)) i    
+
+------------------------------------------------------------
+-- Progress: type-in-term abstraction / application
+
 progress (Λ M) = Done (V-Λ M)
 progress (M ·[ τ ]) with progress M 
 ... | Done (V-Λ M₁) = StepsTo (M₁ β·[ τ ]) via β-Λ
 ... | StepsTo M' via M→M' = StepsTo (M' ·[ τ ]) via (ξ-·[] M→M')
+
+----------------------------------------
+-- Progress: recursive terms
+
+progress (In F M) with progress M 
+... | Done V = Done (V-In F V)
+... | StepsTo M' via M→M' = StepsTo (In F M') via (ξ-In M→M')
+progress (Out F M) with progress M 
+... | Done (V-In .F {M'} V) = StepsTo M' via δ-μ
+... | StepsTo M' via M→M' = StepsTo (Out F M') via (ξ-Out M→M')
+progress (fix M) = StepsTo M · (fix M) via (δ-fix M)
+
+------------------------------------------------------------
+-- Progress: evidence abstraction/application
+
 progress (`ƛ M) = Done (V-ƛ M)
 progress (M ·⟨ n ⟩) with progress M
 ... | Done (V-ƛ M') = StepsTo (M' βπ[ n ]) via β-ƛ
 ... | StepsTo M' via M→M' = StepsTo M' ·⟨ n ⟩ via ξ-·⟨⟩ M→M'
+
+------------------------------------------------------------
+-- Progress: label literals 
+
 progress (# ℓ) = Done V-#
+
+------------------------------------------------------------
+-- Progress: record primitives
+
 progress (_Π▹ne_ {l = l} M M₁) = ⊥-elim (noNeutrals l)
 progress (M Π▹ N) with progress M 
 ... | Done (V-# {l = lab l}) = StepsTo ⟨ l ▹ N ⨾ ∅ ⟩ via δ-Π▹ N
@@ -201,9 +231,10 @@ progress ((M₁ ⊹ M₂) n) with progress M₁ | progress M₂ | entProgress n
 progress (syn ρ φ M) with progress M | row-canonicity-∅ ρ
 ... | Done V | xs , ω , refl = StepsTo _ via δ-syn φ xs {ω} M
 ... | StepsTo M' via M—→M' | _ = StepsTo syn ρ φ M' via ξ-Syn ρ φ M M' M—→M'
-progress (ana ρ φ τ M) with progress M 
-... | Done V = Done (V-ana ρ φ τ M V)
-... | StepsTo M' via M—→M' = StepsTo ana ρ φ τ M' via ξ-Ana ρ φ τ M M' M—→M'
+
+------------------------------------------------------------
+-- Progress: variant primitives
+
 progress (_Σ▹ne_ {l = l} M M₁) = ⊥-elim (noNeutrals l)
 progress (M Σ▹ N) with progress M 
 ... | Done (V-# {l = lab l}) = StepsTo (⟨ l ▹ N ⟩via (here refl)) via δ-Σ▹ N
@@ -227,4 +258,11 @@ progress ⟨ r ⟩ with recordProgress r
 progress (⟨_▹_⟩via_ {xs = xs} {ω} l M i) with progress M 
 ... | Done V = Done (V-Σ l V i)
 ... | StepsTo M' via M→M' = StepsTo (⟨ l ▹ M' ⟩via i) via ξ-Σ M M' i M→M'
+progress (ana ρ φ τ M) with progress M 
+... | Done V = Done (V-ana ρ φ τ M V)
+... | StepsTo M' via M—→M' = StepsTo ana ρ φ τ M' via ξ-Ana ρ φ τ M M' M—→M'
+
+------------------------------------------------------------
+-- Progress: type casts
+
 progress (cast refl M) = StepsTo M via δ-cast M 

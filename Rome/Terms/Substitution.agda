@@ -151,6 +151,11 @@ subst {σ = σ} s (Λ {τ = τ} M) =
   Λ (cast (↻-lifted-subₜNF-eval σ τ) (subst {σ = liftsₜNF σ} (lifts s) M))
 subst {σ = σ} s (_·[_] {τ₂ = τ₁} M τ₂) = 
   cast (↻-subₜNF-β σ τ₁ τ₂ ⁻¹) (subst s M ·[ subₜNF σ τ₂ ])
+subst {σ = σ} s (In F M) = 
+  In (F [ σ ]ₛ) (cast (↻-subₜNF-·′ σ F (μ F)) (subst s M)) 
+subst {σ = σ} s (Out F M) = 
+  cast (↻-subₜNF-·′ σ F (μ F) ⁻¹) (Out (F [ σ ]ₛ) (subst s M))
+subst {σ = σ} s (fix M) = fix (subst s M)
 subst {σ = σ} s (# l) = # (subₜNF σ l)
 subst s (l Π▹ M) = subst s l Π▹ subst s M
 subst s (M Π/ l) = subst s M Π/ subst s l
@@ -174,7 +179,6 @@ subst {σ = σ} s (prj M e) = prj (subst s M) (subEvidence s e)
 subst {σ = σ} s (inj M e) = inj (subst s M) (subEvidence s e)
 subst {σ = σ} s ((M ⊹ N) e) = (subst s M ⊹ subst s N) (subEvidence s e)
 subst {σ = σ} s ((M ▿ N) e) = (subst s M ▿ subst s N) (subEvidence s e)
--- #HOLE[substitution over syn]
 subst {σ = σ} s (syn ρ φ M) = 
   cast (ap Π (↻-subₜNF-$' σ φ ρ ⁻¹)) 
     (syn

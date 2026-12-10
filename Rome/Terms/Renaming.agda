@@ -116,7 +116,13 @@ rename (r , p) (` x) = ` (r x)
 rename R (`λ M) = `λ (rename (lift R) M)
 rename R (M · N) = (rename R M) · (rename R N)
 rename R (Λ M) = Λ (rename (liftTVar R) M)
-rename {r = r} R (_·[_] {τ₂ = τ₂} M τ₁) = cast (sym (↻-renₜNF-β r τ₂ τ₁)) (rename R M ·[ renₜNF r τ₁ ])
+rename {r = r} R (_·[_] {τ₂ = τ₂} M τ₁) = 
+  cast (sym (↻-renₜNF-β r τ₂ τ₁)) (rename R M ·[ renₜNF r τ₁ ])
+rename {r = r} R (In F M) = 
+  In (renType R F) ( cast (↻-renₜNF-·′ r F (μ F)) (rename R M))
+rename {r = r} R (Out F M) = 
+  cast (↻-renₜNF-·′ r F (μ F) ⁻¹) (Out (renType R F) (rename R M))
+rename R (fix M) = fix (rename R M)
 rename R (# l) = # (renType R l)
 rename R (l Π▹ M) = (rename R l) Π▹ (rename R M)
 rename R (l Π▹ne M) = (rename R l) Π▹ne (rename R M)

@@ -234,6 +234,25 @@ data Term {Δ = Δ} Γ   where
           Term Γ (τ₂ βₜNF[ τ₁ ])
 
   ------------------
+  -- Recursive types
+
+  In :
+         ∀ F →
+         Term Γ (F ·′ (μ F)) →
+         -----------------
+         Term Γ (μ F)
+
+  Out :
+           ∀ F →
+           Term Γ (μ F) →
+           --------------
+           Term Γ (F ·′ (μ F))
+
+  fix : Term Γ (τ `→ τ) →
+        ------------------
+        Term Γ τ
+
+  ------------------
   -- Qualified types
 
   `ƛ : 
@@ -470,6 +489,12 @@ data Value {Δ = Δ} {Γ} where
   V-ƛ :
           (M : Term (Γ ,,, π) τ) → 
           Value (`ƛ M)
+
+
+  V-In : ∀ F →  
+         {M : Term Γ (F ·′ (μ F))} → 
+         Value M → 
+         Value (In F M)
 
   V-# :   ∀ {l : NormalType Δ L} → 
           Value (# l)
