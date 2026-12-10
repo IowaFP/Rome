@@ -212,11 +212,13 @@ open import Relation.Binary.Structures using (IsStrictPartialOrder)
 open import Data.String.Properties renaming (<-isStrictPartialOrder-≈ to SPO)
 open IsStrictPartialOrder (SPO) renaming (trans to <-trans)
 
-ordered-cons : ∀ {Ty : Set} → (x : Label × Ty) (ρ : RowLiteral Ty) → 
+ordered-cons : {Ty : Set}
+               {x : Label × Ty} 
+               {ρ : RowLiteral Ty} → 
                Ordered (x ∷ ρ) → 
                Ordered ρ 
-ordered-cons x [] oxρ = tt
-ordered-cons (l , snd₁) ((l₁ , snd₂) ∷ ρ) (_ , oxρ) = oxρ 
+ordered-cons {ρ = []} oxρ = tt
+ordered-cons {x = l , snd₁} {ρ = (l₁ , snd₂) ∷ ρ} (_ , oxρ) = oxρ 
 
 ordered-swap : ∀ {Ty : Set} {l l' : Label} {τ τ' : Ty} {xs : RowLiteral Ty} → 
                 l < l' → 
@@ -245,7 +247,7 @@ ordered-∖s :  ∀ {Ty : Set} {xs ys : RowLiteral Ty} →
              Ordered (xs ∖s ys)
 ordered-∖s {xs = []} {ys} oxs = tt
 ordered-∖s {xs = ((l , τ) ∷ xs)} {ys} oxs with l ∈L? ys
-... | yes _  = ordered-∖s (ordered-cons (l , τ) xs oxs)
+... | yes _  = ordered-∖s (ordered-cons oxs)
 ordered-∖s  {xs = (l , τ) ∷ []} {ys} oxs | no p = tt
 ordered-∖s {xs = (l , τ) ∷ (l' , τ') ∷ xs} {ys} (l<l' , oxs) | no p with l' ∈L? ys | ordered-∖s {ys = ys} oxs
 ... | no q | ih = l<l' , ih

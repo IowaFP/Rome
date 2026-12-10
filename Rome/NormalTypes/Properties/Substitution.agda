@@ -192,17 +192,17 @@ subₜNF-cong {σ₁ = σ₁} {σ₂} peq τ =
 --------------------------------------------------------------------------------
 -- weakening commutes with substitution.
 
-↻-weakenₜNF-sub : ∀ (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : NormalType Δ₁ κ) {κ' : Kind} → 
+↻-weakenₜNF-subₜNF : ∀ (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : NormalType Δ₁ κ) {κ' : Kind} → 
                   weakenₜNF {κ₁ = κ'} (sub σ τ) ≡ sub (liftsₜNF σ) (weakenₜNF τ)
-↻-weakenₜNF-sub σ τ {κ} = trans 
+↻-weakenₜNF-subₜNF σ τ {κ} = trans 
   (sym (↻-renₜNF-sub σ S τ)) 
   ((↻-subₜNF-ren S (liftsₜNF σ) τ))
 
-↻-weakenPredₜNF-sub : ∀ (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : Pred (NormalType Δ₁ R[ κ ])) {κ' : Kind} → 
+↻-weakenPredₜNF-subPredₜNF : ∀ (σ : SubstitutionₜNF Δ₁ Δ₂) (τ : Pred (NormalType Δ₁ R[ κ ])) {κ' : Kind} → 
                   weakenPredₜNF {κ₁ = κ'} (sub σ τ) ≡ sub (liftsₜNF σ) (weakenPredₜNF τ)
-↻-weakenPredₜNF-sub σ π {κ'} with mapPredHO  (weakenₜNF {κ₁ = κ'} ∘ sub σ) (sub (liftsₜNF σ) ∘ weakenₜNF) (λ τ → ↻-weakenₜNF-sub σ τ {κ'}) π 
-↻-weakenPredₜNF-sub σ (ρ₁ · ρ₂ ~ ρ₃) {κ'} | c = c
-↻-weakenPredₜNF-sub σ (ρ₁ ≲ ρ₂) {κ'} | c = c
+↻-weakenPredₜNF-subPredₜNF σ π {κ'} with mapPredHO  (weakenₜNF {κ₁ = κ'} ∘ sub σ) (sub (liftsₜNF σ) ∘ weakenₜNF) (λ τ → ↻-weakenₜNF-subₜNF σ τ {κ'}) π 
+↻-weakenPredₜNF-subPredₜNF σ (ρ₁ · ρ₂ ~ ρ₃) {κ'} | c = c
+↻-weakenPredₜNF-subPredₜNF σ (ρ₁ ≲ ρ₂) {κ'} | c = c
 
 --------------------------------------------------------------------------------
 -- Substituting commutes over β reduction (first statement)
@@ -329,7 +329,7 @@ weaken-⇓² τ = reify-≈ (idext lifte²-idEnv τ)
 -- We often have the nuisance of trying to substitute over a variable 
 -- that is stuck mid η-normalization.
 
-↻-subₜ-η-norm : ∀ (σ : Substitution Δ₁ Δ₂)
+↻-subₜ-η-norm : ∀ (σ : Substitutionₜ Δ₁ Δ₂)
                   (x : TVar Δ₁ κ) → 
                   ⇓ₜ (sub σ (⇑ (η-norm (` x)))) ≡ ⇓ₜ (σ x)
 ↻-subₜ-η-norm σ x = soundness (subₜ-≡ₜ (η-norm-≡ₜ (` x)))

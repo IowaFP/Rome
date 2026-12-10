@@ -10,20 +10,20 @@ open import Rome.Types.Renaming
 --------------------------------------------------------------------------------
 -- Type-in-Type Substitution
 
-Substitution : KEnv → KEnv → Set
-Substitution Δ₁ Δ₂ = ∀ {κ : Kind} → TVar Δ₁ κ → Type Δ₂ κ
+Substitutionₜ : KEnv → KEnv → Set
+Substitutionₜ Δ₁ Δ₂ = ∀ {κ : Kind} → TVar Δ₁ κ → Type Δ₂ κ
 
 -- lifting a substitution over binders.
-liftsₜ :  Substitution Δ₁ Δ₂ → Substitution (Δ₁ , κ) (Δ₂ , κ)
+liftsₜ :  Substitutionₜ Δ₁ Δ₂ → Substitutionₜ (Δ₁ , κ) (Δ₂ , κ)
 liftsₜ σ Z = ` Z
 liftsₜ σ (S x) = weakenₜ (σ x)
 
 -- This is simultaneous substitution: Given tr σ and type τ, we replace *all*
 -- variables in τ with the types mapped to by σ.
-subₜ : Substitution Δ₁ Δ₂ → Type Δ₁ κ → Type Δ₂ κ
-subPredₜ : Substitution Δ₁ Δ₂ → Pred (Type Δ₁ κ) → Pred (Type Δ₂ κ)
-subRowₜ : Substitution Δ₁ Δ₂ → RowLiteral (Type Δ₁ κ) → RowLiteral (Type Δ₂ κ)
-orderedSubRowₜ : (σ : Substitution Δ₁ Δ₂) → (xs : RowLiteral (Type Δ₁ κ)) → Ordered xs → 
+subₜ : Substitutionₜ Δ₁ Δ₂ → Type Δ₁ κ → Type Δ₂ κ
+subPredₜ : Substitutionₜ Δ₁ Δ₂ → Pred (Type Δ₁ κ) → Pred (Type Δ₂ κ)
+subRowₜ : Substitutionₜ Δ₁ Δ₂ → RowLiteral (Type Δ₁ κ) → RowLiteral (Type Δ₂ κ)
+orderedSubRowₜ : (σ : Substitutionₜ Δ₁ Δ₂) → (xs : RowLiteral (Type Δ₁ κ)) → Ordered xs → 
                  Ordered (subRowₜ σ xs)
 
 subₜ σ (` x) = σ x
@@ -49,7 +49,7 @@ orderedSubRowₜ r [] oxs = tt
 orderedSubRowₜ r ((l , τ) ∷ []) oxs = tt
 orderedSubRowₜ r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , oxs) = l₁<l₂ , orderedSubRowₜ r ((l₂ , υ) ∷ xs) oxs
 
-subRowₜ-isMap : ∀ (σ : Substitution Δ₁ Δ₂) (xs : RowLiteral (Type Δ₁ κ)) → 
+subRowₜ-isMap : ∀ (σ : Substitutionₜ Δ₁ Δ₂) (xs : RowLiteral (Type Δ₁ κ)) → 
                   subRowₜ σ xs ≡ map (map₂ (subₜ σ)) xs
 
 subRowₜ-isMap σ [] = refl
@@ -59,7 +59,7 @@ subPredₜ σ (ρ₁ · ρ₂ ~ ρ₃) = subₜ σ ρ₁ · subₜ σ ρ₂ ~ su
 subPredₜ σ (ρ₁ ≲ ρ₂) = (subₜ σ ρ₁) ≲ (subₜ σ ρ₂) 
 
 -- Extension of a substitution by A
-extendₜ : Substitution Δ₁ Δ₂ → (A : Type Δ₂ κ) → Substitution (Δ₁ , κ) Δ₂
+extendₜ : Substitutionₜ Δ₁ Δ₂ → (A : Type Δ₂ κ) → Substitutionₜ (Δ₁ , κ) Δ₂
 extendₜ σ A Z = A
 extendₜ σ A (S x) = σ x
 
@@ -68,7 +68,7 @@ _βₜ[_] : Type (Δ , κ₁) κ₂ → Type Δ κ₁ → Type Δ κ₂
 B βₜ[ A ] = subₜ (extendₜ ` A) B
 
 --------------------------------------------------------------------------------
--- Typeclass for Substitution
+-- Typeclass for Substitutionₜ
 
 record Substitutable (T₁ T₂ T₃ : KEnv → Kind → Set) : Set where
   constructor Sub

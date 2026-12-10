@@ -65,7 +65,8 @@ open import Function
 -- Relations
 
 open import Relation.Binary.PropositionalEquality as Eq 
-  renaming ([_] to [[_]]) public 
+  renaming ([_] to [[_]])
+  hiding (subst) public 
 open import Relation.Binary.Definitions using (Decidable ; DecidableEquality) public
 open import Relation.Nullary using (¬_) public
 open import Relation.Nullary.Negation using (contradiction; contraposition) public
@@ -146,7 +147,7 @@ ap-comp f g refl = refl
 
 -- HoTT-ists call it *transport*, Agda stdlib calls it subst
 tr : ∀ (P : A → Set ℓ) → {x y : A} → x ≡ y → P x → P y
-tr = subst
+tr = Eq.subst
 
 -- syntactic sugar for transports (\tb2)
 infixr 5 _▸_ 

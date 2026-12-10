@@ -17,9 +17,9 @@ open import Rome.NormalTypes.Substitution
 open import Rome.NormalTypes.Properties.Substitution
 open import Rome.NbE.Normalization
 
-open import Rome.Metatheory.NbE.Consistency
-open import Rome.Metatheory.NbE.Soundness
-open import Rome.Metatheory.NbE.Stability
+open import Rome.Metatheory.Consistency
+open import Rome.Metatheory.Soundness
+open import Rome.Metatheory.Stability
 
 open import Rome.Terms.Syntax
 open import Rome.Terms.GVars
@@ -42,7 +42,7 @@ norm-≲ : Evidence ∅ (ρ₁ ≲ ρ₂) →
         ∃[ ys ] Σ[ ωys ∈ True (ordered? ys) ] 
         (ρ₁ ≡ ⦅ xs ⦆ ω × ρ₂ ≡ ⦅ ys ⦆ ωys)
 
-norm-· : Evidence ∅ (ρ₁ ∙ ρ₂ ~ ρ₃) → 
+norm-· : Evidence ∅ (ρ₁ · ρ₂ ~ ρ₃) → 
         ∃[ xs ] Σ[ ω ∈ True (ordered? xs) ] 
         ∃[ ys ] Σ[ ωys ∈ True (ordered? ys) ] 
         ∃[ zs ] Σ[ ωzs ∈ True (ordered? zs) ] 
@@ -84,7 +84,7 @@ norm-· {ρ₁ = ⦅ xs ⦆ ω} {ρ₂ = ⦅ ys ⦆ ωys} {ρ₃ = ⦅ zs ⦆ ω
           {ω₁ : True (ordered? ρ₁)}
           {ω₂ : True (ordered? ρ₂)} 
           {ω₃ : True (ordered? ρ₃)} → 
-         Evidence ∅ (⦅ ρ₁ ⦆ ω₁ ∙ ⦅ ρ₂ ⦆ ω₂ ~ ⦅ ρ₃ ⦆ ω₃) → 
+         Evidence ∅ (⦅ ρ₁ ⦆ ω₁ · ⦅ ρ₂ ⦆ ω₂ ~ ⦅ ρ₃ ⦆ ω₃) → 
          ρ₁ ⊆ ρ₃ × 
          ρ₂ ⊆ ρ₃ × 
          (∀ x → x ∈ ρ₃ → x ∈ ρ₁ or x ∈ ρ₂)

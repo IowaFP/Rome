@@ -6,12 +6,31 @@ open import Rome.Kinds
 open import Rome.Types
 open import Rome.NormalTypes
 open import Rome.NbE 
+
 import Rome.NormalTypes.Syntax as NTypes
 open import Rome.NormalTypes.Properties
+
 open import Rome.Terms
 open import Rome.Terms.GVars
 open import Rome.Semantics.Reduction
 
+open import Rome.Metatheory.Canonicity
+
+
+--------------------------------------------------------------------------------
+-- Getting an applicand out of evidence that (l , φτ) ∈ φ $ xs 
+-- (for use in ana)
+
+getApplicand : {l : Label} 
+               {φ : NormalType Δ (κ₁ `→ κ₂)} 
+               {φτ : NormalType Δ κ₂} 
+               {xs : RowLiteral (NormalType Δ κ₁)} → 
+               (l , φτ) ∈ (map (map₂ (φ ·′_)) xs) → 
+               ∃[ τ ] ((l , τ) ∈ xs × φτ ≡ φ ·′ τ)
+getApplicand {xs = []} ()
+getApplicand {xs = ((l , τ) ∷ xs)} (here refl) = τ , ((here refl) , refl)
+getApplicand {l = l} {φ} {φτ} {xs = (_ ∷ xs)} (there i) with getApplicand {l = l} {φ} {φτ} {xs} i
+... | τ , i' , eq = τ , ((there i') , eq)
 
 --------------------------------------------------------------------------------
 -- Proof of progress (Entailments)
@@ -27,7 +46,7 @@ data EntProgress {π : Pred (NormalType Δ R[ κ ])} (M : Evidence Γ π) : Set 
           --------------------------------------
           EntProgress M
 
-entProgress : ∀ {π : Pred (NormalType (∅ {lzero}) R[ κ ])} (N : Evidence ∅ π) → EntProgress N
+entProgress : ∀ {π : Pred (NormalType ∅ R[ κ ])} (N : Evidence ∅ π) → EntProgress N
 entProgress (n-incl i₁) = Done (n-incl i₁)
 entProgress (n-plus i₁ i₂ i₃ dsj) = Done (n-plus i₁ i₂ i₃ dsj)
 entProgress n@n-refl with norm-≲ n 
@@ -116,7 +135,7 @@ data RecordProgress {xs : RowLiteral (NormalType Δ ★)} (r : Record Γ xs) : S
 -- StatemEvidence of progress for terms and records
        
 progress : ∀ (M : Term ∅ τ) → Progress M
-recordProgress : ∀ {xs : RowLiteral (NormalType (∅ {lzero}) ★)} → 
+recordProgress : ∀ {xs : RowLiteral (NormalType ∅ ★)} → 
                    (M : Record ∅ xs) → RecordProgress M 
 
 --------------------------------------------------------------------------------
@@ -151,12 +170,6 @@ progress (M₁ · M₂) | Done (V-ana ρ φ τ M VM) | Done (V-Σ {τ = φυ} l 
 ... | (υ , i′ , e) = 
   StepsTo _ via  
   δ-ana φ τ υ φυ e M l N V (n-incl (∈→⊆ i′)) i    
-progress (M₁ · M₂) | Done (V-ana₀ ρ t M VM) | Done V with 
-      row-canonicity-∅ ρ
-progress (M₁ · M₂) 
-  | Done (V-ana₀ ρ τ M VM) 
-  | Done (V-Σ {τ = υ} l {M = N} V i) 
-  | xs , ω , refl = StepsTo _ via δ-ana₀ τ υ M l N V i (n-incl (∈→⊆ i))
 progress (Λ M) = Done (V-Λ M)
 progress (M ·[ τ ]) with progress M 
 ... | Done (V-Λ M₁) = StepsTo (M₁ β·[ τ ]) via β-Λ
@@ -191,12 +204,6 @@ progress (syn ρ φ M) with progress M | row-canonicity-∅ ρ
 progress (ana ρ φ τ M) with progress M 
 ... | Done V = Done (V-ana ρ φ τ M V)
 ... | StepsTo M' via M—→M' = StepsTo ana ρ φ τ M' via ξ-Ana ρ φ τ M M' M—→M'
-progress (ana₀ ρ τ M) with progress M 
-... | Done V = Done (V-ana₀ ρ τ M V)
-... | StepsTo M' via M—→M' = StepsTo ana₀ ρ τ M' via ξ-Ana₀ ρ τ M M' M—→M'
-progress (syn₀ ρ M) with progress M | row-canonicity-∅ ρ
-... | Done V | xs , ω , refl = StepsTo _ via (δ-syn₀ xs M)
-... | StepsTo M' via M—→M' | _ = StepsTo syn₀ ρ M' via ξ-Syn₀ ρ M M' M—→M'
 progress (_Σ▹ne_ {l = l} M M₁) = ⊥-elim (noNeutrals l)
 progress (M Σ▹ N) with progress M 
 ... | Done (V-# {l = lab l}) = StepsTo (⟨ l ▹ N ⟩via (here refl)) via δ-Σ▹ N

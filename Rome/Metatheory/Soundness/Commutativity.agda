@@ -476,16 +476,16 @@ idext-row {η₁ = η₁} e (x ∷ ρ)  with ⟦ ρ ⟧ᵣ η₁ | idext-row e �
 
 ↻-subₜ-eval : ∀ {Δ₂ : KEnv} {κ : Kind} 
                 (τ : Type Δ κ) {η₁ η₂ : SemEnv Δ₁ Δ₂} → η₁ ≈ₑ η₂ →
-                (σ : Substitution Δ Δ₁) → 
+                (σ : Substitutionₜ Δ Δ₁) → 
                 ⟦ (sub σ τ) ⟧ₜ η₁ ≈ ⟦ τ ⟧ₜ (λ x → ⟦ (σ x) ⟧ₜ η₂)
 ↻-subₜ-eval-pred : (π : Pred (Type Δ R[ κ ])) 
                    {η₁ η₂ : SemEnv Δ₁ Δ₂} → η₁ ≈ₑ η₂ →
-                   (σ : Substitution Δ Δ₁) → 
+                   (σ : Substitutionₜ Δ Δ₁) → 
                     ⟦ (sub σ π) ⟧ₚ η₁ ≡ ⟦ π ⟧ₚ (λ x → ⟦ (σ x) ⟧ₜ η₂)
 ↻-subₜ-evalRow : {Δ₂ : KEnv} {κ : Kind}
                  (ρ : RowLiteral (Type Δ κ)) 
                  {η₁ η₂ : SemEnv Δ₁ Δ₂} → η₁ ≈ₑ η₂ →
-                 (σ : Substitution Δ Δ₁) → 
+                 (σ : Substitutionₜ Δ Δ₁) → 
                  ⟦ sub σ ρ ⟧ᵣ η₁ ≈ᵣ ⟦ ρ ⟧ᵣ (λ x → ⟦ (σ x) ⟧ₜ η₂)
 
 ↻-subₜ-eval-pred (ρ₁ · ρ₂ ~ ρ₃) e σ rewrite 
