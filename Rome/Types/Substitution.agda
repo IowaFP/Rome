@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 -- 
 module Rome.Types.Substitution where
 

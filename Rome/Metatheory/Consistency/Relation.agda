@@ -1,4 +1,4 @@
--- 
+{-# OPTIONS --safe #-}
 module Rome.Metatheory.Consistency.Relation where
 
 open import Rome.Prelude

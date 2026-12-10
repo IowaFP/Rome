@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.NormalTypes.Properties.Decidability where 
 
 open import Rome.Prelude

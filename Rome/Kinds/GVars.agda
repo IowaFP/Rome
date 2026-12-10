@@ -1,4 +1,4 @@
-
+{-# OPTIONS --safe #-}
 module Rome.Kinds.GVars where
 
 open import Rome.Prelude

@@ -1,5 +1,4 @@
---------------------------------------------------------------------------------
--- Type-check All modules
+{-# OPTIONS --safe #-}
 
 module Rome.All where 
 

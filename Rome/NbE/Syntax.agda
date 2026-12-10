@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.NbE.Syntax where
 
 open import Data.Product using (_×_ ; _,_)

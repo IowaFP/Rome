@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.NormalTypes.Renaming where
 
 open import Rome.Prelude

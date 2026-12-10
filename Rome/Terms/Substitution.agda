@@ -1,4 +1,4 @@
-{-# OPTIONS --allow-unsolved-metas #-}
+{-# OPTIONS --safe #-}
 module Rome.Terms.Substitution where
 
 open import Rome.Prelude hiding ([_]) 

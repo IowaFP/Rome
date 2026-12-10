@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 -- 
 module Rome.Types.Properties.Equivalence where
 

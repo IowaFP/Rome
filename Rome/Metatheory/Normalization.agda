@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Metatheory.Normalization where
 
 open import Rome.Prelude

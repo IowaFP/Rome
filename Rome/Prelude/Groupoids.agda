@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Prelude.Groupoids where
 
 open import Rome.Prelude.Base 

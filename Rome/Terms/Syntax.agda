@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Terms.Syntax where
 
 open import Rome.Prelude

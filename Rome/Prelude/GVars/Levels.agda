@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Prelude.GVars.Levels where 
 
 open import Agda.Primitive public

@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Semantics.Reduction where
 
 open import Rome.Prelude

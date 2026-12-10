@@ -1,5 +1,4 @@
--- #TODO[Add safe flag back once holes are filled]
--- {-# OPTIONS --safe #-}
+{-# OPTIONS --safe #-}
 
 module Rome.Terms.Entailment where
 

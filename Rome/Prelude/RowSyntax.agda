@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 -- {-# OPTIONS --safe #-}
 module Rome.Prelude.RowSyntax where
 

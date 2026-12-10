@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Types.Properties where 
 
 open import Rome.Types.Properties.Equivalence public

@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Types.Derivable where
 
 open import Rome.Prelude

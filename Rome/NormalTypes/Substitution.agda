@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.NormalTypes.Substitution where
 
 open import Rome.Prelude

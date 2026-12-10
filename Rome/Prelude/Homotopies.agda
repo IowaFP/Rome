@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Prelude.Homotopies where
 
 open import Rome.Prelude.Base

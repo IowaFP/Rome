@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.NormalTypes where
 
 open import Rome.NormalTypes.Syntax public 

@@ -1,4 +1,4 @@
-
+{-# OPTIONS --safe #-}
 module Rome.Kinds.Syntax where
 
 open import Rome.Prelude

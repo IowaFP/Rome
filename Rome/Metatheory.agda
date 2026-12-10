@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Metatheory where 
 
 open import Rome.Metatheory.Canonicity public

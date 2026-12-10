@@ -1,4 +1,4 @@
--- 
+{-# OPTIONS --safe #-}
 module Rome.Metatheory.Completeness where
 
 open import Rome.Prelude

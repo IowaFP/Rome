@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Prelude.Containment where
 
 open import Rome.Prelude.Base

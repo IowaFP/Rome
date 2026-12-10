@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Metatheory.Decidability where 
 
 open import Rome.Prelude

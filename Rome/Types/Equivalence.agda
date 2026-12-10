@@ -1,3 +1,4 @@
+{-# OPTIONS --safe #-}
 module Rome.Types.Equivalence where
 
 open import Rome.Prelude
