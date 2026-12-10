@@ -17,7 +17,7 @@ Rome should compile on slightly older/newer versions. At the time of writing, Ag
 
 # Technical Overview
 
-This document serves to guide the reader through the Rome development. If you wish to quick-check that every file in this development compiles, you may compile the following "All" file:
+This document serves to guide the reader through the Rome development. You may quickly verify every file in this development compiles by importing (or compiling separately) the following module:
 
 ```agda
 open import Rome.All public
