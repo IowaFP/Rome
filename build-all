@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+
+cd Rome/
+
+RULE_80="--------------------------------------------------------------------------------"
+RULE_40="----------------------------------------"
+OUTPUT="All.agda"
+
+{
+  printf "%s\n" "$RULE_80"
+  printf -- "-- Type-check All modules\n\n"
+  printf "module Rome.All where \n"
+
+  # Find all directories, sorted lexicographically (LC_ALL=C ensures '.' comes first)
+  LC_ALL=C find . -type d | LC_ALL=C sort | while IFS= read -r dir; do
+    # Find direct .agda files in this directory, excluding All.agda and README.agda
+    mapfile -t files < <(
+      LC_ALL=C find "$dir" -maxdepth 1 -type f -name "*.agda" \
+        ! -name "All.agda" ! -name "README.agda" | LC_ALL=C sort
+    )
+
+    # Check if README.agda exists in the root directory so it can be placed last
+    has_readme=0
+    if [[ "$dir" == "." && -f "./README.agda" ]]; then
+      has_readme=1
+    fi
+
+    # Skip directories with no .agda files
+    if [[ ${#files[@]} -eq 0 && $has_readme -eq 0 ]]; then
+      continue
+    fi
+
+    printf "\n"
+
+    # Calculate directory depth to pick 80-char vs 40-char divider
+    if [[ "$dir" == "." ]]; then
+      printf "%s\n" "$RULE_80"
+      printf -- "-- ./\n\n"
+      prefix="Rome"
+    else
+      clean_dir="${dir#./}"
+      # Count slashes to distinguish top-level (0 slashes -> 80) from nested (>=1 -> 40)
+      slashes="${clean_dir//[^\/]/}"
+      if [[ ${#slashes} -eq 0 ]]; then
+        printf "%s\n" "$RULE_80"
+      else
+        printf "%s\n" "$RULE_40"
+      fi
+      printf -- "-- %s:\n\n" "$dir"
+      prefix="Rome.${clean_dir//\//.}"
+    fi
+
+    # Print imports for regular modules
+    for file in "${files[@]}"; do
+      base="$(basename "$file" .agda)"
+      # Match the non-public exception for NormalTypes/Properties
+      if [[ "$dir" == "./NormalTypes/Properties" ]]; then
+        printf "open import %s.%s\n" "$prefix" "$base"
+      else
+        printf "open import %s.%s public\n" "$prefix" "$base"
+      fi
+    done
+
+    # Append Rome.README at the end of the root section
+    if [[ $has_readme -eq 1 ]]; then
+      printf "open import Rome.README public\n"
+    fi
+  done
+} > "$OUTPUT"
