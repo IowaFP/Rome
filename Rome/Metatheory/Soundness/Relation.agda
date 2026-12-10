@@ -157,6 +157,10 @@ trans-≈ {κ = R[ κ ]} {φ₁ $ n₁} {φ₂ $ n₂} {φ₃ $ n₃}
   ((refl , Unif-φ₁ , Unif-φ₂ , Ext₁) , (refl , refl)) 
   ((refl , _ , Unif-φ₃ , Ext₂) , (refl , refl)) = (refl , Unif-φ₁ , Unif-φ₃ , (λ r v → trans-≈ (Ext₁ r v) (Ext₂ r v))) , (refl , refl) 
 
+_≈⁻¹ = sym-≈
+infixr 6 _○≈_
+_○≈_ = trans-≈ 
+
 trans-≈ᵣ {τ₁ = (n , P)} {τ₂ = (m , Q)} {τ₃ = (j , K)} (refl , rel₁) (refl , rel₂) = refl , (λ { i → trans (rel₁ i .fst) (rel₂ i .fst)  , trans-≈ (rel₁ i .snd) (rel₂ i .snd) })
 
 --------------------------------------------------------------------------------

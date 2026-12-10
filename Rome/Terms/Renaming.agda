@@ -36,7 +36,7 @@ open import Rome.Metatheory.Stability
 private
   variable
     Γ Γ₁ Γ₂ Γ₃ : Env Δ
-    ρ : Renamingₜ Δ₁ Δ₂
+    r : Renamingₜ Δ₁ Δ₂
     τ τ₁ τ₂ : NormalType Δ κ
     
 --------------------------------------------------------------------------------
@@ -80,34 +80,34 @@ renPred {r = r} R = renPredₜNF r
 --------------------------------------------------------------------------------
 -- Lifting of renamings
 
-lift : Renaming Γ₁ Γ₂ ρ → {τ : NormalType Δ₁ ★} → Renaming (Γ₁ , τ) (Γ₂ , renₜNF ρ τ) ρ
+lift : Renaming Γ₁ Γ₂ r → {τ : NormalType Δ₁ ★} → Renaming (Γ₁ , τ) (Γ₂ , renₜNF r τ) r
 lift (r , p) .terms Z = Z
 lift (r , p) .terms (S x) = S (r x)
 lift (r , p) .entailments (T x) = T (p x)
 
-liftPVar : Renaming Γ₁ Γ₂ ρ → {π : Pred (NormalType Δ R[ κ ])} → Renaming (Γ₁ ,,, π) (Γ₂ ,,, renPredₜNF ρ π) ρ
+liftPVar : Renaming Γ₁ Γ₂ r → {π : Pred (NormalType Δ R[ κ ])} → Renaming (Γ₁ ,,, π) (Γ₂ ,,, renPredₜNF r π) r
 liftPVar (r , p) .terms (P x) = P (r x)
 liftPVar (r , p) .entailments Z = Z
 liftPVar (r , p) .entailments (S x) = S (p x)
 
-liftTVar : Renaming Γ₁ Γ₂ ρ → Renaming (Γ₁ ,, κ) (Γ₂ ,, κ) (liftₜ ρ)
-liftTVar {ρ = ρ} (r , p) .terms (K {τ = τ} x) =  convVar (sym (↻-weakenₜNF-liftₜ-renₜNF ρ τ)) (K (r x))   -- K (r x) 
-liftTVar {ρ = ρ} (r , p) .entailments (K {π = π} x) = convPVar (sym (↻-weakenPredₜNF-liftₜ-renPredₜNF ρ π)) (K (p x))    -- K (p x) 
+liftTVar : Renaming Γ₁ Γ₂ r → Renaming (Γ₁ ,, κ) (Γ₂ ,, κ) (liftₜ r)
+liftTVar {r = r} (t , p) .terms (K {τ = τ} x) =  convVar (sym (↻-weakenₜNF-liftₜ-renₜNF r τ)) (K (t x))  
+liftTVar {r = r} (t , p) .entailments (K {π = π} x) = convPVar (sym (↻-weakenPredₜNF-liftₜ-renPredₜNF r π)) (K (p x))   
 
 --------------------------------------------------------------------------------
 -- Renaming terms
 
-rename : ∀ {τ : NormalType Δ₁ ★} (Ρ : Renaming Γ₁ Γ₂ ρ) → 
+rename : ∀ {τ : NormalType Δ₁ ★} (Ρ : Renaming Γ₁ Γ₂ r) → 
       Term Γ₁ τ →
-      Term Γ₂ (renₜNF ρ τ)
+      Term Γ₂ (renₜNF r τ)
 
-renEvidence : ∀ {π : Pred (NormalType Δ R[ κ ])} (Ρ : Renaming Γ₁ Γ₂ ρ) → 
+renEvidence : ∀ {π : Pred (NormalType Δ R[ κ ])} (Ρ : Renaming Γ₁ Γ₂ r) → 
       Evidence Γ₁ π →
-      Evidence Γ₂ (renPredₜNF ρ π)
+      Evidence Γ₂ (renPredₜNF r π)
 renRecord : ∀ {xs : RowLiteral (NormalType Δ ★)}
-            (Ρ : Renaming Γ₁ Γ₂ ρ) → 
+            (Ρ : Renaming Γ₁ Γ₂ r) → 
             Record Γ₁ xs →
-            Record Γ₂ (renRowₜNF ρ xs)
+            Record Γ₂ (renRowₜNF r xs)
 
 --------------------------------------------------------------------------------
 -- Renaming definitions
@@ -116,7 +116,7 @@ rename (r , p) (` x) = ` (r x)
 rename R (`λ M) = `λ (rename (lift R) M)
 rename R (M · N) = (rename R M) · (rename R N)
 rename R (Λ M) = Λ (rename (liftTVar R) M)
-rename {ρ = ρ} R (_·[_] {τ₂ = τ₂} M τ₁) = cast (sym (↻-renₜNF-β ρ τ₂ τ₁)) (rename R M ·[ renₜNF ρ τ₁ ])
+rename {r = r} R (_·[_] {τ₂ = τ₂} M τ₁) = cast (sym (↻-renₜNF-β r τ₂ τ₁)) (rename R M ·[ renₜNF r τ₁ ])
 rename R (# l) = # (renType R l)
 rename R (l Π▹ M) = (rename R l) Π▹ (rename R M)
 rename R (l Π▹ne M) = (rename R l) Π▹ne (rename R M)
@@ -128,18 +128,18 @@ rename R (M Σ/ne l) = rename R M Σ/ne rename R l
 rename R (M Σ/ l) = rename R M Σ/ rename R l
 rename R (`ƛ τ) = `ƛ (rename (liftPVar R) τ)
 rename R (τ ·⟨ e ⟩) = rename R τ ·⟨ renEvidence R e ⟩
-rename {ρ = ρ} R (prj m e) = prj (rename R m) (renEvidence R e)
-rename {ρ = ρ} R (inj m e) = inj (rename R m) (renEvidence R e)
-rename {ρ = ρ} R ((M ⊹ N) e) = ((rename R M) ⊹ (rename R N)) (renEvidence R e)
-rename {ρ = ρ} R ((M ▿ N) e) = ((rename R M) ▿ (rename R N)) (renEvidence R e)
-rename {ρ = r} R (syn ρ φ M) = 
+rename {r = r} R (prj m e) = prj (rename R m) (renEvidence R e)
+rename {r = r} R (inj m e) = inj (rename R m) (renEvidence R e)
+rename {r = r} R ((M ⊹ N) e) = ((rename R M) ⊹ (rename R N)) (renEvidence R e)
+rename {r = r} R ((M ▿ N) e) = ((rename R M) ▿ (rename R N)) (renEvidence R e)
+rename {r = r} R (syn ρ φ M) = 
   cast 
     (ap Π (↻-ren-⇓-$ r φ ρ)) 
   (syn
     (renₜNF r ρ)
     (renₜNF r φ)  
     (cast (renₜNF-SynNF φ ρ r) (rename R M))) 
-rename {Γ₂ = Γ₂} {ρ = r} R (ana ρ φ τ M) = 
+rename {Γ₂ = Γ₂} {r = r} R (ana ρ φ τ M) = 
   cast 
     (ap₂ _`→_ 
       (ap Σ (↻-ren-⇓-$ r φ ρ)) 
@@ -150,16 +150,16 @@ rename {Γ₂ = Γ₂} {ρ = r} R (ana ρ φ τ M) =
     (renₜNF r τ) 
     (cast (renₜNF-AnaNF φ ρ τ r) (rename R M))) 
 rename R ⟨ xs ⟩ = ⟨ renRecord R xs ⟩ 
-rename {ρ = r} R (⟨ l ▹ M ⟩via i) = ⟨ l ▹ (rename R M) ⟩via ∈-renₜNF r i 
+rename {r = r} R (⟨ l ▹ M ⟩via i) = ⟨ l ▹ (rename R M) ⟩via ∈-renₜNF r i 
 rename R (cast pf M) = cast (ap (renₜNF _) pf) (rename R M) 
 
-renRecord {ρ = r} R ∅ = ∅
-renRecord {ρ = r} R (_▹_⨾_ l M xs) = _▹_⨾_ l (rename R M) (renRecord R xs)
+renRecord {r = r} R ∅ = ∅
+renRecord {r = r} R (_▹_⨾_ l M xs) = _▹_⨾_ l (rename R M) (renRecord R xs) 
 
-renEvidence {ρ = ρ} {π} (r , p) (n-var x) = n-var (p x)
-renEvidence {ρ = φ} {π} R (n-incl {xs = xs} {ys} i) = 
+renEvidence {π} (_ , p) (n-var x) = n-var (p x)
+renEvidence {r = φ} {π} R (n-incl {xs = xs} {ys} i) = 
   n-incl (⊆-cong _ _ (renRowₜNF-isMap φ) i )
-renEvidence {ρ = φ} {π} R (n-plus {xs = xs} {ys} {zs} i₁ i₂ i₃ dsj) = 
+renEvidence {r = φ} {π} R (n-plus {xs = xs} {ys} {zs} i₁ i₂ i₃ dsj) = 
   n-plus 
     (⊆-cong _ _ (renRowₜNF-isMap φ) i₁) 
     (⊆-cong _ _ (renRowₜNF-isMap φ) i₂)
@@ -171,28 +171,28 @@ renEvidence R (n-plusL≲ e) = n-plusL≲ (renEvidence R e)
 renEvidence R (n-plusR≲ e) = n-plusR≲ (renEvidence R e)
 renEvidence R n-emptyR = n-emptyR
 renEvidence R n-emptyL = n-emptyL
-renEvidence {Γ₂ = Γ₂} {ρ = ρ} R (n-map≲ {ρ₁ = ρ₁} {ρ₂} {F} e eq-ρ₁ eq-ρ₂) 
+renEvidence {Γ₂ = Γ₂} {r = r} R (n-map≲ {ρ₁ = ρ₁} {ρ₂} {F} e eq-ρ₁ eq-ρ₂) 
   rewrite 
     eq-ρ₁ 
   | eq-ρ₂
   = n-map≲ 
-    {F = renₜNF ρ F} 
+    {F = renₜNF r F} 
     (renEvidence R e) 
-    (sym (↻-ren-⇓-$ ρ F ρ₁))
-    (sym (↻-ren-⇓-$ ρ F ρ₂))
-renEvidence {ρ = ρ} R (n-map· {ρ₁ = ρ₁} {ρ₂} {ρ₃} {F} e eq-ρ₁ eq-ρ₂ eq-ρ₃)
+    (sym (↻-ren-⇓-$ r F ρ₁))
+    (sym (↻-ren-⇓-$ r F ρ₂))
+renEvidence {r = r} R (n-map· {ρ₁ = ρ₁} {ρ₂} {ρ₃} {F} e eq-ρ₁ eq-ρ₂ eq-ρ₃)
   rewrite 
     eq-ρ₁ 
   | eq-ρ₂
   | eq-ρ₃
   = n-map· 
-    {F = renₜNF ρ F} 
+    {F = renₜNF r F} 
     (renEvidence R e) 
-    (sym (↻-ren-⇓-$ ρ F ρ₁))
-    (sym (↻-ren-⇓-$ ρ F ρ₂)) 
-    (sym (↻-ren-⇓-$ ρ F ρ₃)) 
-renEvidence {ρ = ρ} R (n-complR-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) = n-complR-inert (renEvidence R e)
-renEvidence {ρ = r} R (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs = ωzs} e) = 
+    (sym (↻-ren-⇓-$ r F ρ₁))
+    (sym (↻-ren-⇓-$ r F ρ₂)) 
+    (sym (↻-ren-⇓-$ r F ρ₃)) 
+renEvidence {r = r} R (n-complR-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) = n-complR-inert (renEvidence R e)
+renEvidence {r = r} R (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs = ωzs} e) = 
   convEnt 
   (ap₃ _·_~_ refl 
     (cong-⦅_⦆nf
@@ -201,8 +201,8 @@ renEvidence {ρ = r} R (n-complR {xs = xs} {ys} {ωxs = ωxs} {ωys} {ωzs = ωz
     refl) 
   (n-complR (renEvidence R e))
 
-renEvidence {ρ = ρ} R (n-complL-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) = n-complL-inert (renEvidence R e)
-renEvidence {ρ = r} R (n-complL {xs = xs} {ys} {ωys = ωys} {ωzs = ωzs} e) = 
+renEvidence {r = r} R (n-complL-inert {ρ₂ = ρ₂} {ρ₁} {nsr} e) = n-complL-inert (renEvidence R e)
+renEvidence {r = r} R (n-complL {xs = xs} {ys} {ωys = ωys} {ωzs = ωzs} e) = 
   convEnt 
   (ap₃ _·_~_ 
     (cong-⦅_⦆nf
@@ -211,7 +211,7 @@ renEvidence {ρ = r} R (n-complL {xs = xs} {ys} {ωys = ωys} {ωzs = ωzs} e) =
     refl
     refl) 
   (n-complL (renEvidence R e))
-renEvidence {ρ = ρ} R (cast e v) = cast (ap (renPredₜNF ρ) e) (renEvidence R v) 
+renEvidence {r = r} R (cast e v) = cast (ap (renPredₜNF r) e) (renEvidence R v) 
 
 --------------------------------------------------------------------------------
 -- Weakening is a special case of renaming (but we must convert types)
@@ -229,7 +229,6 @@ weakenTermByPred : ∀ {τ : NormalType Δ ★} {π : Pred (NormalType Δ R[ κ 
 weakenTermByPred {Γ = Γ} {τ = τ} {π} = 
     conv (renₜNF-id _)
   ∘ rename (convVar (sym (renₜNF-id _)) ∘ P , convPVar (sym (renₜNF-id-pred _)) ∘ S)
--- rename {ρ = id} (P , S)
 
 --------------------------------------------------------------------------------
 -- Weakening of an entailment

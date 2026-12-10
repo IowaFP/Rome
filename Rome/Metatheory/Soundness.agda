@@ -320,25 +320,29 @@ soundness-row {ρ₁ = ρ₁} {ρ₂} eq with
 ... | n , P | m , Q | j , K | (refl , d) | (refl , rel₁) | (refl , rel₂) | (refl , rel₃) =
   trans 
     (↻-ren-reifyRow {Δ₁ = Δ₁} P P r (λ { i → refl , d i .snd })   ) 
-    (reify-≈ᵣ (λ i → map₂ (renSem r) (P i)) K (λ { i → (trans (rel₂ i .fst) (trans (rel₃ i .fst) (sym (rel₁ i .fst)))) , (trans-≈ (rel₂ i .snd) (trans-≈ (rel₃ i .snd) (sym-≈ (rel₁ i .snd)))) }))
+    (reify-≈ᵣ 
+      (λ i → map₂ (renSem r) (P i)) K 
+      (λ { i → 
+           (rel₂ i .fst ○ rel₃ i .fst ○ (rel₁ i .fst ⁻¹)) , 
+           (rel₂ i .snd ○≈ rel₃ i .snd ○≈ (rel₁ i .snd ≈⁻¹)) }))
 
 --------------------------------------------------------------------------------
 -- Lemma stating that evaluation forces ⇑ and ren to commute over $.
 
-↻-ren-⇓-$ : ∀ (ρ : Renamingₜ Δ₁ Δ₂) → 
+↻-ren-⇓-$ : ∀ (r : Renamingₜ Δ₁ Δ₂) → 
           (F : NormalType Δ₁ (κ₁ `→ κ₂))
           (ρ₁ : NormalType Δ₁ R[ κ₁ ]) → 
-          ⇓ₜ (⇑ (ren ρ F) $ ⇑ (ren ρ ρ₁)) ≡  ren ρ (⇓ₜ (⇑ F $ ⇑ ρ₁))
-↻-ren-⇓-$ {Δ₁ = Δ₁} ρ F ρ₁ rewrite 
-    (↻-ren-⇑ ρ ρ₁) 
-  | (↻-ren-⇑ ρ F) = 
+          ⇓ (⇑ (ren r F) $ ⇑ (ren r ρ₁)) ≡  ren r (⇓ (⇑ F $ ⇑ ρ₁))
+↻-ren-⇓-$ {Δ₁ = Δ₁} r F ρ₁ rewrite 
+    (↻-ren-⇑ r ρ₁) 
+  | (↻-ren-⇑ r F) = 
       (trans 
         (reify-≈ 
-          (trans-≈ (↻-renₜ-eval ρ (⇑ F $ ⇑ ρ₁) idEnv-≈) 
+          (trans-≈ (↻-renₜ-eval r (⇑ F $ ⇑ ρ₁) idEnv-≈) 
           (trans-≈ 
-            (idext (sym-≈ ∘ ↻-ren-reflect ρ ∘ `) (⇑ F $ ⇑ ρ₁)) 
-            (sym-≈ (↻-renSem-eval ρ (⇑ F $ ⇑ ρ₁) idEnv-≈))))) 
-        (sym (↻-ren-reify {Δ₁ = Δ₁} ρ 
+            (idext (sym-≈ ∘ ↻-ren-reflect r ∘ `) (⇑ F $ ⇑ ρ₁)) 
+            (sym-≈ (↻-renSem-eval r (⇑ F $ ⇑ ρ₁) idEnv-≈))))) 
+        (sym (↻-ren-reify {Δ₁ = Δ₁} r 
           {V₁ = (↑ F ⟨$⟩ ↑ ρ₁)} 
           {V₂ = (↑ F ⟨$⟩ ↑ ρ₁)} 
           (fund-≈ 
