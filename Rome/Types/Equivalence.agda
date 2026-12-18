@@ -136,7 +136,7 @@ data _≡ₜ_ where
         -------------
         (# τ) ≡ₜ (# υ)
     
-    eq-⦅⦆ : 
+    eq-ξ-⦅⦆ : 
         ∀ {ρ₁ ρ₂ : RowLiteral (Type Δ κ)} {ω₁ : True (ordered? ρ₁)} 
           {ω₂ : True (ordered? ρ₂)} → 
   
@@ -144,13 +144,13 @@ data _≡ₜ_ where
         -------------------------------------------
         ⦅ ρ₁ ⦆ ω₁ ≡ₜ ⦅ ρ₂ ⦆ ω₂
 
-    eq-▹ : ∀ {l₁ l₂ : Type Δ L} {τ₁ τ₂ : Type Δ κ} → 
+    eq-ξ-▹ : ∀ {l₁ l₂ : Type Δ L} {τ₁ τ₂ : Type Δ κ} → 
          
            l₁ ≡ₜ l₂   →    τ₁ ≡ₜ τ₂ → 
            ------------------------------------
            (l₁ ▹ τ₁) ≡ₜ (l₂ ▹ τ₂)
 
-    eq-∖ : ∀ {ρ₂ ρ₁ υ₂ υ₁ : Type Δ R[ κ ]} → 
+    eq-ξ-∖ : ∀ {ρ₂ ρ₁ υ₂ υ₁ : Type Δ R[ κ ]} → 
          
            ρ₂ ≡ₜ υ₂   →    ρ₁ ≡ₜ υ₁ → 
            ------------------------------------
@@ -174,7 +174,7 @@ data _≡ₜ_ where
         ----------------------------
         ((`λ τ₁) · τ₂) ≡ₜ (τ₁ βₜ[ τ₂ ])
 
-    eq-▹-⦅⦆ : 
+    eq-ξ-▹-⦅⦆ : 
 
         l ≡ₜ lab ℓ → 
         -------------------------------------------
@@ -226,13 +226,13 @@ data _≡ₜ_ where
         ----------------------------
         (Σ {notLabel = nl} · ρ) · τ ≡ₜ Σ {notLabel = nl} · (ρ ?? τ)
 
-    eq-compl : ∀ {xs ys : RowLiteral (Type Δ κ)} 
-                 {oxs : True (ordered? xs)} 
-                 {oys : True (ordered? ys)} 
-                 {ozs : True (ordered? (xs ∖s ys))} → 
+    eq-∖ : ∀ {xs ys : RowLiteral (Type Δ κ)} 
+                 {ωxs : True (ordered? xs)} 
+                 {ωys : True (ordered? ys)} 
+                 {ωzs : True (ordered? (xs ∖s ys))} → 
 
                  --------------------------------------------
-                 (⦅ xs ⦆ oxs) ∖ (⦅ ys ⦆ oys) ≡ₜ ⦅ (xs ∖s ys) ⦆ ozs
+                 (⦅ xs ⦆ ωxs) ∖ (⦅ ys ⦆ ωys) ≡ₜ ⦅ (xs ∖s ys) ⦆ ωzs
 
 -- -------------------------------------------------------------------------------
 -- -- Lifting propositional equality to type equivalence

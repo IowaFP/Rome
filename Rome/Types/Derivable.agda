@@ -98,7 +98,7 @@ eq-Πλ {κ₁ = κ₁} {κ₂} l τ nl =
       · subₜ (extendₜ ` (` Z)) 
             (renₜ S (renₜ S (`λ τ)))))) 
     ≡ₜ⟨ (eq-ξ-λ ∘ eq-ξ-· eq-refl) 
-        (eq-▹ (inst (subₜ-weaken (weakenₜ l) (` Z))) eq-β) ⟩ 
+        (eq-ξ-▹ (inst (subₜ-weaken (weakenₜ l) (` Z))) eq-β) ⟩ 
   `λ
     (Π ·
     (weakenₜ l ▹
@@ -106,12 +106,12 @@ eq-Πλ {κ₁ = κ₁} {κ₂} l τ nl =
       (subₜ (liftsₜ (liftsₜ (extendₜ ` (weakenₜ (l ▹ `λ τ)))))
         (` Z · ` (S Z)))
       βₜ[ subₜ (extendₜ ` (` Z)) (renₜ S (renₜ S (`λ τ))) ]))) 
-    ≡ₜ⟨ (eq-ξ-λ {κ₂ = κ₂} ∘ (eq-ξ-· {τ₁ = Π {notLabel = nl}} eq-refl) ∘ (eq-▹ eq-refl)) eq-β ⟩
+    ≡ₜ⟨ (eq-ξ-λ {κ₂ = κ₂} ∘ (eq-ξ-· {τ₁ = Π {notLabel = nl}} eq-refl) ∘ (eq-ξ-▹ eq-refl)) eq-β ⟩
   `λ
       (Π ·
         (weakenₜ l ▹
         (subₜ (liftsₜ (extendₜ ` (` Z)))
           (renₜ (liftₜ S) (renₜ (liftₜ S) τ))
           βₜ[ ` Z ])))
-    ≡ₜ⟨ eq-ξ-λ (eq-ξ-· eq-refl (eq-▹ eq-refl (inst (subₜ-weaken-over-lift² τ)))) ⟩ 
+    ≡ₜ⟨ eq-ξ-λ (eq-ξ-· eq-refl (eq-ξ-▹ eq-refl (inst (subₜ-weaken-over-lift² τ)))) ⟩ 
   `λ (Π · (weakenₜ l ▹ τ)) ∎

@@ -138,7 +138,7 @@ reify-⟦⟧≈ {κ = κ₁ `→ κ₂} {τ} {F} e =
             eq-refl))
 
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {row (zero , P) _} (eq , I) = eq
-reify-⟦⟧≈ {κ = R[ κ ]} {τ} {row (suc n , P) _} (eq , I) = eq-trans eq (eq-⦅⦆ (eq-cons refl eq-refl (instᵣ refl)))
+reify-⟦⟧≈ {κ = R[ κ ]} {τ} {row (suc n , P) _} (eq , I) = eq-trans eq (eq-ξ-⦅⦆ (eq-cons refl eq-refl (instᵣ refl)))
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {l ▹ V} eq = fst eq
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {V₂ ∖ V₁} eq = eq .fst
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {φ $ ρ} (f , eq , rel) = 
@@ -248,20 +248,20 @@ ren-⟦⟧≈ᵣ' : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
           ((reify-⟦⟧≈ (rel₁ (S ∘ r) (eq-sym (η-norm-≡ₜ (` Z))))))))) 
       (inst (sym (↻-ren-⇑ₙₑ r N)))))
 ↻-ren-⇑-reify r (x₁ ▹ x₂) rel = 
-  eq-▹ 
+  eq-ξ-▹ 
     (inst (sym (↻-ren-⇑ₙₑ r x₁))) 
     (reify-⟦⟧≈ (ren-⟦⟧≈ r (rel .snd)))
-↻-ren-⇑-reify r (row (n , P) x₁) rel = eq-⦅⦆ (reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' r n P (rel .snd)))
+↻-ren-⇑-reify r (row (n , P) x₁) rel = eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' r n P (rel .snd)))
 ↻-ren-⇑-reify r ((V₂ ∖ V₁) {nr}) (eq , rel₂ , rel₁) = ↻-ren-⇑-reify-∖ r V₂ V₁ rel₂ rel₁ nr                 
 
-↻-ren-⇑-reify-∖ r (l ▹ τ) V₂ rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify r (l ▹ τ) rel₂) (↻-ren-⇑-reify r V₂ rel₁)
-↻-ren-⇑-reify-∖ r ρ₂@(row ρ x₁) ρ₁@(φ $ x₂) rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify r ρ₂ rel₂) (↻-ren-⇑-reify r ρ₁ rel₁)
-↻-ren-⇑-reify-∖ r ρ₂@(row ρ x₁) ρ₁@(x₂ ▹ x₃) rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify r ρ₂ rel₂) (↻-ren-⇑-reify r ρ₁ rel₁)
+↻-ren-⇑-reify-∖ r (l ▹ τ) V₂ rel₂ rel₁ ev = eq-ξ-∖ (↻-ren-⇑-reify r (l ▹ τ) rel₂) (↻-ren-⇑-reify r V₂ rel₁)
+↻-ren-⇑-reify-∖ r ρ₂@(row ρ x₁) ρ₁@(φ $ x₂) rel₂ rel₁ ev = eq-ξ-∖ (↻-ren-⇑-reify r ρ₂ rel₂) (↻-ren-⇑-reify r ρ₁ rel₁)
+↻-ren-⇑-reify-∖ r ρ₂@(row ρ x₁) ρ₁@(x₂ ▹ x₃) rel₂ rel₁ ev = eq-ξ-∖ (↻-ren-⇑-reify r ρ₂ rel₂) (↻-ren-⇑-reify r ρ₁ rel₁)
 ↻-ren-⇑-reify-∖ r (row ρ x₁) (row ρ₁ x₂) rel₂ rel₁ (left ())
 ↻-ren-⇑-reify-∖ r (row ρ x₁) (row ρ₁ x₂) rel₂ rel₁ (right ())
-↻-ren-⇑-reify-∖ r ρ₂@(row ρ x₁) ρ₁@(V₂ ∖ V₃) rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify r ρ₂ rel₂) (↻-ren-⇑-reify r ρ₁ rel₁)
-↻-ren-⇑-reify-∖ r ((ρ₂ ∖ ρ₁) {nr}) V₂ rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify-∖ r ρ₂ ρ₁ (rel₂ .snd .fst) (rel₂ .snd .snd) nr) (↻-ren-⇑-reify r V₂ rel₁)
-↻-ren-⇑-reify-∖ r (φ $ n) V₂ rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify r (φ $ n) rel₂) (↻-ren-⇑-reify r V₂ rel₁)
+↻-ren-⇑-reify-∖ r ρ₂@(row ρ x₁) ρ₁@(V₂ ∖ V₃) rel₂ rel₁ ev = eq-ξ-∖ (↻-ren-⇑-reify r ρ₂ rel₂) (↻-ren-⇑-reify r ρ₁ rel₁)
+↻-ren-⇑-reify-∖ r ((ρ₂ ∖ ρ₁) {nr}) V₂ rel₂ rel₁ ev = eq-ξ-∖ (↻-ren-⇑-reify-∖ r ρ₂ ρ₁ (rel₂ .snd .fst) (rel₂ .snd .snd) nr) (↻-ren-⇑-reify r V₂ rel₁)
+↻-ren-⇑-reify-∖ r (φ $ n) V₂ rel₂ rel₁ ev = eq-ξ-∖ (↻-ren-⇑-reify r (φ $ n) rel₂) (↻-ren-⇑-reify r V₂ rel₁)
 
 ren-⟦⟧≈ᵣ' ρ zero P rel = tt
 ren-⟦⟧≈ᵣ' ρ (suc n) P (rel-fzero , rel-fsuc) = (refl , (ren-⟦⟧≈ ρ (rel-fzero .snd))) , ren-⟦⟧≈ᵣ' ρ n  (P ∘ fsuc) rel-fsuc 
@@ -278,12 +278,12 @@ ren-⟦⟧≈ {κ = R[ κ ]} ρ {v} {φ $ n} (f , eq , rel-v) =
 ren-⟦⟧≈ {κ = R[ κ ]} ρ {v} {row (n , P) _} (eq , rel) = 
   eq-trans 
     (renₜ-≡ₜ ρ eq) 
-    (eq-⦅⦆ ( reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' ρ n P rel))) , 
+    (eq-ξ-⦅⦆ ( reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' ρ n P rel))) , 
   ren-⟦⟧≈ᵣ ρ n P rel
 ren-⟦⟧≈ {κ = R[ κ ]} r {v} {l ▹ V} (eq , rel) = 
   eq-trans 
     (renₜ-≡ₜ r eq) 
-    (eq-▹ 
+    (eq-ξ-▹ 
       (inst (sym (↻-ren-⇑ₙₑ r l))) 
       (reify-⟦⟧≈ (ren-⟦⟧≈ r rel))) , refl-⟦⟧≈  (ren-⟦⟧≈ r rel)
 ren-⟦⟧≈ {κ = R[ κ ]} r {v} {(V₂ ∖ V₁) {nr}} (eq , rel₂ , rel₁) = 

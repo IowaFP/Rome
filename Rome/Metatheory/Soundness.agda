@@ -171,7 +171,7 @@ fund-≈ {η₁ = η₁} {η₂ = η₂} e (eq-β {τ₁ = τ₁} {τ₂}) =
                 ((↻-subₜ-eval τ₁ (sym-≈ ∘ e) (extendₜ ` τ₂))) 
                 (idext (λ { Z → idext (refl-≈ˡ ∘ e) τ₂
                           ; (S x) → (refl-≈ˡ ∘ e) x }) τ₁)))
-fund-≈ {η₁ = η₁} {η₂} e (eq-▹ {l₁ = l₁} {l₂} eq-l eq-τ) with ⟦ l₁ ⟧ₜ η₁ | ⟦ l₂ ⟧ₜ η₂ | fund-≈ e eq-l 
+fund-≈ {η₁ = η₁} {η₂} e (eq-ξ-▹ {l₁ = l₁} {l₂} eq-l eq-τ) with ⟦ l₁ ⟧ₜ η₁ | ⟦ l₂ ⟧ₜ η₂ | fund-≈ e eq-l 
 ... | ne x | ne x | refl = (refl , refl) , fund-≈ e eq-τ
 ... | lab l | lab l | refl = refl , (λ { fzero → refl , fund-≈ e eq-τ } )
 fund-≈ e (eq-ξ-⇒ eq-π eq-τ) = ap₂ _⇒_ (fund-≈-pred e eq-π) (fund-≈ e eq-τ)
@@ -197,13 +197,13 @@ fund-≈ {Δ₁ = Δ₁} {κ = κ} {η₁ = η₁} {η₂} e (eq-map {κ₁ = κ
     go [] = refl , (λ ())
     go (x ∷ ρ) with ⟦ ρ ⟧ᵣ η₁ | go ρ
     ... | n , P | refl , eq = refl , (λ { fzero → refl , (cong-App (idext e F) (idext e (x . snd))) ; (fsuc i) → eq i })
-fund-≈ e (eq-⦅⦆ eq) = fund-≈ᵣ e eq
+fund-≈ e (eq-ξ-⦅⦆ eq) = fund-≈ᵣ e eq
 fund-≈ e (eq-ξ-lab refl) = refl
 fund-≈ {η₁ = η₁} {η₂} e (eq-map-▹ {l = l} {τ = τ} {F}) with ⟦ l ⟧ₜ η₁ | ⟦ l ⟧ₜ η₂ | idext e l
 ... | ne x | ne x | refl = (refl , refl) , cong-App (idext e F) (idext e τ)
 ... | lab l | lab l | refl = refl , λ { fzero → refl , idext e (F · τ) }
-fund-≈ {η₁ = η₁} {η₂} e (eq-∖ eq₂ eq₁) = cong-⟨∖⟩ (fund-≈ e eq₂) (fund-≈ e eq₁)
-fund-≈ {η₁ = η₁} {η₂} e (eq-▹-⦅⦆ {l = l} {τ = τ} eq) with ⟦ l ⟧ₜ η₁ | fund-≈ e eq 
+fund-≈ {η₁ = η₁} {η₂} e (eq-ξ-∖ eq₂ eq₁) = cong-⟨∖⟩ (fund-≈ e eq₂) (fund-≈ e eq₁)
+fund-≈ {η₁ = η₁} {η₂} e (eq-ξ-▹-⦅⦆ {l = l} {τ = τ} eq) with ⟦ l ⟧ₜ η₁ | fund-≈ e eq 
 ... | lab ℓ | refl = refl , (λ { fzero → refl , idext e τ })
 fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) 
   with ⟦ ρ₂ ⟧ₜ η₁ | ⟦ ρ₂ ⟧ₜ η₂ | idext e ρ₂
@@ -255,7 +255,7 @@ fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) | row (n
       (Ext-φ (r₂ ∘ r₁) (ren r₂ n))))) , 
   (λ r v → idext e F .snd .snd  r (Ext-φ r v))) , 
   (refl , refl))
-fund-≈ {Δ₁ = Δ₁} {η₁ = η₁} {η₂} e (eq-compl {xs = xs} {ys}) = ↻-syn/sem-compl xs ys e
+fund-≈ {Δ₁ = Δ₁} {η₁ = η₁} {η₂} e (eq-∖ {xs = xs} {ys}) = ↻-syn/sem-compl xs ys e
 fund-≈ {η₁ = η₁} {η₂} e (eq-map-id {τ = τ}) = map-id-≈ (idext e τ) 
 fund-≈ {η₁ = η₁} {η₂} e (eq-map-∘ {f = f} {g = g} {τ = τ}) = map-∘-≈ f g e id (idext e τ)
 

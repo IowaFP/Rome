@@ -95,7 +95,7 @@ cong-$⟦⟧≈ f F v (l ▹ τ) rel-f (eq , rel) =
     (eq-ξ-$ eq-refl eq) 
   (eq-trans 
     eq-map-▹ 
-  (eq-▹ 
+  (eq-ξ-▹ 
     eq-refl 
     (reify-⟦⟧≈ 
       (subst-⟦⟧≈ 
@@ -106,7 +106,7 @@ cong-$⟦⟧≈ f F v (row (n , P) x₁) rel-f (eq , rel) =
   (eq-trans 
     (eq-ξ-$ eq-refl eq) 
   (eq-trans eq-map 
-  (eq-⦅⦆ (reify-⟦⟧≈ᵣ (map-over-⇑ᵣ f F n P rel-f rel))))) , 
+  (eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (map-over-⇑ᵣ f F n P rel-f rel))))) , 
   refl-⟦⟧≈ᵣ (map-over-⇑ᵣ f F n P rel-f rel)
 cong-$⟦⟧≈ f F v ((V₂ ∖ V₁) {nr}) rel-f (eq , rel₂ , rel₁) = 
   (eq-trans 
@@ -114,7 +114,7 @@ cong-$⟦⟧≈ f F v ((V₂ ∖ V₁) {nr}) rel-f (eq , rel₂ , rel₁) =
   (eq-trans 
     eq-map-∖ 
   (eq-trans 
-    (eq-∖ 
+    (eq-ξ-∖ 
       (reify-⟦⟧≈ (cong-$⟦⟧≈ f F (⇑ (reify V₂)) V₂ rel-f rel₂)) 
       ((reify-⟦⟧≈ (cong-$⟦⟧≈ f F (⇑ (reify V₁)) V₁ rel-f rel₁)))) 
     (eq-sym (↻-⇑-reify-∖ (F ⟨$⟩ V₂) (F ⟨$⟩ V₁) {NotRowLiteral$ nr}))))) , 
@@ -306,7 +306,7 @@ sound-Π {κ₁ = κ₁ `→ κ₂} ρ₁ {f} {row (n , P) _} (eq , rel) ρ₂ {
     eq-β 
   (eq-trans 
     eq-map 
-  (eq-⦅⦆ 
+  (eq-ξ-⦅⦆ 
     (reify-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v))))))) , 
   refl-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v)))
 sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {V} rel-V = 
@@ -319,7 +319,7 @@ sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {
           eq-β 
         (eq-trans 
           eq-map-▹ 
-          (eq-▹ 
+          (eq-ξ-▹ 
             (inst (trans (subₜ-weaken (renₜ r₂ (⇑ₙₑ l)) v) (sym (↻-ren-⇑ₙₑ r₂ l)))) 
             (eq-trans 
               eq-β 
@@ -354,7 +354,7 @@ sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v}
           eq-β 
       (eq-trans 
         eq-map-∖ 
-      (eq-∖ 
+      (eq-ξ-∖ 
         (eq-trans 
           (eq-ξ-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₂))) v))) 
           (reify-⟦⟧≈ 
@@ -391,10 +391,10 @@ sound-Π {κ₁ = R[ κ ]} {nl = nl} ρ {v} {row (n , P) _} (eq , rel) =
     eq-Π 
   (eq-trans 
     eq-map 
-    (eq-⦅⦆ (reify-⟦⟧≈ᵣ (map-Π n P rel))))) , 
+    (eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (map-Π n P rel))))) , 
   refl-⟦⟧≈ᵣ (map-Π {nl = nl} n P rel)
 sound-Π {κ₁ = R[ κ ]} {nl = nl} ρ {v} {l ▹ τ} (eq , rel) = 
-  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Π (eq-trans eq-map-▹ (eq-▹ eq-refl (reify-⟦⟧≈ (sound-Π id rel)))))) , 
+  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Π (eq-trans eq-map-▹ (eq-ξ-▹ eq-refl (reify-⟦⟧≈ (sound-Π id rel)))))) , 
   (refl-⟦⟧≈ (sound-Π {nl = nl} id rel))
 sound-Π {κ₁ = R[ κ ]} {nl = nl} r {v} {(ρ₂ ∖ ρ₁) {nr}} (eq , rel₂ , rel₁) = 
   (eq-trans 
@@ -406,9 +406,9 @@ sound-Π {κ₁ = R[ κ ]} {nl = nl} r {v} {(ρ₂ ∖ ρ₁) {nr}} (eq , rel₂
   (eq-trans 
     eq-map-∖ 
   (eq-trans 
-    (eq-∖ (eq-sym eq-Π) (eq-sym eq-Π)) 
+    (eq-ξ-∖ (eq-sym eq-Π) (eq-sym eq-Π)) 
   (eq-trans 
-    (eq-∖ (reify-⟦⟧≈ (sound-Π id rel₂)) (reify-⟦⟧≈ (sound-Π id rel₁))) 
+    (eq-ξ-∖ (reify-⟦⟧≈ (sound-Π id rel₂)) (reify-⟦⟧≈ (sound-Π id rel₁))) 
   (eq-trans (eq-sym (↻-⇑-reify-∖ ((λ ρ → ⟨Π⟩) ⟨$⟩ ρ₂) ((λ ρ → ⟨Π⟩) ⟨$⟩ ρ₁) {nr = NotRowLiteral$ nr})) eq-refl))))))) , (refl-⟦⟧≈ (sound-Π {nl = nl} id rel₂)) , ((refl-⟦⟧≈ (sound-Π {nl = nl} id rel₁)))
 
 map-Π zero P rel = tt
@@ -494,7 +494,7 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} ρ₁ {f} {row (n , P) _} (eq , rel) ρ₂ {
     eq-β 
   (eq-trans 
     eq-map 
-  (eq-⦅⦆ 
+  (eq-ξ-⦅⦆ 
     (reify-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v))))))) , 
   refl-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v)))
 sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {V} rel-V = 
@@ -507,7 +507,7 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {
           eq-β 
         (eq-trans 
           eq-map-▹ 
-          (eq-▹ 
+          (eq-ξ-▹ 
             (inst (trans (subₜ-weaken (renₜ r₂ (⇑ₙₑ l)) v) (sym (↻-ren-⇑ₙₑ r₂ l)))) 
             (eq-trans 
               eq-β 
@@ -542,7 +542,7 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v}
           eq-β 
       (eq-trans 
         eq-map-∖ 
-      (eq-∖ 
+      (eq-ξ-∖ 
         (eq-trans 
           (eq-ξ-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₂))) v))) 
           (reify-⟦⟧≈ 
@@ -579,10 +579,10 @@ sound-Σ {κ₁ = R[ κ ]} {nl = nl} ρ {v} {row (n , P) _} (eq , rel) =
     eq-Σ 
   (eq-trans 
     eq-map 
-    (eq-⦅⦆ (reify-⟦⟧≈ᵣ (map-Σ n P rel))))) , 
+    (eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (map-Σ n P rel))))) , 
   refl-⟦⟧≈ᵣ (map-Σ {nl = nl} n P rel)
 sound-Σ {κ₁ = R[ κ ]} {nl = nl} ρ {v} {l ▹ τ} (eq , rel) = 
-  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Σ (eq-trans eq-map-▹ (eq-▹ eq-refl (reify-⟦⟧≈ (sound-Σ id rel)))))) , 
+  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Σ (eq-trans eq-map-▹ (eq-ξ-▹ eq-refl (reify-⟦⟧≈ (sound-Σ id rel)))))) , 
   (refl-⟦⟧≈ (sound-Σ {nl = nl} id rel))
 sound-Σ {κ₁ = R[ κ ]} {nl = nl} r {v} {(ρ₂ ∖ ρ₁) {nr}} (eq , rel₂ , rel₁) = 
   (eq-trans 
@@ -594,9 +594,9 @@ sound-Σ {κ₁ = R[ κ ]} {nl = nl} r {v} {(ρ₂ ∖ ρ₁) {nr}} (eq , rel₂
   (eq-trans 
     eq-map-∖ 
   (eq-trans 
-    (eq-∖ (eq-sym eq-Σ) (eq-sym eq-Σ)) 
+    (eq-ξ-∖ (eq-sym eq-Σ) (eq-sym eq-Σ)) 
   (eq-trans 
-    (eq-∖ (reify-⟦⟧≈ (sound-Σ id rel₂)) (reify-⟦⟧≈ (sound-Σ id rel₁))) 
+    (eq-ξ-∖ (reify-⟦⟧≈ (sound-Σ id rel₂)) (reify-⟦⟧≈ (sound-Σ id rel₁))) 
   (eq-trans (eq-sym (↻-⇑-reify-∖ ((λ ρ → ⟨Σ⟩) ⟨$⟩ ρ₂) ((λ ρ → ⟨Σ⟩) ⟨$⟩ ρ₁) {nr = NotRowLiteral$ nr})) eq-refl))))))) , (refl-⟦⟧≈ (sound-Σ {nl = nl} id rel₂)) , ((refl-⟦⟧≈ (sound-Σ {nl = nl} id rel₁)))
 
 map-Σ zero P rel = tt
@@ -677,14 +677,14 @@ fund-⟦⟧≈ (τ₁ $ τ₂) {σ} {η} e with ⟦ τ₂ ⟧ₜ η | inspect (�
         eqₜ) 
     (eq-trans 
       eq-map 
-      (eq-⦅⦆ (reify-⟦⟧≈ᵣ (fund-⟦⟧≈-map-app n P τ₁ rel e) )))) , 
+      (eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (fund-⟦⟧≈-map-app n P τ₁ rel e) )))) , 
     refl-⟦⟧≈ᵣ (fund-⟦⟧≈-map-app n P τ₁ rel e)  
 ... | l ▹ τ | [[ eq ]] | eqₜ , rel = 
   (eq-trans 
     (eq-ξ-$ eq-refl eqₜ) 
     (eq-trans 
       eq-map-▹ 
-      (eq-▹ 
+      (eq-ξ-▹ 
         eq-refl 
         (eq-trans 
           (eq-ξ-· 
@@ -702,51 +702,51 @@ fund-⟦⟧≈ (τ₁ $ τ₂) {σ} {η} e | φ $ n | [[ eq ]] | (f , eq-f , rel
 ... | F | rel-F = cong-$⟦⟧≈ (sub σ τ₁) F (sub σ τ₂) (φ $ n) rel-F (f , eq-f , rel-f)
 fund-⟦⟧≈ (⦅ xs ⦆ oxs) {σ} {η} e with fund-⟦⟧≈ᵣ xs e
 fund-⟦⟧≈ (⦅ [] ⦆ tt) {σ} {η} e | tt = eq-refl , tt
-fund-⟦⟧≈ (⦅ (l , τ) ∷ xs ⦆ oxs) {σ} {η} e | ((refl , ih-τ) , ih-xs) = eq-⦅⦆ (eq-cons refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e)) (reify-⟦⟧≈ᵣ ih-xs)) , ((refl , refl-⟦⟧≈ ih-τ) , refl-⟦⟧≈ᵣ ih-xs)
+fund-⟦⟧≈ (⦅ (l , τ) ∷ xs ⦆ oxs) {σ} {η} e | ((refl , ih-τ) , ih-xs) = eq-ξ-⦅⦆ (eq-cons refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e)) (reify-⟦⟧≈ᵣ ih-xs)) , ((refl , refl-⟦⟧≈ ih-τ) , refl-⟦⟧≈ᵣ ih-xs)
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e with ⟦ ρ₂ ⟧ₜ η | fund-⟦⟧≈ ρ₂ e 
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | φ $ n | (f , eq-f , rel-f) with 
   ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
-... | φ₂ $ n₂   | (g , eq-g , rel-g) = (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (reifyConsistentKripkeNE-≡ₜ eq-g rel-g)) , 
+... | φ₂ $ n₂   | (g , eq-g , rel-g) = (eq-ξ-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (reifyConsistentKripkeNE-≡ₜ eq-g rel-g)) , 
   (f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f) , 
   (g , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-g) , rel-g)
-... | x₂ ▹ x₃  | ih' = (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (ih' .fst)) , ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f) , (eq-refl , (ih' .snd)))
+... | x₂ ▹ x₃  | ih' = (eq-ξ-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (ih' .fst)) , ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f) , (eq-refl , (ih' .snd)))
 ... | row ρ x₂ | ih' = 
-  (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (eq-trans (ih' .fst) (eq-⦅⦆ reflᵣ))) , 
-  ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)  , ((eq-⦅⦆ reflᵣ) , (ih' .snd)))
+  (eq-ξ-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (eq-trans (ih' .fst) (eq-ξ-⦅⦆ reflᵣ))) , 
+  ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)  , ((eq-ξ-⦅⦆ reflᵣ) , (ih' .snd)))
 ... | c ∖ c₁   | ih' = 
-    (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (ih' .fst)) , 
+    (eq-ξ-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (ih' .fst)) , 
     ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f) , (eq-refl , (ih' .snd .fst) , (ih' .snd .snd)))
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | x₁ ▹ x₂ | (eq , rel) with ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
 ... | φ $ n    | (f , eq-f , rel-f) = 
-   eq-∖ eq (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
+   eq-ξ-∖ eq (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
     (eq-refl , rel) , (f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)
-... | x₂ ▹ x₃  | ih' = eq-∖ eq (ih' .fst) , (eq-refl , rel) , (eq-refl , (ih' .snd))
-... | row ρ x₂ | ih' = eq-∖ eq (eq-trans (ih' .fst) (eq-⦅⦆ reflᵣ)) , (eq-refl , rel) , (eq-⦅⦆ reflᵣ , (ih' .snd))
-... | c ∖ c₁   | ih' = eq-∖ eq (ih' .fst) , (eq-refl , rel) , (eq-refl , (ih' .snd))
+... | x₂ ▹ x₃  | ih' = eq-ξ-∖ eq (ih' .fst) , (eq-refl , rel) , (eq-refl , (ih' .snd))
+... | row ρ x₂ | ih' = eq-ξ-∖ eq (eq-trans (ih' .fst) (eq-ξ-⦅⦆ reflᵣ)) , (eq-refl , rel) , (eq-ξ-⦅⦆ reflᵣ , (ih' .snd))
+... | c ∖ c₁   | ih' = eq-ξ-∖ eq (ih' .fst) , (eq-refl , rel) , (eq-refl , (ih' .snd))
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | row (n , P) oP | ih with ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
 ... | φ $ n    | (f , eq-f , rel-f) = 
-  eq-∖ (eq-trans (ih .fst) (eq-⦅⦆ reflᵣ)) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
-  ((eq-⦅⦆ reflᵣ , (ih .snd)) , f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)
-... | x₂ ▹ x₃  | ih' = eq-∖ (eq-trans (ih .fst) (eq-⦅⦆ reflᵣ)) (ih' .fst) , ((eq-⦅⦆ reflᵣ , (ih .snd)) , (eq-refl , (ih' .snd)))
+  eq-ξ-∖ (eq-trans (ih .fst) (eq-ξ-⦅⦆ reflᵣ)) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
+  ((eq-ξ-⦅⦆ reflᵣ , (ih .snd)) , f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)
+... | x₂ ▹ x₃  | ih' = eq-ξ-∖ (eq-trans (ih .fst) (eq-ξ-⦅⦆ reflᵣ)) (ih' .fst) , ((eq-ξ-⦅⦆ reflᵣ , (ih .snd)) , (eq-refl , (ih' .snd)))
 ... | row (m , Q) oQ | ih' = 
   eq-trans 
-    (eq-∖ (ih .fst) (ih' .fst)) 
+    (eq-ξ-∖ (ih .fst) (ih' .fst)) 
     (eq-trans 
-      (eq-compl {ozs = fromWitness (ordered-∖s {xs = ⇑ᵣ (reifyRow (n , P))}
+      (eq-∖ {ozs = fromWitness (ordered-∖s {xs = ⇑ᵣ (reifyRow (n , P))}
                 {ys = ⇑ᵣ (reifyRow (m , Q))} (⇑ₒ {ρ = reifyRow⃗ n P} (reifyRowOrdered {ρ = n , P} oP)))}) 
-      (eq-⦅⦆ (reify-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))))) , 
+      (eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))))) , 
   refl-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))
-... | c ∖ c₁   | ih' = eq-∖ (eq-trans (ih .fst) (eq-⦅⦆ reflᵣ)) (ih' .fst) , ((eq-⦅⦆ reflᵣ , (ih .snd)) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
+... | c ∖ c₁   | ih' = eq-ξ-∖ (eq-trans (ih .fst) (eq-ξ-⦅⦆ reflᵣ)) (ih' .fst) , ((eq-ξ-⦅⦆ reflᵣ , (ih .snd)) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | c ∖ c₁ | ih with ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
 ... | φ $ n    | (f , eq-f , rel-f) = 
-  eq-∖ (ih .fst) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
+  eq-ξ-∖ (ih .fst) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
   ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f))
-... | x₂ ▹ x₃  | ih' = eq-∖ (ih .fst) (ih' .fst) , ((eq-refl , (ih .snd)) , (eq-refl , (ih' .snd)))
-... | row ρ x₂ | ih' = eq-trans (eq-∖ (ih .fst) (ih' .fst)) (eq-∖ eq-refl (eq-⦅⦆ reflᵣ)) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-⦅⦆ reflᵣ , (ih' .snd)))
-... | c ∖ c₁   | ih' = eq-∖ (ih .fst) (ih' .fst) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
+... | x₂ ▹ x₃  | ih' = eq-ξ-∖ (ih .fst) (ih' .fst) , ((eq-refl , (ih .snd)) , (eq-refl , (ih' .snd)))
+... | row ρ x₂ | ih' = eq-trans (eq-ξ-∖ (ih .fst) (ih' .fst)) (eq-ξ-∖ eq-refl (eq-ξ-⦅⦆ reflᵣ)) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-ξ-⦅⦆ reflᵣ , (ih' .snd)))
+... | c ∖ c₁   | ih' = eq-ξ-∖ (ih .fst) (ih' .fst) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
 fund-⟦⟧≈ (l ▹ τ) {σ} {η} e with ⟦ l ⟧ₜ η | fund-⟦⟧≈ l e
-... | ne x₁ | ih = (eq-▹ ih (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) , refl-⟦⟧≈ (fund-⟦⟧≈ τ e)
-... | lab l' | ih = eq-trans (eq-▹ eq-refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) (eq-▹-⦅⦆ ih) , 
+... | ne x₁ | ih = (eq-ξ-▹ ih (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) , refl-⟦⟧≈ (fund-⟦⟧≈ τ e)
+... | lab l' | ih = eq-trans (eq-ξ-▹ eq-refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) (eq-ξ-▹-⦅⦆ ih) , 
                     (refl , (refl-⟦⟧≈ (fund-⟦⟧≈ τ e))) , 
                     tt
 
