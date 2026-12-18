@@ -700,9 +700,9 @@ fund-⟦⟧≈  {Δ₂ = Δ₂} ( _$_ {κ₁ = κ₁} {κ₂ = κ₂} τ₁ τ�
     refl-⟦⟧≈ (cong-$⟦⟧≈ (sub σ τ₁) (⟦ τ₁ ⟧ₜ η) (⇑ (reify ρ₁)) ρ₁ (fund-⟦⟧≈ τ₁ e) rel₁)
 fund-⟦⟧≈ (τ₁ $ τ₂) {σ} {η} e | φ $ n | [[ eq ]] | (f , eq-f , rel-f) with ⟦ τ₁ ⟧ₜ η | fund-⟦⟧≈ τ₁ e
 ... | F | rel-F = cong-$⟦⟧≈ (sub σ τ₁) F (sub σ τ₂) (φ $ n) rel-F (f , eq-f , rel-f)
-fund-⟦⟧≈ (⦅ xs ⦆ oxs) {σ} {η} e with fund-⟦⟧≈ᵣ xs e
+fund-⟦⟧≈ (⦅ xs ⦆ ωxs) {σ} {η} e with fund-⟦⟧≈ᵣ xs e
 fund-⟦⟧≈ (⦅ [] ⦆ tt) {σ} {η} e | tt = eq-refl , tt
-fund-⟦⟧≈ (⦅ (l , τ) ∷ xs ⦆ oxs) {σ} {η} e | ((refl , ih-τ) , ih-xs) = eq-ξ-⦅⦆ (eq-cons refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e)) (reify-⟦⟧≈ᵣ ih-xs)) , ((refl , refl-⟦⟧≈ ih-τ) , refl-⟦⟧≈ᵣ ih-xs)
+fund-⟦⟧≈ (⦅ (l , τ) ∷ xs ⦆ ωxs) {σ} {η} e | ((refl , ih-τ) , ih-xs) = eq-ξ-⦅⦆ (eq-cons refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e)) (reify-⟦⟧≈ᵣ ih-xs)) , ((refl , refl-⟦⟧≈ ih-τ) , refl-⟦⟧≈ᵣ ih-xs)
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e with ⟦ ρ₂ ⟧ₜ η | fund-⟦⟧≈ ρ₂ e 
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | φ $ n | (f , eq-f , rel-f) with 
   ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
@@ -732,7 +732,7 @@ fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | row (n , P) oP | ih with ⟦ ρ�
   eq-trans 
     (eq-ξ-∖ (ih .fst) (ih' .fst)) 
     (eq-trans 
-      (eq-∖ {ozs = fromWitness (ordered-∖s {xs = ⇑ᵣ (reifyRow (n , P))}
+      (eq-∖ {ωzs = fromWitness (ordered-∖s {xs = ⇑ᵣ (reifyRow (n , P))}
                 {ys = ⇑ᵣ (reifyRow (m , Q))} (⇑ₒ {ρ = reifyRow⃗ n P} (reifyRowOrdered {ρ = n , P} oP)))}) 
       (eq-ξ-⦅⦆ (reify-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))))) , 
   refl-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))
@@ -746,7 +746,7 @@ fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | c ∖ c₁ | ih with ⟦ ρ₁ �
 ... | c ∖ c₁   | ih' = eq-ξ-∖ (ih .fst) (ih' .fst) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
 fund-⟦⟧≈ (l ▹ τ) {σ} {η} e with ⟦ l ⟧ₜ η | fund-⟦⟧≈ l e
 ... | ne x₁ | ih = (eq-ξ-▹ ih (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) , refl-⟦⟧≈ (fund-⟦⟧≈ τ e)
-... | lab l' | ih = eq-trans (eq-ξ-▹ eq-refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) (eq-ξ-▹-⦅⦆ ih) , 
+... | lab l' | ih = eq-trans (eq-ξ-▹ eq-refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) (eq-▹-⦅⦆ ih) , 
                     (refl , (refl-⟦⟧≈ (fund-⟦⟧≈ τ e))) , 
                     tt
 

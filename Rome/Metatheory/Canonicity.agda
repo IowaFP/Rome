@@ -17,8 +17,8 @@ row-canonicity ((φ $ ρ)) = tt
 row-canonicity (ρ₂ ∖ ρ₁) = tt
 
 row-canonicity-∅ : (ρ : NormalType ∅ R[ κ ]) → 
-                    ∃[ xs ] Σ[ oxs ∈ True (ordered? xs) ] 
-                    (ρ ≡ ⦅ xs ⦆ oxs)
+                    ∃[ xs ] Σ[ ωxs ∈ True (ordered? xs) ] 
+                    (ρ ≡ ⦅ xs ⦆ ωxs)
 row-canonicity-∅ (ne x) = ⊥-elim (noNeutrals x)
 row-canonicity-∅ (⦅ ρ ⦆ ω) = ρ , ω , refl
 row-canonicity-∅ ((ρ ∖ ρ₁) {nrl}) = ⊥-elim (noComplements nrl refl)

@@ -58,9 +58,9 @@ nrlRenₜNF' r ((φ $ ρ)) nrl = tt
 nrlRenₜNF r ρ₁ ρ₂ (left x) = left (nrlRenₜNF' r ρ₂ x)
 nrlRenₜNF r ρ₁ ρ₂ (right y) = right (nrlRenₜNF' r ρ₁ y) 
 
-orderedRenRowₜNF r [] oxs = tt
-orderedRenRowₜNF r ((l , τ) ∷ []) oxs = tt
-orderedRenRowₜNF r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , oxs) = l₁<l₂ , orderedRenRowₜNF r ((l₂ , υ) ∷ xs) oxs
+orderedRenRowₜNF r [] ωxs = tt
+orderedRenRowₜNF r ((l , τ) ∷ []) ωxs = tt
+orderedRenRowₜNF r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , ωxs) = l₁<l₂ , orderedRenRowₜNF r ((l₂ , υ) ∷ xs) ωxs
 
 renRowₜNF-isMap : ∀ (r : Renamingₜ Δ₁ Δ₂) (xs : RowLiteral (NormalType Δ₁ κ)) → 
                   renRowₜNF r xs ≡ map (map₂ (renₜNF r)) xs 

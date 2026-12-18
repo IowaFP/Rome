@@ -44,7 +44,7 @@ renₜ r (Σ {notLabel = nl}) = Σ {notLabel = nl}
 renₜ r (lab x) = lab x
 renₜ r (# ℓ) = # (renₜ r ℓ)
 renₜ r (f $ m) = renₜ r f $ renₜ r m
-renₜ r (⦅ xs ⦆ oxs) = ⦅ renRowₜ r xs ⦆ (fromWitness (orderedRenRowₜ r xs (toWitness oxs)))
+renₜ r (⦅ xs ⦆ ωxs) = ⦅ renRowₜ r xs ⦆ (fromWitness (orderedRenRowₜ r xs (toWitness ωxs)))
 renₜ r (ρ₂ ∖ ρ₁) = renₜ r ρ₂ ∖ renₜ r ρ₁
 renₜ r (l ▹ τ) = renₜ r l ▹ renₜ r τ
 renₜ r (μ φ) = μ (renₜ r φ)
@@ -55,9 +55,9 @@ renPredₜ ρ (ρ₁ ≲ ρ₂) = (renₜ ρ ρ₁) ≲ (renₜ ρ ρ₂)
 renRowₜ r [] = [] 
 renRowₜ r ((l , τ) ∷ xs) = (l , renₜ r τ) ∷ renRowₜ r xs
 
-orderedRenRowₜ r [] oxs = tt
-orderedRenRowₜ r ((l , τ) ∷ []) oxs = tt
-orderedRenRowₜ r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , oxs) = l₁<l₂ , orderedRenRowₜ r ((l₂ , υ) ∷ xs) oxs
+orderedRenRowₜ r [] ωxs = tt
+orderedRenRowₜ r ((l , τ) ∷ []) ωxs = tt
+orderedRenRowₜ r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , ωxs) = l₁<l₂ , orderedRenRowₜ r ((l₂ , υ) ∷ xs) ωxs
 
 weakenₜ : Type Δ κ₂ → Type (Δ , κ₁) κ₂
 weakenₜ = renₜ S

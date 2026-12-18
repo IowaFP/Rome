@@ -14,7 +14,7 @@ open import Rome.Prelude.Base
 -- A *minimal row theory*, á la Morris & McKinna 2019, permits:
 -- - row singletons
 -- - the empty row
--- and otherwise employs a predicate system to describe more elaborate 
+-- and otherwise emplωys a predicate system to describe more elaborate 
 -- row formation. We'll use a typeclass to capture names for empty
 -- rows (ε) and singleton formation (_▷_).
 

@@ -40,15 +40,15 @@ subₜ σ (lab x) = lab x
 subₜ σ (# ℓ) = # (subₜ σ ℓ)
 subₜ σ (f $ a) = subₜ σ f $ subₜ σ a
 subₜ σ (ρ₂ ∖ ρ₁) = subₜ σ ρ₂ ∖ subₜ σ ρ₁
-subₜ σ (⦅ xs ⦆ oxs) = ⦅ subRowₜ σ xs ⦆ (fromWitness (orderedSubRowₜ σ xs (toWitness oxs)))
+subₜ σ (⦅ xs ⦆ ωxs) = ⦅ subRowₜ σ xs ⦆ (fromWitness (orderedSubRowₜ σ xs (toWitness ωxs)))
 subₜ σ (l ▹ τ) = (subₜ σ l) ▹ (subₜ σ τ)
 
 subRowₜ σ [] = [] 
 subRowₜ σ ((l , τ) ∷ xs) = (l , subₜ σ τ) ∷ subRowₜ σ xs
 
-orderedSubRowₜ r [] oxs = tt
-orderedSubRowₜ r ((l , τ) ∷ []) oxs = tt
-orderedSubRowₜ r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , oxs) = l₁<l₂ , orderedSubRowₜ r ((l₂ , υ) ∷ xs) oxs
+orderedSubRowₜ r [] ωxs = tt
+orderedSubRowₜ r ((l , τ) ∷ []) ωxs = tt
+orderedSubRowₜ r ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , ωxs) = l₁<l₂ , orderedSubRowₜ r ((l₂ , υ) ∷ xs) ωxs
 
 subRowₜ-isMap : ∀ (σ : Substitutionₜ Δ₁ Δ₂) (xs : RowLiteral (Type Δ₁ κ)) → 
                   subRowₜ σ xs ≡ map (map₂ (subₜ σ)) xs

@@ -57,9 +57,9 @@ _βₜNF[_] : NormalType (Δ , κ₁) κ₂ → NormalType Δ κ₁ → NormalTy
 
 orderedSubRowₜNF : (σ : SubstitutionₜNF Δ₁ Δ₂) → (xs : RowLiteral (NormalType Δ₁ κ)) → Ordered xs → 
                  Ordered (subRowₜNF σ xs)
-orderedSubRowₜNF σ [] oxs = tt
-orderedSubRowₜNF σ ((l , τ) ∷ []) oxs = tt
-orderedSubRowₜNF σ ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , oxs) = l₁<l₂ , orderedSubRowₜNF σ ((l₂ , υ) ∷ xs) oxs
+orderedSubRowₜNF σ [] ωxs = tt
+orderedSubRowₜNF σ ((l , τ) ∷ []) ωxs = tt
+orderedSubRowₜNF σ ((l₁ , τ) ∷ (l₂ , υ) ∷ xs) (l₁<l₂ , ωxs) = l₁<l₂ , orderedSubRowₜNF σ ((l₂ , υ) ∷ xs) ωxs
 
 --------------------------------------------------------------------------------
 -- Application *is* β-substitution due to canonicity of arrow kinded types
@@ -83,7 +83,7 @@ _$'_ : NormalType Δ (κ₁ `→ κ₂) → NormalType Δ R[ κ₁ ] → NormalT
 φ $' ρ = ⇓ₜ (⇑ φ $ ⇑ ρ)
 
 -- This is just an alias for what happens to xs in:
---   φ $' ⦅ xs ⦆ oxs
+--   φ $' ⦅ xs ⦆ ωxs
 _$′_ : NormalType Δ (κ₁ `→ κ₂) →
  RowLiteral (NormalType Δ κ₁) → 
  RowLiteral (NormalType Δ κ₂)

@@ -535,10 +535,10 @@ stability-map : ∀ (f : NormalType Δ (κ₁ `→ κ₂)) → (xs : RowLiteral 
 stability-map f [] = refl
 stability-map f (x ∷ xs) = (cong₂ _∷_ (cong₂ _,_ refl (stability-·′ f (x .snd))) (stability-map f xs))
 
-stability-map-⦅⦆ : ∀ (f : NormalType Δ (κ₁ `→ κ₂)) → (xs : RowLiteral (NormalType Δ κ₁)) (oxs : True (ordered? xs)) → 
-                  f $' (⦅ xs ⦆ oxs) ≡ 
-                  ⦅ map (map₂ (_·′_ f)) xs ⦆ (fromWitness (map-map₂ {Ty = NormalType} xs (_·′_ f) (toWitness oxs)))
-stability-map-⦅⦆ f xs oxs = cong-⦅  (sym (stability-map f xs)) ⦆nf
+stability-map-⦅⦆ : ∀ (f : NormalType Δ (κ₁ `→ κ₂)) → (xs : RowLiteral (NormalType Δ κ₁)) (ωxs : True (ordered? xs)) → 
+                  f $' (⦅ xs ⦆ ωxs) ≡ 
+                  ⦅ map (map₂ (_·′_ f)) xs ⦆ (fromWitness (map-map₂ {Ty = NormalType} xs (_·′_ f) (toWitness ωxs)))
+stability-map-⦅⦆ f xs ωxs = cong-⦅  (sym (stability-map f xs)) ⦆nf
 
 --------------------------------------------------------------------------------
 -- $' and $s are stable
@@ -579,9 +579,9 @@ stability-map-⦅⦆ f xs oxs = cong-⦅  (sym (stability-map f xs)) ⦆nf
 ordered-subRowₜ-⇑ :  (σ : SubstitutionₜNF Δ₁ Δ₂) → {ys : RowLiteral (NormalType Δ₁ κ)} → 
                       Ordered ys → 
                       Ordered (⇑ ys [ ⇑ ∘ σ ]ₛ)
-ordered-subRowₜ-⇑ σ {[]} oys = tt
-ordered-subRowₜ-⇑ σ {(l , τ) ∷ []} oys = tt
-ordered-subRowₜ-⇑ σ {(l , τ) ∷ (l' , τ') ∷ ys} (l<l' , oys) = l<l' , ordered-subRowₜ-⇑ σ oys
+ordered-subRowₜ-⇑ σ {[]} ωys = tt
+ordered-subRowₜ-⇑ σ {(l , τ) ∷ []} ωys = tt
+ordered-subRowₜ-⇑ σ {(l , τ) ∷ (l' , τ') ∷ ys} (l<l' , ωys) = l<l' , ordered-subRowₜ-⇑ σ ωys
 
 
 --------------------------------------------------------------------------------

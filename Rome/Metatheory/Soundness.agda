@@ -203,7 +203,7 @@ fund-≈ {η₁ = η₁} {η₂} e (eq-map-▹ {l = l} {τ = τ} {F}) with ⟦ l
 ... | ne x | ne x | refl = (refl , refl) , cong-App (idext e F) (idext e τ)
 ... | lab l | lab l | refl = refl , λ { fzero → refl , idext e (F · τ) }
 fund-≈ {η₁ = η₁} {η₂} e (eq-ξ-∖ eq₂ eq₁) = cong-⟨∖⟩ (fund-≈ e eq₂) (fund-≈ e eq₁)
-fund-≈ {η₁ = η₁} {η₂} e (eq-ξ-▹-⦅⦆ {l = l} {τ = τ} eq) with ⟦ l ⟧ₜ η₁ | fund-≈ e eq 
+fund-≈ {η₁ = η₁} {η₂} e (eq-▹-⦅⦆ {l = l} {τ = τ} eq) with ⟦ l ⟧ₜ η₁ | fund-≈ e eq 
 ... | lab ℓ | refl = refl , (λ { fzero → refl , idext e τ })
 fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) 
   with ⟦ ρ₂ ⟧ₜ η₁ | ⟦ ρ₂ ⟧ₜ η₂ | idext e ρ₂

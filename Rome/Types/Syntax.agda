@@ -172,7 +172,7 @@ ordered? [] = yes tt
 ordered? (x ∷ []) = yes tt
 ordered? ((l₁ , _) ∷ (l₂ , _) ∷ xs) with l₁ <? l₂ | ordered? ((l₂ , _) ∷ xs)
 ... | yes p | yes q  = yes (p , q)
-... | yes p | no q  = no (λ { (_ , oxs) → q oxs })
+... | yes p | no q  = no (λ { (_ , ωxs) → q ωxs })
 ... | no p  | yes q  = no (λ { (x , _) → p x})
 ... | no  p | no  q  = no (λ { (x , _) → p x})
 
@@ -225,8 +225,8 @@ ordered-swap : ∀ {Ty : Set} {l l' : Label} {τ τ' : Ty} {xs : RowLiteral Ty} 
                 l < l' → 
                 Ordered ((l' , τ') ∷ xs) → 
                 Ordered ((l , τ) ∷ xs)
-ordered-swap {xs = []} l<l' oxs = tt
-ordered-swap {l = l} {l'} {xs = (l'' , τ'') ∷ xs} l<l' (l'<l'' , oxs) = <-trans {i = l} {j = l'} {k = l''} l<l' l'<l'' , oxs 
+ordered-swap {xs = []} l<l' ωxs = tt
+ordered-swap {l = l} {l'} {xs = (l'' , τ'') ∷ xs} l<l' (l'<l'' , ωxs) = <-trans {i = l} {j = l'} {k = l''} l<l' l'<l'' , ωxs 
                 
 map-map₂ : ∀ {Ty : KEnv → Kind → Set} → 
              (ρ : RowLiteral (Ty Δ₁ κ₁)) (f : Ty Δ₁ κ₁ → Ty Δ₂ κ₂) → 
@@ -238,21 +238,21 @@ map-map₂ {Ty = Ty} ((l₁ , _) ∷ (l₂ , _) ∷ ρ) f (l₁<l₂ , ω) = l�
 ordered-∖s-cons : ∀ {Ty : Set} {l : Label} {τ : Ty} {xs ys : RowLiteral Ty} → 
                   Ordered ((l , τ) ∷ xs) → 
                   Ordered ((l , τ) ∷ (xs ∖s ys))
-ordered-∖s-cons {xs = []} oxs = tt
-ordered-∖s-cons {l = l} {τ = τ} {xs = (l' , τ') ∷ xs} {ys = ys} (l<l' , oxs') with l' ∈L? ys 
-...| yes p = ordered-∖s-cons (ordered-swap {l = l} {l'} {τ} {τ'} l<l' oxs')
-...| no  p = l<l' , ordered-∖s-cons oxs'
+ordered-∖s-cons {xs = []} ωxs = tt
+ordered-∖s-cons {l = l} {τ = τ} {xs = (l' , τ') ∷ xs} {ys = ys} (l<l' , ωxs') with l' ∈L? ys 
+...| yes p = ordered-∖s-cons (ordered-swap {l = l} {l'} {τ} {τ'} l<l' ωxs')
+...| no  p = l<l' , ordered-∖s-cons ωxs'
                    
 ordered-∖s :  ∀ {Ty : Set} {xs ys : RowLiteral Ty} → 
              Ordered xs →
              Ordered (xs ∖s ys)
-ordered-∖s {xs = []} {ys} oxs = tt
-ordered-∖s {xs = ((l , τ) ∷ xs)} {ys} oxs with l ∈L? ys
-... | yes _  = ordered-∖s (ordered-cons oxs)
-ordered-∖s  {xs = (l , τ) ∷ []} {ys} oxs | no p = tt
-ordered-∖s {xs = (l , τ) ∷ (l' , τ') ∷ xs} {ys} (l<l' , oxs) | no p with l' ∈L? ys | ordered-∖s {ys = ys} oxs
+ordered-∖s {xs = []} {ys} ωxs = tt
+ordered-∖s {xs = ((l , τ) ∷ xs)} {ys} ωxs with l ∈L? ys
+... | yes _  = ordered-∖s (ordered-cons ωxs)
+ordered-∖s  {xs = (l , τ) ∷ []} {ys} ωxs | no p = tt
+ordered-∖s {xs = (l , τ) ∷ (l' , τ') ∷ xs} {ys} (l<l' , ωxs) | no p with l' ∈L? ys | ordered-∖s {ys = ys} ωxs
 ... | no q | ih = l<l' , ih
-... | yes q | ih = ordered-∖s-cons (ordered-swap l<l' oxs)
+... | yes q | ih = ordered-∖s-cons (ordered-swap l<l' ωxs)
 
 --------------------------------------------------------------------------------
 -- Row literals as row monoids
