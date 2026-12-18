@@ -51,7 +51,7 @@ data _≡ₚ_ where
         --------------------
         τ₁ ≲ τ₂ ≡ₚ  υ₁ ≲ υ₂
 
-  _eq-·_~_ : 
+  _eq-ξ-·_~_ : 
 
         τ₁ ≡ₜ υ₁ → τ₂ ≡ₜ υ₂ → τ₃ ≡ₜ υ₃ → 
         -----------------------------------
@@ -82,61 +82,61 @@ data _≡ₜ_ where
   -- -------------------------------------
   -- Congruence rules
 
-    eq-→ : 
+    eq-ξ-→ : 
 
         τ₁ ≡ₜ τ₂ → υ₁ ≡ₜ υ₂ →
         -----------------------
         τ₁ `→ υ₁ ≡ₜ τ₂ `→ υ₂
 
-    eq-∀ : 
+    eq-ξ-∀ : 
 
         τ ≡ₜ υ →
         ----------------
         `∀ τ ≡ₜ `∀ υ
 
-    eq-μ : 
+    eq-ξ-μ : 
 
         τ ≡ₜ υ →
         ----------------
         μ τ ≡ₜ μ υ
 
-    eq-λ : ∀ {τ υ : Type (Δ , κ₁) κ₂} → 
+    eq-ξ-λ : ∀ {τ υ : Type (Δ , κ₁) κ₂} → 
 
         τ ≡ₜ υ →
         ----------------
         `λ τ ≡ₜ `λ υ
 
-    eq-· :
+    eq-ξ-· :
 
         τ₁ ≡ₜ υ₁ → τ₂ ≡ₜ υ₂ →
         ---------------------
         τ₁ · τ₂ ≡ₜ υ₁ · υ₂
 
-    eq-$ : ∀ {τ₁ υ₁ : Type Δ (κ₁ `→ κ₂)} {τ₂ υ₂ : Type Δ R[ κ₁ ]} → 
+    eq-ξ-$ : ∀ {τ₁ υ₁ : Type Δ (κ₁ `→ κ₂)} {τ₂ υ₂ : Type Δ R[ κ₁ ]} → 
 
         τ₁ ≡ₜ υ₁ → τ₂ ≡ₜ υ₂ →
         ---------------------
         τ₁ $ τ₂ ≡ₜ υ₁ $ υ₂        
 
-    eq-⇒ :
+    eq-ξ-⇒ :
 
          π₁ ≡ₚ π₂ → τ₁ ≡ₜ τ₂ →
         ------------------------
         (π₁ ⇒ τ₁) ≡ₜ (π₂ ⇒ τ₂)
 
-    eq-lab : 
+    eq-ξ-lab : 
            
            ℓ₁ ≡ ℓ₂ →
            -------------
            lab {Δ = Δ} ℓ₁ ≡ₜ lab ℓ₂
 
-    eq-# : 
+    eq-ξ-# : 
 
         τ ≡ₜ υ →
         -------------
         (# τ) ≡ₜ (# υ)
     
-    eq-row : 
+    eq-⦅⦆ : 
         ∀ {ρ₁ ρ₂ : RowLiteral (Type Δ κ)} {ω₁ : True (ordered? ρ₁)} 
           {ω₂ : True (ordered? ρ₂)} → 
   
@@ -174,18 +174,18 @@ data _≡ₜ_ where
         ----------------------------
         ((`λ τ₁) · τ₂) ≡ₜ (τ₁ βₜ[ τ₂ ])
 
-    eq-labTy : 
+    eq-▹-⦅⦆ : 
 
         l ≡ₜ lab ℓ → 
         -------------------------------------------
         (l ▹ τ) ≡ₜ ⦅ [ (ℓ  , τ) ] ⦆ tt
 
-    eq-▹$ : ∀ {κ₁ : Kind} {l : Type Δ L} {τ : Type Δ κ₁} {F : Type Δ (κ₁ `→ κ₂)} → 
+    eq-map-▹ : ∀ {κ₁ : Kind} {l : Type Δ L} {τ : Type Δ κ₁} {F : Type Δ (κ₁ `→ κ₂)} → 
 
         ---------------------------------
         (F $ (l ▹ τ)) ≡ₜ (l ▹ (F · τ))
 
-    eq-$-∖ : ∀ {F : Type Δ (κ₁ `→ κ₂)} {ρ₂ ρ₁ : Type Δ R[ κ₁ ]} → 
+    eq-map-∖ : ∀ {F : Type Δ (κ₁ `→ κ₂)} {ρ₂ ρ₁ : Type Δ R[ κ₁ ]} → 
 
       
       ------------------------------------------
@@ -308,12 +308,12 @@ instance
   ≡ₚ-Order .OrderSyntax._○_
     (_eq-≲_ {τ₁ = τ₁} {υ₁ = υ₁} {τ₂ = τ₂} {υ₂ = υ₂} p  q) 
     (_eq-≲_ {τ₁ = _} {υ₁ = ν₁} {τ₂ = _} {υ₂ = ν₂} r s) = (p ○ r) eq-≲ (q ○ s)
-  ≡ₚ-Order .OrderSyntax._○_ (p eq-· q ~ r) (s eq-· t ~ u) = (p ○ s) eq-· (q ○ t) ~ (r ○ u)
+  ≡ₚ-Order .OrderSyntax._○_ (p eq-ξ-· q ~ r) (s eq-ξ-· t ~ u) = (p ○ s) eq-ξ-· (q ○ t) ~ (r ○ u)
 
   ≡ₚ-Groupoid : GroupoidSyntax {A = Pred (Type Δ R[ κ ])} (_≡ₚ_) ≡ₚ-Order
   ≡ₚ-Groupoid .GroupoidSyntax._⁻¹ (p eq-≲ q) = (p ⁻¹) eq-≲ (q ⁻¹)
-  ≡ₚ-Groupoid .GroupoidSyntax._⁻¹ (p eq-· q ~ r) = (p ⁻¹) eq-· q ⁻¹ ~ (r ⁻¹)
-  ≡ₚ-Groupoid .GroupoidSyntax.Refl {ρ₁ · ρ₂ ~ ρ₃} = Refl eq-· Refl ~ Refl
+  ≡ₚ-Groupoid .GroupoidSyntax._⁻¹ (p eq-ξ-· q ~ r) = (p ⁻¹) eq-ξ-· q ⁻¹ ~ (r ⁻¹)
+  ≡ₚ-Groupoid .GroupoidSyntax.Refl {ρ₁ · ρ₂ ~ ρ₃} = Refl eq-ξ-· Refl ~ Refl
   ≡ₚ-Groupoid .GroupoidSyntax.Refl {ρ₁ ≲ ρ₂} = Refl eq-≲ Refl
   ≡ₚ-Groupoid .GroupoidSyntax._≋_  _ _ = ⊤ 
   ≡ₚ-Groupoid .GroupoidSyntax.eqv .IsEquivalence.refl = tt

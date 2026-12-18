@@ -27,16 +27,16 @@ renₜ-≡ᵣ : ∀ {ρ₁ ρ₂ : RowLiteral (Type Δ₁ κ)} (r : Renamingₜ 
 renₜ-≡ₜ {τ = τ} {υ} ρ eq-refl = eq-refl
 renₜ-≡ₜ {τ = τ} {υ} ρ (eq-sym e) = eq-sym (renₜ-≡ₜ ρ e)
 renₜ-≡ₜ {τ = τ} {υ} ρ (eq-trans e e₁) = eq-trans (renₜ-≡ₜ ρ e) (renₜ-≡ₜ ρ e₁)
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-→ e e₁) = eq-→ (renₜ-≡ₜ ρ e) (renₜ-≡ₜ ρ e₁)
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-∀ e) = eq-∀ (renₜ-≡ₜ (liftₜ ρ) e)
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-μ e) = eq-μ (renₜ-≡ₜ ρ e)
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-λ e) = eq-λ (renₜ-≡ₜ (liftₜ ρ) e)
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-· e e₁) = eq-· (renₜ-≡ₜ ρ e) (renₜ-≡ₜ ρ e₁)
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-⇒ x e) = eq-⇒ (renₜ-≡ₚ ρ x) (renₜ-≡ₜ ρ e)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-→ e e₁) = eq-ξ-→ (renₜ-≡ₜ ρ e) (renₜ-≡ₜ ρ e₁)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-∀ e) = eq-ξ-∀ (renₜ-≡ₜ (liftₜ ρ) e)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-μ e) = eq-ξ-μ (renₜ-≡ₜ ρ e)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-λ e) = eq-ξ-λ (renₜ-≡ₜ (liftₜ ρ) e)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-· e e₁) = eq-ξ-· (renₜ-≡ₜ ρ e) (renₜ-≡ₜ ρ e₁)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-⇒ x e) = eq-ξ-⇒ (renₜ-≡ₚ ρ x) (renₜ-≡ₜ ρ e)
 renₜ-≡ₜ {τ = τ} {.(`λ (weakenₜ τ · ` Z))} ρ eq-η = 
     eq-trans 
         (eq-η {f = renₜ ρ τ}) 
-        (eq-λ (eq-· 
+        (eq-ξ-λ (eq-ξ-· 
             (inst (sym (↻-liftₜ-weaken ρ τ) )) 
             eq-refl))
 renₜ-≡ₜ {τ = `λ τ₁ · τ₂} {.(τ₁ βₜ[ τ₂ ])} ρ (eq-β {τ₁ = τ₁} {τ₂}) = 
@@ -47,35 +47,35 @@ renₜ-≡ₜ {τ = τ} {υ} ρ eq-Π-assoc = eq-Π-assoc
 renₜ-≡ₜ {τ = τ} {υ} ρ eq-Σ-assoc = eq-Σ-assoc
 renₜ-≡ₜ {τ = τ} {υ} ρ eq-Π = eq-Π
 renₜ-≡ₜ {τ = τ} {υ} ρ eq-Σ = eq-Σ
-renₜ-≡ₜ {τ = τ} {υ} ρ (eq-$ t u) = eq-$ (renₜ-≡ₜ ρ t) (renₜ-≡ₜ ρ u)
-renₜ-≡ₜ {τ = τ} {υ} r (eq-row x) = eq-row (renₜ-≡ᵣ r x)
+renₜ-≡ₜ {τ = τ} {υ} ρ (eq-ξ-$ t u) = eq-ξ-$ (renₜ-≡ₜ ρ t) (renₜ-≡ₜ ρ u)
+renₜ-≡ₜ {τ = τ} {υ} r (eq-⦅⦆ x) = eq-⦅⦆ (renₜ-≡ᵣ r x)
 renₜ-≡ₜ {τ = τ} {υ} r (eq-map {F = F} {ρ = []}) = eq-map {F = renₜ r F} {ρ = []}
 renₜ-≡ₜ {τ = τ} {υ} r (eq-map {F = F} {ρ = (l , τ') ∷ ρ}) =
     eq-trans 
         (eq-map) 
-        (eq-row (eq-cons refl eq-refl (instᵣ (↻-ren-map r F ρ))))
-renₜ-≡ₜ r (eq-lab refl) = eq-refl
-renₜ-≡ₜ r (eq-# e) = eq-# (renₜ-≡ₜ r e)
+        (eq-⦅⦆ (eq-cons refl eq-refl (instᵣ (↻-ren-map r F ρ))))
+renₜ-≡ₜ r (eq-ξ-lab refl) = eq-refl
+renₜ-≡ₜ r (eq-ξ-# e) = eq-ξ-# (renₜ-≡ₜ r e)
 renₜ-≡ₜ r (eq-▹ l τ) = eq-▹ (renₜ-≡ₜ r l) (renₜ-≡ₜ r τ)
 renₜ-≡ₜ r (eq-∖ ρ υ) = eq-∖ (renₜ-≡ₜ r ρ) (renₜ-≡ₜ r υ)
-renₜ-≡ₜ r eq-▹$ = eq-▹$
-renₜ-≡ₜ r (eq-labTy eq) = eq-labTy (renₜ-≡ₜ r eq)
-renₜ-≡ₜ r (eq-$-∖) = eq-$-∖
+renₜ-≡ₜ r eq-map-▹ = eq-map-▹
+renₜ-≡ₜ r (eq-▹-⦅⦆ eq) = eq-▹-⦅⦆ (renₜ-≡ₜ r eq)
+renₜ-≡ₜ r (eq-map-∖) = eq-map-∖
 renₜ-≡ₜ r (eq-compl {xs = xs} {ys} {ozs = ozs}) = 
   eq-trans 
     (eq-compl  
       {ozs = fromWitness (tr Ordered (↻-renRowₜ-∖s r {xs} {ys}) ((orderedRenRowₜ r (xs ∖s ys) (toWitness ozs))))}) 
-    (eq-row (instᵣ (sym (↻-renRowₜ-∖s r {xs} {ys}))))
+    (eq-⦅⦆ (instᵣ (sym (↻-renRowₜ-∖s r {xs} {ys}))))
 renₜ-≡ₜ r (eq-map-id) = eq-map-id
 renₜ-≡ₜ r (eq-map-∘ {f = f} {g = g} {τ = τ}) = 
   eq-trans (eq-map-∘ {f = renₜ r f} {g = renₜ r g} {τ = renₜ r τ}) 
-  (eq-$ (eq-λ (eq-· (inst (sym (↻-liftₜ-weaken r f))) (eq-· (inst (sym (↻-liftₜ-weaken r g))) eq-refl))) eq-refl)
+  (eq-ξ-$ (eq-ξ-λ (eq-ξ-· (inst (sym (↻-liftₜ-weaken r f))) (eq-ξ-· (inst (sym (↻-liftₜ-weaken r g))) eq-refl))) eq-refl)
 
 renₜ-≡ᵣ {ρ₁ = ρ₁} {ρ₂} r eq-[] = eq-[]
 renₜ-≡ᵣ {ρ₁ = ρ₁} {ρ₂} r (eq-cons l x eq) = eq-cons l (renₜ-≡ₜ _ x) (renₜ-≡ᵣ r eq )
 
 renₜ-≡ₚ {π₁} {π₂} ρ (eq₁ eq-≲ eq₂) = renₜ-≡ₜ ρ eq₁ eq-≲ renₜ-≡ₜ ρ eq₂
-renₜ-≡ₚ {π₁} {π₂} ρ (eq₁ eq-· eq₂ ~ eq₃) = (renₜ-≡ₜ ρ eq₁) eq-· (renₜ-≡ₜ ρ eq₂) ~ (renₜ-≡ₜ ρ eq₃)
+renₜ-≡ₚ {π₁} {π₂} ρ (eq₁ eq-ξ-· eq₂ ~ eq₃) = (renₜ-≡ₜ ρ eq₁) eq-ξ-· (renₜ-≡ₜ ρ eq₂) ~ (renₜ-≡ₜ ρ eq₃)
 
 --------------------------------------------------------------------------------
 -- Lifting of substitutions respects type equivalence
@@ -96,26 +96,26 @@ subRowₜ-cong-≡ₜ : ∀ {σ₁  σ₂ : Substitutionₜ Δ₁ Δ₂}  →
                 (∀  {κ : Kind} (x : TVar Δ₁ κ) → σ₁ x ≡ₜ σ₂ x) → 
                  (ρ : RowLiteral (Type Δ₁ κ)) → sub σ₁ ρ ≡ᵣ sub σ₂ ρ
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (` α) = c α
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (`λ τ) = eq-λ (subₜ-cong-≡ₜ (liftsₜ-cong-≡ₜ c) τ)
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ · τ₁) = eq-· (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ `→ τ₁) = eq-→ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (`∀ τ)  = eq-∀ (subₜ-cong-≡ₜ (liftsₜ-cong-≡ₜ c) τ)
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (μ τ)  = eq-μ (subₜ-cong-≡ₜ c τ)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (`λ τ) = eq-ξ-λ (subₜ-cong-≡ₜ (liftsₜ-cong-≡ₜ c) τ)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ · τ₁) = eq-ξ-· (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ `→ τ₁) = eq-ξ-→ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (`∀ τ)  = eq-ξ-∀ (subₜ-cong-≡ₜ (liftsₜ-cong-≡ₜ c) τ)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (μ τ)  = eq-ξ-μ (subₜ-cong-≡ₜ c τ)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c ((ρ₁ · ρ₂ ~ ρ₃) ⇒ τ) = 
-    eq-⇒ 
-        ((subₜ-cong-≡ₜ c ρ₁) eq-· (subₜ-cong-≡ₜ c ρ₂) ~ (subₜ-cong-≡ₜ c ρ₃))
+    eq-ξ-⇒ 
+        ((subₜ-cong-≡ₜ c ρ₁) eq-ξ-· (subₜ-cong-≡ₜ c ρ₂) ~ (subₜ-cong-≡ₜ c ρ₃))
         (subₜ-cong-≡ₜ c τ)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c ((ρ₁ ≲ ρ₂) ⇒ τ) = 
-    eq-⇒ 
+    eq-ξ-⇒ 
         ((subₜ-cong-≡ₜ c ρ₁) eq-≲ (subₜ-cong-≡ₜ c ρ₂))
         (subₜ-cong-≡ₜ c τ)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (lab l)  = eq-refl
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (# ξ)  = eq-# (subₜ-cong-≡ₜ c ξ)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (# ξ)  = eq-ξ-# (subₜ-cong-≡ₜ c ξ)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ ▹ τ₁) = eq-▹ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁) 
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ $ τ₁) = eq-$ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (τ $ τ₁) = eq-ξ-$ (subₜ-cong-≡ₜ c τ) (subₜ-cong-≡ₜ c τ₁)
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c Π  = eq-refl    
 subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c Σ  = eq-refl                
-subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (⦅ ρ ⦆ ω) = eq-row (subRowₜ-cong-≡ₜ c ρ)
+subₜ-cong-≡ₜ {σ₁ = σ₁} {σ₂} c (⦅ ρ ⦆ ω) = eq-⦅⦆ (subRowₜ-cong-≡ₜ c ρ)
 subₜ-cong-≡ₜ c (ρ₂ ∖ ρ₁) = eq-∖ (subₜ-cong-≡ₜ c ρ₂) (subₜ-cong-≡ₜ c ρ₁)
 
 subRowₜ-cong-≡ₜ c [] = eq-[]
@@ -134,25 +134,25 @@ subₜ-≡ᵣ :  ∀ {σ : Substitutionₜ Δ₁ Δ₂} {ρ₁ ρ₂ : RowLitera
 subₜ-≡ₜ {σ} eq-refl = eq-refl 
 subₜ-≡ₜ {σ} (eq-sym eq) = eq-sym (subₜ-≡ₜ eq)
 subₜ-≡ₜ {σ} (eq-trans eq eq₁) = eq-trans (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
-subₜ-≡ₜ {σ} (eq-→ eq eq₁) = eq-→ (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
-subₜ-≡ₜ {σ} (eq-∀ eq) = eq-∀ (subₜ-≡ₜ eq)
-subₜ-≡ₜ {σ} (eq-μ eq) = eq-μ (subₜ-≡ₜ eq)
-subₜ-≡ₜ {σ} (eq-λ eq) = eq-λ (subₜ-≡ₜ eq)
-subₜ-≡ₜ {σ} (eq-· eq eq₁) = eq-· (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
-subₜ-≡ₜ {σ} (eq-$ eq eq₁) = eq-$ (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
+subₜ-≡ₜ {σ} (eq-ξ-→ eq eq₁) = eq-ξ-→ (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
+subₜ-≡ₜ {σ} (eq-ξ-∀ eq) = eq-ξ-∀ (subₜ-≡ₜ eq)
+subₜ-≡ₜ {σ} (eq-ξ-μ eq) = eq-ξ-μ (subₜ-≡ₜ eq)
+subₜ-≡ₜ {σ} (eq-ξ-λ eq) = eq-ξ-λ (subₜ-≡ₜ eq)
+subₜ-≡ₜ {σ} (eq-ξ-· eq eq₁) = eq-ξ-· (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
+subₜ-≡ₜ {σ} (eq-ξ-$ eq eq₁) = eq-ξ-$ (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
 subₜ-≡ₜ {σ} (eq-▹ eq eq₁) = eq-▹ (subₜ-≡ₜ eq) (subₜ-≡ₜ eq₁)
-subₜ-≡ₜ {σ} (eq-⇒ (ρ₁ eq-≲ x₂) eq) = 
-  eq-⇒ 
+subₜ-≡ₜ {σ} (eq-ξ-⇒ (ρ₁ eq-≲ x₂) eq) = 
+  eq-ξ-⇒ 
     (subₜ-≡ₜ ρ₁ eq-≲ subₜ-≡ₜ x₂) 
     (subₜ-≡ₜ eq)
-subₜ-≡ₜ {σ} (eq-⇒ (ρ₁ eq-· ρ₂ ~ ρ₃) eq) = 
-  eq-⇒ 
-    (subₜ-≡ₜ ρ₁ eq-· subₜ-≡ₜ ρ₂ ~ subₜ-≡ₜ ρ₃) 
+subₜ-≡ₜ {σ} (eq-ξ-⇒ (ρ₁ eq-ξ-· ρ₂ ~ ρ₃) eq) = 
+  eq-ξ-⇒ 
+    (subₜ-≡ₜ ρ₁ eq-ξ-· subₜ-≡ₜ ρ₂ ~ subₜ-≡ₜ ρ₃) 
     (subₜ-≡ₜ eq)
 subₜ-≡ₜ {σ = σ} {τ₁ = τ₁} eq-η = 
     eq-trans 
         (eq-η {f = sub σ τ₁}) 
-        (eq-λ (eq-· 
+        (eq-ξ-λ (eq-ξ-· 
             (inst (sym (trans (sym (↻-subₜ-renₜ τ₁)) (↻-renₜ-sub {σ = σ} {S} τ₁)) )) 
             eq-refl))
 subₜ-≡ₜ {σ = σ} {`λ τ₁ · τ₂} {.(τ₁ βₜ[ τ₂ ])} eq-β = 
@@ -163,30 +163,30 @@ subₜ-≡ₜ {σ} eq-Π = eq-Π
 subₜ-≡ₜ {σ} eq-Σ = eq-Σ
 subₜ-≡ₜ {σ} eq-Π-assoc = eq-Π-assoc
 subₜ-≡ₜ {σ} eq-Σ-assoc = eq-Σ-assoc
-subₜ-≡ₜ {σ} (eq-row x) =  eq-row (subₜ-≡ᵣ x)
+subₜ-≡ₜ {σ} (eq-⦅⦆ x) =  eq-⦅⦆ (subₜ-≡ᵣ x)
 subₜ-≡ₜ {σ = σ} (eq-map {F = F} {ρ = []}) = eq-map
 subₜ-≡ₜ {σ = σ} (eq-map {F = F} {ρ = (l , τ) ∷ ρ}) =
     eq-trans 
         (eq-map {F = sub σ F} {ρ = (l , sub σ τ) ∷ sub σ ρ}) 
-        (eq-row (eq-cons refl eq-refl (instᵣ (↻-sub-map σ F ρ))))
+        (eq-⦅⦆ (eq-cons refl eq-refl (instᵣ (↻-sub-map σ F ρ))))
 
-subₜ-≡ₜ {σ = σ} (eq-lab refl) = eq-refl
-subₜ-≡ₜ {σ = σ} (eq-# e) = eq-# (subₜ-≡ₜ e)
+subₜ-≡ₜ {σ = σ} (eq-ξ-lab refl) = eq-refl
+subₜ-≡ₜ {σ = σ} (eq-ξ-# e) = eq-ξ-# (subₜ-≡ₜ e)
 subₜ-≡ₜ {σ = σ} (eq-∖ eq₁ eq₂) = eq-∖ (subₜ-≡ₜ eq₁) (subₜ-≡ₜ eq₂)
-subₜ-≡ₜ {σ = σ} eq-▹$ = eq-▹$
-subₜ-≡ₜ {σ = σ} (eq-labTy eq) = eq-labTy (subₜ-≡ₜ {σ = σ} eq)
-subₜ-≡ₜ {σ = σ} (eq-$-∖) = eq-$-∖
+subₜ-≡ₜ {σ = σ} eq-map-▹ = eq-map-▹
+subₜ-≡ₜ {σ = σ} (eq-▹-⦅⦆ eq) = eq-▹-⦅⦆ (subₜ-≡ₜ {σ = σ} eq)
+subₜ-≡ₜ {σ = σ} (eq-map-∖) = eq-map-∖
 subₜ-≡ₜ {σ = σ} (eq-compl {xs = xs} {ys} {zs} {ozs = ozs}) = 
   eq-trans 
     (eq-compl  
       {ozs = fromWitness (tr Ordered (↻-subRowₜ-∖s σ {xs} {ys}) ((orderedSubRowₜ σ (xs ∖s ys) (toWitness ozs))))}) 
-    (eq-row (instᵣ (sym (↻-subRowₜ-∖s σ {xs} {ys}))))
+    (eq-⦅⦆ (instᵣ (sym (↻-subRowₜ-∖s σ {xs} {ys}))))
 subₜ-≡ₜ {σ = σ} (eq-map-id) = eq-map-id
 subₜ-≡ₜ {σ = σ} (eq-map-∘ {f = f} {g = g} {τ = τ}) = 
   eq-trans 
     (eq-map-∘ {f = sub σ f} {sub σ g} {sub σ τ}) 
-    (eq-$ 
-      (eq-λ (eq-· (inst (sym (↻-liftsₜ-weaken σ f))) (eq-· (inst (sym (↻-liftsₜ-weaken σ g))) eq-refl))) 
+    (eq-ξ-$ 
+      (eq-ξ-λ (eq-ξ-· (inst (sym (↻-liftsₜ-weaken σ f))) (eq-ξ-· (inst (sym (↻-liftsₜ-weaken σ g))) eq-refl))) 
       eq-refl)
 
 subₜ-≡ᵣ {ρ₁ = ρ₁} {ρ₂} eq-[] = eq-[]

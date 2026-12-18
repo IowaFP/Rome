@@ -20,7 +20,7 @@ eq-Π▹ : ∀ {l} {τ : Type Δ R[ κ ]}{nl : NotLabel κ} →
 
         ----------------------------
         (Π {notLabel = nl} · (l ▹ τ)) ≡ₜ (l ▹ (Π {notLabel = nl} · τ))
-eq-Π▹ = eq-Π ○ eq-▹$
+eq-Π▹ = eq-Π ○ eq-map-▹
 
 --------------------------------------------------------------------------------
 -- Type identity needed in eq-Πλ to reduce 
@@ -75,20 +75,20 @@ eq-Πλ {κ₁ = κ₁} {κ₂} l τ nl =
   Π · (l ▹ `λ τ)                       
     ≡ₜ⟨ eq-η ⟩ 
   `λ (weakenₜ (Π · (l ▹ `λ τ)) · ` Z)  
-    ≡ₜ⟨ eq-λ eq-Π-assoc ⟩ 
+    ≡ₜ⟨ eq-ξ-λ eq-Π-assoc ⟩ 
   `λ (Π · (weakenₜ (l ▹ `λ τ) ?? ` Z)) 
-    ≡ₜ⟨ eq-λ (eq-· eq-refl (eq-· eq-β eq-refl)) ⟩
+    ≡ₜ⟨ eq-ξ-λ (eq-ξ-· eq-refl (eq-ξ-· eq-β eq-refl)) ⟩
   `λ
     (Π ·
     ((`λ (`λ (` Z · ` (S Z)) $ ` (S Z)) 
       βₜ[ weakenₜ (l ▹ `λ τ) ]) · ` Z)) 
-    ≡ₜ⟨ (eq-λ ∘ eq-· eq-refl) eq-β ⟩ 
+    ≡ₜ⟨ (eq-ξ-λ ∘ eq-ξ-· eq-refl) eq-β ⟩ 
   `λ
     (Π ·
     (subₜ (liftsₜ (extendₜ ` (weakenₜ (l ▹ `λ τ))))
       (`λ (` Z · ` (S Z)) $ ` (S Z))
       βₜ[ ` Z ]))                        
-    ≡ₜ⟨ (eq-λ ∘ eq-· eq-refl) eq-▹$ ⟩
+    ≡ₜ⟨ (eq-ξ-λ ∘ eq-ξ-· eq-refl) eq-map-▹ ⟩
   `λ
     (Π ·
     (subₜ (extendₜ ` (` Z)) (renₜ S (renₜ S l)) ▹
@@ -97,7 +97,7 @@ eq-Πλ {κ₁ = κ₁} {κ₂} l τ nl =
         (`λ (` Z · ` (S Z))))
       · subₜ (extendₜ ` (` Z)) 
             (renₜ S (renₜ S (`λ τ)))))) 
-    ≡ₜ⟨ (eq-λ ∘ eq-· eq-refl) 
+    ≡ₜ⟨ (eq-ξ-λ ∘ eq-ξ-· eq-refl) 
         (eq-▹ (inst (subₜ-weaken (weakenₜ l) (` Z))) eq-β) ⟩ 
   `λ
     (Π ·
@@ -106,12 +106,12 @@ eq-Πλ {κ₁ = κ₁} {κ₂} l τ nl =
       (subₜ (liftsₜ (liftsₜ (extendₜ ` (weakenₜ (l ▹ `λ τ)))))
         (` Z · ` (S Z)))
       βₜ[ subₜ (extendₜ ` (` Z)) (renₜ S (renₜ S (`λ τ))) ]))) 
-    ≡ₜ⟨ (eq-λ {κ₂ = κ₂} ∘ (eq-· {τ₁ = Π {notLabel = nl}} eq-refl) ∘ (eq-▹ eq-refl)) eq-β ⟩
+    ≡ₜ⟨ (eq-ξ-λ {κ₂ = κ₂} ∘ (eq-ξ-· {τ₁ = Π {notLabel = nl}} eq-refl) ∘ (eq-▹ eq-refl)) eq-β ⟩
   `λ
       (Π ·
         (weakenₜ l ▹
         (subₜ (liftsₜ (extendₜ ` (` Z)))
           (renₜ (liftₜ S) (renₜ (liftₜ S) τ))
           βₜ[ ` Z ])))
-    ≡ₜ⟨ eq-λ (eq-· eq-refl (eq-▹ eq-refl (inst (subₜ-weaken-over-lift² τ)))) ⟩ 
+    ≡ₜ⟨ eq-ξ-λ (eq-ξ-· eq-refl (eq-▹ eq-refl (inst (subₜ-weaken-over-lift² τ)))) ⟩ 
   `λ (Π · (weakenₜ l ▹ τ)) ∎

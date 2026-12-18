@@ -569,7 +569,7 @@ stability-map-⦅⦆ f xs oxs = cong-⦅  (sym (stability-map f xs)) ⦆nf
 -- ↻-⇑-$ : ∀ (φ : NormalType Δ (κ₁ `→ κ₂)) (ρ : NormalType Δ R[ κ₁ ]) → 
 --             ⇑ φ $ ⇑ ρ ≡ₜ ⇑ (φ $' ρ)
 -- ↻-⇑-$ φ (ρ $ x) = {!!}
--- ↻-⇑-$ φ (⦅ ρ ⦆ ω) = eq-trans eq-map (eq-row {!!})
+-- ↻-⇑-$ φ (⦅ ρ ⦆ ω) = eq-trans eq-map (eq-⦅⦆ {!!})
 -- ↻-⇑-$ φ (ρ ∖ ρ₁) = {!!} -- eq-trans {!eq-!} {!!}
 -- ↻-⇑-$ φ (l ▹ⁿ ρ) = {!!}
 

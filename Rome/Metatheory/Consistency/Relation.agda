@@ -82,14 +82,14 @@ ConsistentKripkeNE {Δ₁ = Δ₁} {κ₁ = κ₁} {κ₂ = κ₂} f F =
 η-norm-≡ₜ'ren {κ = L} τ = eq-refl
 η-norm-≡ₜ'ren {κ = κ `→ κ₁} τ {r} = 
   eq-trans 
-    (eq-λ (η-norm-≡ₜ'ren (ren S τ · reify (reflect (` Z))) {liftₜ r})) 
+    (eq-ξ-λ (η-norm-≡ₜ'ren (ren S τ · reify (reflect (` Z))) {liftₜ r})) 
   (eq-trans 
-    (eq-λ (eq-· 
+    (eq-ξ-λ (eq-ξ-· 
       (inst (trans (↻-ren-⇑ₙₑ (liftₜ r) (ren S τ)) (ap (renₜ (liftₜ r)) (↻-ren-⇑ₙₑ S  τ)))) 
       (η-norm-≡ₜ'ren (` Z) {liftₜ r}))) 
-  (eq-trans (eq-λ (eq-· (eq-trans (inst (↻-liftₜ-weaken r (⇑ₙₑ τ))) (inst (ap (renₜ S) (sym (↻-ren-⇑ₙₑ  r τ))))) eq-refl)) 
+  (eq-trans (eq-ξ-λ (eq-ξ-· (eq-trans (inst (↻-liftₜ-weaken r (⇑ₙₑ τ))) (inst (ap (renₜ S) (sym (↻-ren-⇑ₙₑ  r τ))))) eq-refl)) 
     (eq-sym eq-η)))
-η-norm-≡ₜ'ren {κ = R[ κ ]} τ {r} = eq-trans (eq-$ (eq-λ (η-norm-≡ₜ'ren (` Z) {liftₜ r})) eq-refl) eq-map-id
+η-norm-≡ₜ'ren {κ = R[ κ ]} τ {r} = eq-trans (eq-ξ-$ (eq-ξ-λ (η-norm-≡ₜ'ren (` Z) {liftₜ r})) eq-refl) eq-map-id
 
 η-norm-≡ₜ : ∀ (τ : NeutralType Δ κ) → ⇑ (η-norm τ) ≡ₜ ⇑ₙₑ τ 
 η-norm-≡ₜ  τ = 
@@ -113,14 +113,14 @@ reflect-⟦⟧≈ {κ = ★} e = e
 reflect-⟦⟧≈ {κ = L} e = e 
 reflect-⟦⟧≈ {κ = κ₁ `→ κ₂} {τ} {υ} e = 
     λ ρ q → reflect-⟦⟧≈ 
-    (eq-· 
+    (eq-ξ-· 
         (eq-sym (eq-trans (inst (↻-ren-⇑ₙₑ ρ υ)) 
             (renₜ-≡ₜ ρ (eq-sym e)))) 
         (reify-⟦⟧≈ q)) 
 reflect-⟦⟧≈ {κ = R[ κ ]} e = 
-  `λ (⇑ (η-norm (` Z))) , eq-trans (eq-sym eq-map-id) (eq-$ (eq-λ (eq-sym (η-norm-≡ₜ (` Z)))) e) , 
+  `λ (⇑ (η-norm (` Z))) , eq-trans (eq-sym eq-map-id) (eq-ξ-$ (eq-ξ-λ (eq-sym (η-norm-≡ₜ (` Z)))) e) , 
   λ r {v = v} {V} eq → reflect-⟦⟧≈ (eq-trans 
-    (eq-· eq-refl eq) 
+    (eq-ξ-· eq-refl eq) 
     (eq-trans 
       eq-β 
       (eq-trans 
@@ -133,21 +133,21 @@ reify-⟦⟧≈ {κ = L} {τ} {V} e = e
 reify-⟦⟧≈ {κ = κ₁ `→ κ₂} {τ} {F} e = 
     eq-trans 
         eq-η 
-        (eq-λ (eq-trans 
+        (eq-ξ-λ (eq-trans 
             (reify-⟦⟧≈ (e S (reflect-⟦⟧≈ eq-refl))) 
             eq-refl))
 
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {row (zero , P) _} (eq , I) = eq
-reify-⟦⟧≈ {κ = R[ κ ]} {τ} {row (suc n , P) _} (eq , I) = eq-trans eq (eq-row (eq-cons refl eq-refl (instᵣ refl)))
+reify-⟦⟧≈ {κ = R[ κ ]} {τ} {row (suc n , P) _} (eq , I) = eq-trans eq (eq-⦅⦆ (eq-cons refl eq-refl (instᵣ refl)))
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {l ▹ V} eq = fst eq
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {V₂ ∖ V₁} eq = eq .fst
 reify-⟦⟧≈ {κ = R[ κ ]} {τ} {φ $ ρ} (f , eq , rel) = 
   eq-trans 
     eq 
-    (eq-$  
+    (eq-ξ-$  
       (eq-trans 
         eq-η
-        (eq-λ (reify-⟦⟧≈ (rel S (eq-sym (η-norm-≡ₜ (` Z))))))) 
+        (eq-ξ-λ (reify-⟦⟧≈ (rel S (eq-sym (η-norm-≡ₜ (` Z))))))) 
       eq-refl)
 
 reify-⟦⟧≈ᵣ : ∀ {xs : RowLiteral (Type Δ κ)} {V :  Row (SemType Δ κ)} → 
@@ -167,7 +167,7 @@ subst-⟦⟧≈ : ∀ {τ₁ τ₂ : Type Δ κ} →
 
 subst-⟦⟧≈ {κ = ★} {τ₁ = τ₁} {τ₂} q {V} rel = eq-trans (eq-sym q) rel
 subst-⟦⟧≈ {κ = L} {τ₁ = τ₁} {τ₂} q {V} rel = eq-trans (eq-sym q) rel
-subst-⟦⟧≈ {κ = κ `→ κ₁} {τ₁ = τ₁} {τ₂} q {F} rel = λ ρ {v} {V} rel-v → subst-⟦⟧≈ (eq-· (renₜ-≡ₜ ρ q) eq-refl) (rel ρ rel-v)
+subst-⟦⟧≈ {κ = κ `→ κ₁} {τ₁ = τ₁} {τ₂} q {F} rel = λ ρ {v} {V} rel-v → subst-⟦⟧≈ (eq-ξ-· (renₜ-≡ₜ ρ q) eq-refl) (rel ρ rel-v)
 subst-⟦⟧≈ {κ = R[ κ ]} {τ₁ = τ₁} {τ₂} q {φ $ n} (f , eq , rel) = f , (eq-trans (eq-sym q) eq) , rel
 subst-⟦⟧≈ {κ = R[ κ ]} {τ₁ = τ₁} {τ₂} q {row (n , P) _} (eq , I) = eq-trans (eq-sym q) eq , I
 subst-⟦⟧≈ {κ = R[ κ ]} {τ₁ = τ₁} {τ₂} q {l ▹ τ} (eq , rel) = eq-trans (eq-sym q) eq , rel
@@ -240,18 +240,18 @@ ren-⟦⟧≈ᵣ' : ∀ {Δ₁ : KEnv} {Δ₂ : KEnv} {κ : Kind}
 ↻-ren-⇑-reify r (φ $ N) (f , eq , rel₁) = 
   (eq-trans 
     (renₜ-≡ₜ r eq) 
-    (eq-$ 
+    (eq-ξ-$ 
       (eq-trans 
         eq-η 
-        (eq-λ (eq-trans 
-          (eq-· (inst (sym (renₜ-comp r S f))) eq-refl)
+        (eq-ξ-λ (eq-trans 
+          (eq-ξ-· (inst (sym (renₜ-comp r S f))) eq-refl)
           ((reify-⟦⟧≈ (rel₁ (S ∘ r) (eq-sym (η-norm-≡ₜ (` Z))))))))) 
       (inst (sym (↻-ren-⇑ₙₑ r N)))))
 ↻-ren-⇑-reify r (x₁ ▹ x₂) rel = 
   eq-▹ 
     (inst (sym (↻-ren-⇑ₙₑ r x₁))) 
     (reify-⟦⟧≈ (ren-⟦⟧≈ r (rel .snd)))
-↻-ren-⇑-reify r (row (n , P) x₁) rel = eq-row (reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' r n P (rel .snd)))
+↻-ren-⇑-reify r (row (n , P) x₁) rel = eq-⦅⦆ (reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' r n P (rel .snd)))
 ↻-ren-⇑-reify r ((V₂ ∖ V₁) {nr}) (eq , rel₂ , rel₁) = ↻-ren-⇑-reify-∖ r V₂ V₁ rel₂ rel₁ nr                 
 
 ↻-ren-⇑-reify-∖ r (l ▹ τ) V₂ rel₂ rel₁ ev = eq-∖ (↻-ren-⇑-reify r (l ▹ τ) rel₂) (↻-ren-⇑-reify r V₂ rel₁)
@@ -270,15 +270,15 @@ ren-⟦⟧≈ᵣ ρ (suc n) P (rel-fzero , rel-fsuc) = (refl , refl-⟦⟧≈ (r
 
 ren-⟦⟧≈ {κ = ★} ρ {v} {V} rel-v = eq-trans (renₜ-≡ₜ ρ rel-v) (eq-sym ((inst (↻-ren-⇑ ρ V))))
 ren-⟦⟧≈ {κ = L} ρ {v} {V} rel-v = eq-trans (renₜ-≡ₜ ρ rel-v) (eq-sym ((inst (↻-ren-⇑ ρ V))))
-ren-⟦⟧≈ {κ = κ `→ κ₁} ρ₁ {v₁} {V₁} rel-v₁ ρ₂ {v₂} {V₂} rel-v₂  = subst-⟦⟧≈ (eq-· (inst (renₜ-comp ρ₁ ρ₂ v₁)) eq-refl) (rel-v₁ (ρ₂ ∘ ρ₁) rel-v₂)
+ren-⟦⟧≈ {κ = κ `→ κ₁} ρ₁ {v₁} {V₁} rel-v₁ ρ₂ {v₂} {V₂} rel-v₂  = subst-⟦⟧≈ (eq-ξ-· (inst (renₜ-comp ρ₁ ρ₂ v₁)) eq-refl) (rel-v₁ (ρ₂ ∘ ρ₁) rel-v₂)
 ren-⟦⟧≈ {κ = R[ κ ]} ρ {v} {φ $ n} (f , eq , rel-v) = 
   renₜ ρ f , 
-  eq-trans (renₜ-≡ₜ ρ eq) (eq-$ eq-refl (inst (sym (↻-ren-⇑ₙₑ ρ n)))) , 
-  (λ r v-eq → subst-⟦⟧≈ (eq-· (inst (renₜ-comp ρ r f)) eq-refl) (rel-v (r ∘ ρ) v-eq)) 
+  eq-trans (renₜ-≡ₜ ρ eq) (eq-ξ-$ eq-refl (inst (sym (↻-ren-⇑ₙₑ ρ n)))) , 
+  (λ r v-eq → subst-⟦⟧≈ (eq-ξ-· (inst (renₜ-comp ρ r f)) eq-refl) (rel-v (r ∘ ρ) v-eq)) 
 ren-⟦⟧≈ {κ = R[ κ ]} ρ {v} {row (n , P) _} (eq , rel) = 
   eq-trans 
     (renₜ-≡ₜ ρ eq) 
-    (eq-row ( reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' ρ n P rel))) , 
+    (eq-⦅⦆ ( reify-⟦⟧≈ᵣ (ren-⟦⟧≈ᵣ' ρ n P rel))) , 
   ren-⟦⟧≈ᵣ ρ n P rel
 ren-⟦⟧≈ {κ = R[ κ ]} r {v} {l ▹ V} (eq , rel) = 
   eq-trans 
@@ -357,8 +357,8 @@ reifyConsistentKripkeNE-≡ₜ : ∀ {τ : Type Δ R[ κ₂ ]} {f : Type Δ (κ�
 reifyConsistentKripkeNE-≡ₜ eq rel-f = 
   (eq-trans 
       eq
-      (eq-$ 
-        (eq-trans eq-η (eq-λ (reify-⟦⟧≈ (rel-f S {` Z} (eq-sym (η-norm-≡ₜ (` Z))))))) 
+      (eq-ξ-$ 
+        (eq-trans eq-η (eq-ξ-λ (reify-⟦⟧≈ (rel-f S {` Z} (eq-sym (η-norm-≡ₜ (` Z))))))) 
         eq-refl))
 
 

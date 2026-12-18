@@ -129,7 +129,7 @@ fund-≈ᵣ : ∀ {Δ₂ : KEnv} {κ : Kind}
             η₁ ≈ₑ η₂ → ρ₁ ≡ᵣ ρ₂ → ⟦ ρ₁ ⟧ᵣ η₁ ≈ᵣ ⟦ ρ₂ ⟧ᵣ η₂
 
 fund-≈-pred e (τ₁ eq-≲ τ₂) = ap₂ _≲_ (reify-≈ (fund-≈ e τ₁)) (reify-≈ (fund-≈ e τ₂))
-fund-≈-pred e (τ₁ eq-· τ₂ ~ τ₃) rewrite
+fund-≈-pred e (τ₁ eq-ξ-· τ₂ ~ τ₃) rewrite
     reify-≈ (fund-≈ e τ₁) 
   | reify-≈ (fund-≈ e τ₂) 
   | reify-≈ (fund-≈ e τ₃) = refl
@@ -137,15 +137,15 @@ fund-≈-pred e (τ₁ eq-· τ₂ ~ τ₃) rewrite
 fund-≈ {τ₁ = τ} e eq-refl = idext e τ
 fund-≈ e (eq-sym eq) = sym-≈ (fund-≈ (sym-≈ ∘ e) eq)
 fund-≈ e (eq-trans eq₁ eq₂) = trans-≈ (fund-≈ (refl-≈ˡ ∘ e) eq₁) (fund-≈ e eq₂)
-fund-≈ e (eq-→ eq-τ eq-υ) = ap₂ _`→_ (fund-≈ e eq-τ) (fund-≈ e eq-υ)
-fund-≈ {κ = κ} e (eq-· eq₁ eq₂) = cong-App (fund-≈ e eq₁) (fund-≈ e eq₂)
-fund-≈ e (eq-∀ eq) = ap `∀ (fund-≈ (extend-≈ (ren-≈ S ∘ e) (reflect-≈ refl)) eq)
-fund-≈ {η₁ = η₁} {η₂} e (eq-μ {τ = τ} {υ} eq) 
+fund-≈ e (eq-ξ-→ eq-τ eq-υ) = ap₂ _`→_ (fund-≈ e eq-τ) (fund-≈ e eq-υ)
+fund-≈ {κ = κ} e (eq-ξ-· eq₁ eq₂) = cong-App (fund-≈ e eq₁) (fund-≈ e eq₂)
+fund-≈ e (eq-ξ-∀ eq) = ap `∀ (fund-≈ (extend-≈ (ren-≈ S ∘ e) (reflect-≈ refl)) eq)
+fund-≈ {η₁ = η₁} {η₂} e (eq-ξ-μ {τ = τ} {υ} eq) 
   with ⟦ τ ⟧ₜ η₁ | ⟦ υ ⟧ₜ η₂ | fund-≈ e eq
 ... |  y         | y₁        | Unif-F , Unif-G , Ext = 
   ap μ (ap `λ (Ext S refl))
-fund-≈ e (eq-# eq) rewrite fund-≈ e eq = refl
-fund-≈ e (eq-λ {τ = τ} {υ = υ} eq) = 
+fund-≈ e (eq-ξ-# eq) rewrite fund-≈ e eq = refl
+fund-≈ e (eq-ξ-λ {τ = τ} {υ = υ} eq) = 
     (λ ρ₁ ρ₂ V₁ V₂ q → trans-≈ 
       (↻-renSem-eval ρ₂ τ (extend-≈ (λ x → ren-≈ ρ₁ (e x)) q)) 
       (idext (λ { Z → ren-≈ ρ₂ (refl-≈ʳ q)
@@ -174,7 +174,7 @@ fund-≈ {η₁ = η₁} {η₂ = η₂} e (eq-β {τ₁ = τ₁} {τ₂}) =
 fund-≈ {η₁ = η₁} {η₂} e (eq-▹ {l₁ = l₁} {l₂} eq-l eq-τ) with ⟦ l₁ ⟧ₜ η₁ | ⟦ l₂ ⟧ₜ η₂ | fund-≈ e eq-l 
 ... | ne x | ne x | refl = (refl , refl) , fund-≈ e eq-τ
 ... | lab l | lab l | refl = refl , (λ { fzero → refl , fund-≈ e eq-τ } )
-fund-≈ e (eq-⇒ eq-π eq-τ) = ap₂ _⇒_ (fund-≈-pred e eq-π) (fund-≈ e eq-τ)
+fund-≈ e (eq-ξ-⇒ eq-π eq-τ) = ap₂ _⇒_ (fund-≈-pred e eq-π) (fund-≈ e eq-τ)
 fund-≈ e (eq-Π-assoc {ρ = ρ} {τ}) = 
   cong-⟨Π⟩ 
     (cong-$ 
@@ -187,7 +187,7 @@ fund-≈ e (eq-Σ-assoc {ρ = ρ} {τ}) =
       (ren-≈ id (idext e ρ))) 
 fund-≈ e (eq-Π {ρ = ρ} {nl}) = cong-$ (idext e (Π {notLabel = nl})) (idext e ρ)
 fund-≈ e (eq-Σ {ρ = ρ} {nl}) = cong-$ (idext e (Σ {notLabel = nl})) (idext e ρ) 
-fund-≈ e (eq-$ t u) = cong-$ (fund-≈ e t) (fund-≈ e u)
+fund-≈ e (eq-ξ-$ t u) = cong-$ (fund-≈ e t) (fund-≈ e u)
 fund-≈ {Δ₁ = Δ₁} {κ = κ} {η₁ = η₁} {η₂} e (eq-map {κ₁ = κ₁} {κ₂} {F = F} {ρ = ρ} {ω}) = go ρ
   where
     go : (ρ : RowLiteral (Type Δ₁ κ₁)) → 
@@ -197,21 +197,21 @@ fund-≈ {Δ₁ = Δ₁} {κ = κ} {η₁ = η₁} {η₂} e (eq-map {κ₁ = κ
     go [] = refl , (λ ())
     go (x ∷ ρ) with ⟦ ρ ⟧ᵣ η₁ | go ρ
     ... | n , P | refl , eq = refl , (λ { fzero → refl , (cong-App (idext e F) (idext e (x . snd))) ; (fsuc i) → eq i })
-fund-≈ e (eq-row eq) = fund-≈ᵣ e eq
-fund-≈ e (eq-lab refl) = refl
-fund-≈ {η₁ = η₁} {η₂} e (eq-▹$ {l = l} {τ = τ} {F}) with ⟦ l ⟧ₜ η₁ | ⟦ l ⟧ₜ η₂ | idext e l
+fund-≈ e (eq-⦅⦆ eq) = fund-≈ᵣ e eq
+fund-≈ e (eq-ξ-lab refl) = refl
+fund-≈ {η₁ = η₁} {η₂} e (eq-map-▹ {l = l} {τ = τ} {F}) with ⟦ l ⟧ₜ η₁ | ⟦ l ⟧ₜ η₂ | idext e l
 ... | ne x | ne x | refl = (refl , refl) , cong-App (idext e F) (idext e τ)
 ... | lab l | lab l | refl = refl , λ { fzero → refl , idext e (F · τ) }
 fund-≈ {η₁ = η₁} {η₂} e (eq-∖ eq₂ eq₁) = cong-⟨∖⟩ (fund-≈ e eq₂) (fund-≈ e eq₁)
-fund-≈ {η₁ = η₁} {η₂} e (eq-labTy {l = l} {τ = τ} eq) with ⟦ l ⟧ₜ η₁ | fund-≈ e eq 
+fund-≈ {η₁ = η₁} {η₂} e (eq-▹-⦅⦆ {l = l} {τ = τ} eq) with ⟦ l ⟧ₜ η₁ | fund-≈ e eq 
 ... | lab ℓ | refl = refl , (λ { fzero → refl , idext e τ })
-fund-≈ {η₁ = η₁} {η₂} e (eq-$-∖ {F = F} {ρ₂} {ρ₁}) 
+fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) 
   with ⟦ ρ₂ ⟧ₜ η₁ | ⟦ ρ₂ ⟧ₜ η₂ | idext e ρ₂
-fund-≈ {η₁ = η₁} {η₂} e (eq-$-∖ {F = F} {ρ₂} {ρ₁}) | x₁ ▹ x₂ | x₃ ▹ x₄ | fst₁ , snd₁ = 
+fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) | x₁ ▹ x₂ | x₃ ▹ x₄ | fst₁ , snd₁ = 
   (fst₁ , idext e F .snd .snd id snd₁) , (cong-$ (idext e F) (idext e ρ₁))
-fund-≈ {η₁ = η₁} {η₂} e (eq-$-∖ {F = F} {ρ₂} {ρ₁}) | x₁ ∖ x₂ | y₁ ∖ y₂ | fst₁ , snd₁ = 
+fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) | x₁ ∖ x₂ | y₁ ∖ y₂ | fst₁ , snd₁ = 
   ((cong-$ (idext e F) fst₁) , (cong-$ (idext e F) snd₁)) , (cong-$ (idext e F) (idext e ρ₁))
-fund-≈ {η₁ = η₁} {η₂} e (eq-$-∖ {F = F} {ρ₂} {ρ₁}) | φ₁ $ n₁ | φ₂ $ n₂ | ((refl , Unif-φ₁ , Unif-φ₂ , Ext-φ) , (refl , refl)) = 
+fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) | φ₁ $ n₁ | φ₂ $ n₂ | ((refl , Unif-φ₁ , Unif-φ₂ , Ext-φ) , (refl , refl)) = 
   ((refl ,
   (λ r₁ r₂ n → trans-≈ 
       (idext e F .fst r₁ r₂ (φ₁ r₁ n) (φ₂ r₁ n) (Ext-φ r₁ n)) 
@@ -227,7 +227,7 @@ fund-≈ {η₁ = η₁} {η₂} e (eq-$-∖ {F = F} {ρ₂} {ρ₁}) | φ₁ $ 
   (λ r v → idext e F .snd .snd  r (Ext-φ r v))) , 
   (refl , refl)) ,
   (cong-$ (idext e F) (idext e ρ₁))
-fund-≈ {η₁ = η₁} {η₂} e (eq-$-∖ {F = F} {ρ₂} {ρ₁}) | row (n , P) ω₂-1 | row (.n , P') ω₂-2 | refl , I
+fund-≈ {η₁ = η₁} {η₂} e (eq-map-∖ {F = F} {ρ₂} {ρ₁}) | row (n , P) ω₂-1 | row (.n , P') ω₂-2 | refl , I
   with ⟦ ρ₁ ⟧ₜ η₁ | ⟦ ρ₁ ⟧ₜ η₂ | idext e ρ₁ 
 ... | x₃ ▹ x₄ | x₅ ▹ x₆ | fst₂ , snd₂ = 
   (refl , (λ i → I i .fst , idext e F .snd .snd id (I i .snd))) , fst₂ , (idext e F .snd .snd id snd₂)
@@ -350,7 +350,7 @@ soundness-row {ρ₁ = ρ₁} {ρ₂} eq with
             {τ₁ = ⇑ F $ ⇑ ρ₁} 
             {τ₂ = ⇑ F $ ⇑ ρ₁} 
             idEnv-≈ 
-            (eq-$ 
+            (eq-ξ-$ 
               eq-refl 
               eq-refl))))) 
 

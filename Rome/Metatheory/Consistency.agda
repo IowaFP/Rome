@@ -67,7 +67,7 @@ map-over-⇑ᵣ : ∀ {Δ : KEnv} {κ₁ : Kind} (f : Type Δ (κ₁ `→ κ₂)
 map-over-⇑ᵣ f F zero P rel-f rel-P = tt
 map-over-⇑ᵣ f F (suc n) P rel-f rel-P = 
   (refl , 
-  (subst-⟦⟧≈ (eq-· (inst (renₜ-id f)) eq-refl) (rel-f id (rel-P .fst .snd)))) , 
+  (subst-⟦⟧≈ (eq-ξ-· (inst (renₜ-id f)) eq-refl) (rel-f id (rel-P .fst .snd)))) , 
   (map-over-⇑ᵣ f F n (P ∘ fsuc) rel-f (rel-P .snd))              
 
 --------------------------------------------------------------------------------
@@ -80,39 +80,39 @@ cong-$⟦⟧≈ : ∀ (f : Type Δ (κ₁ `→ κ₂)) (F : SemType Δ (κ₁ `�
                 ⟦ f $ v ⟧≈ F ⟨$⟩ V 
 cong-$⟦⟧≈ f F v (φ $ n) rel-f (g , g-eq , g-sound) = 
   (`λ (weakenₜ f · (weakenₜ g · (` Z)))) , 
-  (eq-trans (eq-$ eq-refl g-eq) eq-map-∘) , 
+  (eq-trans (eq-ξ-$ eq-refl g-eq) eq-map-∘) , 
   (λ r vee → 
     subst-⟦⟧≈ 
       (eq-trans 
-        (eq-· 
+        (eq-ξ-· 
           (inst (subₜ-weaken-over-lift r f _)) 
-          (eq-· 
+          (eq-ξ-· 
             (inst (subₜ-weaken-over-lift r g _)) 
             eq-refl)) (eq-sym eq-β)) 
       (rel-f r (g-sound r vee)))
 cong-$⟦⟧≈ f F v (l ▹ τ) rel-f (eq , rel) = 
   eq-trans 
-    (eq-$ eq-refl eq) 
+    (eq-ξ-$ eq-refl eq) 
   (eq-trans 
-    eq-▹$ 
+    eq-map-▹ 
   (eq-▹ 
     eq-refl 
     (reify-⟦⟧≈ 
       (subst-⟦⟧≈ 
-        (eq-· (inst (renₜ-id f)) eq-refl) 
+        (eq-ξ-· (inst (renₜ-id f)) eq-refl) 
         (rel-f id rel))))) , 
   refl-⟦⟧≈ (rel-f id rel)
 cong-$⟦⟧≈ f F v (row (n , P) x₁) rel-f (eq , rel) = 
   (eq-trans 
-    (eq-$ eq-refl eq) 
+    (eq-ξ-$ eq-refl eq) 
   (eq-trans eq-map 
-  (eq-row (reify-⟦⟧≈ᵣ (map-over-⇑ᵣ f F n P rel-f rel))))) , 
+  (eq-⦅⦆ (reify-⟦⟧≈ᵣ (map-over-⇑ᵣ f F n P rel-f rel))))) , 
   refl-⟦⟧≈ᵣ (map-over-⇑ᵣ f F n P rel-f rel)
 cong-$⟦⟧≈ f F v ((V₂ ∖ V₁) {nr}) rel-f (eq , rel₂ , rel₁) = 
   (eq-trans 
-    (eq-$ eq-refl (eq-trans eq (↻-⇑-reify-∖ V₂ V₁ {nr}))) 
+    (eq-ξ-$ eq-refl (eq-trans eq (↻-⇑-reify-∖ V₂ V₁ {nr}))) 
   (eq-trans 
-    eq-$-∖ 
+    eq-map-∖ 
   (eq-trans 
     (eq-∖ 
       (reify-⟦⟧≈ (cong-$⟦⟧≈ f F (⇑ (reify V₂)) V₂ rel-f rel₂)) 
@@ -159,12 +159,12 @@ sound-apply v V rel-v r {g} {G} rel-G =
     (eq-sym eq-β)
   (subst-⟦⟧≈ 
     (eq-sym 
-      (eq-· eq-refl 
+      (eq-ξ-· eq-refl 
       (eq-trans 
         (inst (ap (sub (extendₜ ` g)) (↻-liftₜ-weaken r v)))
         (inst (subₜ-weaken (renₜ r v) g))))) 
   (subst-⟦⟧≈ 
-    (eq-· (inst (renₜ-id g)) eq-refl) 
+    (eq-ξ-· (inst (renₜ-id g)) eq-refl) 
     (rel-G id (ren-⟦⟧≈ r rel-v))))
 
 --------------------------------------------------------------------------------
@@ -229,34 +229,34 @@ map-Σ : ∀ {nl : NotLabel κ} (n : ℕ) (P : Fin n → Label × SemType Δ R[ 
 --------------------------------------------------------------------------------
 -- Consistency of Π and ⟨Π⟩ definition
 
-sound-Π {κ₁ = ★} ρ {v} {V} q = eq-· eq-refl (reify-⟦⟧≈ q)
+sound-Π {κ₁ = ★} ρ {v} {V} q = eq-ξ-· eq-refl (reify-⟦⟧≈ q)
 sound-Π {κ₁ = L} {nl = ()} ρ {v} {V} q
 sound-Π {κ₁ = κ₁ `→ κ₂} ρ {v} {φ $ n} (f , eq , sound-f) r {v'} {V'} rel-v = 
   subst-⟦⟧≈ 
-    (eq-· (eq-· eq-refl (eq-sym (renₜ-≡ₜ r eq))) eq-refl) 
+    (eq-ξ-· (eq-ξ-· eq-refl (eq-sym (renₜ-≡ₜ r eq))) eq-refl) 
   (subst-⟦⟧≈ 
     (eq-sym eq-Π-assoc)
     (sound-Π id 
     (_ , 
     ((eq-trans 
-        (eq-· eq-β eq-refl) 
+        (eq-ξ-· eq-β eq-refl) 
     (eq-trans 
       eq-β 
     (eq-trans 
       eq-map-∘ 
-    (eq-$ 
+    (eq-ξ-$ 
       (eq-trans 
-        (eq-λ (eq-· 
-          (eq-λ (eq-· 
+        (eq-ξ-λ (eq-ξ-· 
+          (eq-ξ-λ (eq-ξ-· 
             eq-refl 
             (eq-trans 
               (inst (↻-liftₜ-weaken S v')) 
               eq-refl))) 
-          (eq-· 
+          (eq-ξ-· 
             (renₜ-≡ₜ S (inst (subₜ-weaken (renₜ r f) v'))) eq-refl))) 
         (eq-trans 
-          (eq-λ eq-β) 
-        (eq-trans (eq-λ (eq-· eq-refl (inst (subₜ-weaken (renₜ S v') _)))) eq-refl)))
+          (eq-ξ-λ eq-β) 
+        (eq-trans (eq-ξ-λ (eq-ξ-· eq-refl (inst (subₜ-weaken (renₜ S v') _)))) eq-refl)))
       (eq-trans 
         (inst (subₜ-weaken (renₜ r (⇑ₙₑ n)) v')) 
         (eq-sym (inst (↻-ren-⇑ₙₑ r n)))))))) , 
@@ -269,56 +269,56 @@ sound-Π {κ₁ = κ₁ `→ κ₂} ρ {v} {φ $ n} (f , eq , sound-f) r {v'} {V
         subst-⟦⟧≈ 
           (eq-trans 
             (eq-trans 
-              (eq-· 
-                (eq-· 
+              (eq-ξ-· 
+                (eq-ξ-· 
                   (inst (trans (renₜ-id _) (renₜ-comp r r₁  f))) 
                   (inst (renₜ-id _))) 
                 eq-refl) 
-              (eq-· 
-                (eq-· (inst (subₜ-weaken-over-lift r₁ (renₜ r f) _)) eq-refl) 
+              (eq-ξ-· 
+                (eq-ξ-· (inst (subₜ-weaken-over-lift r₁ (renₜ r f) _)) eq-refl) 
                 (inst (subₜ-weaken-over-lift r₁ v' _)))) 
             (eq-sym eq-β)) 
           (sound-f (r₁ ∘ r) n id (ren-⟦⟧≈ r₁ rel-v))     
 sound-Π {κ₁ = R[ κ ]} ρ {v} {φ $ n} (f , eq , sound-f) = 
   (`λ (weakenₜ Π · (weakenₜ f · ` Z))) , 
-  (eq-trans (eq-· eq-refl eq) (eq-trans eq-Π (eq-trans eq-map-∘ eq-refl))) , 
+  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Π (eq-trans eq-map-∘ eq-refl))) , 
   λ r m → subst-⟦⟧≈ 
-    (eq-· eq-refl (eq-sym m)) 
+    (eq-ξ-· eq-refl (eq-sym m)) 
     (subst-⟦⟧≈ 
       (eq-sym eq-β) 
       (sound-Π id 
         (subst-⟦⟧≈ 
-          (eq-· 
+          (eq-ξ-· 
             (inst (subₜ-weaken-over-lift r f (⇑ (η-norm _)))) 
             m)
           (sound-f r m))))
 sound-Π {κ₁ = κ₁ `→ κ₂} ρ₁ {f} {row (n , P) _} (eq , rel) ρ₂ {v} {V} rel-v = 
   subst-⟦⟧≈ (eq-sym (eq-Π-assoc)) (sound-Π ρ₂ {renₜ ρ₂ f ?? v} 
   ((eq-trans 
-    (eq-· 
-      (eq-· 
+    (eq-ξ-· 
+      (eq-ξ-· 
         eq-refl 
         (renₜ-≡ₜ ρ₂ eq)) 
       eq-refl) 
   (eq-trans 
-    (eq-· eq-β eq-refl) 
+    (eq-ξ-· eq-β eq-refl) 
   (eq-trans 
     eq-β 
   (eq-trans 
     eq-map 
-  (eq-row 
+  (eq-⦅⦆ 
     (reify-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v))))))) , 
   refl-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v)))
 sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {V} rel-V = 
   subst-⟦⟧≈ (eq-sym (eq-Π-assoc)) 
     (sound-Π r₂ 
       ((eq-trans 
-        (eq-· (eq-· eq-refl (renₜ-≡ₜ r₂ eq)) eq-refl) 
-        (eq-trans (eq-· eq-β eq-refl) 
+        (eq-ξ-· (eq-ξ-· eq-refl (renₜ-≡ₜ r₂ eq)) eq-refl) 
+        (eq-trans (eq-ξ-· eq-β eq-refl) 
         (eq-trans 
           eq-β 
         (eq-trans 
-          eq-▹$ 
+          eq-map-▹ 
           (eq-▹ 
             (inst (trans (subₜ-weaken (renₜ r₂ (⇑ₙₑ l)) v) (sym (↻-ren-⇑ₙₑ r₂ l)))) 
             (eq-trans 
@@ -343,20 +343,20 @@ sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {
   
 sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v} {V} rel-V = 
   subst-⟦⟧≈ 
-    (eq-· (eq-· eq-refl (eq-sym (renₜ-≡ₜ r₂ (eq-trans (rel .fst) (↻-⇑-reify-∖ V₂ V₁ {nr}))))) eq-refl) 
+    (eq-ξ-· (eq-ξ-· eq-refl (eq-sym (renₜ-≡ₜ r₂ (eq-trans (rel .fst) (↻-⇑-reify-∖ V₂ V₁ {nr}))))) eq-refl) 
   (subst-⟦⟧≈ 
     (eq-sym eq-Π-assoc) 
   (sound-Π r₂ 
     (eq-trans 
       (eq-trans 
-        (eq-· eq-β eq-refl) 
+        (eq-ξ-· eq-β eq-refl) 
       (eq-trans 
           eq-β 
       (eq-trans 
-        eq-$-∖ 
+        eq-map-∖ 
       (eq-∖ 
         (eq-trans 
-          (eq-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₂))) v))) 
+          (eq-ξ-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₂))) v))) 
           (reify-⟦⟧≈ 
             {V = apply V ⟨$⟩ renSem r₂ V₂} 
             (cong-$⟦⟧≈ 
@@ -367,7 +367,7 @@ sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v}
               (sound-apply v V rel-V) 
               (ren-⟦⟧≈ r₂ (rel .snd .fst))))) 
         ((eq-trans 
-          (eq-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₁))) v))) 
+          (eq-ξ-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₁))) v))) 
           (reify-⟦⟧≈ 
             {V = apply V ⟨$⟩ renSem r₂ V₁} 
             (cong-$⟦⟧≈ 
@@ -386,25 +386,25 @@ sound-Π {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v}
                  (renₜ r₂ (⇑ (reify V₁))) (renSem r₂ V₁) (sound-apply v V rel-V) (ren-⟦⟧≈ r₂ (rel .snd .snd)))))))
 sound-Π {κ₁ = R[ κ ]} {nl = nl} ρ {v} {row (n , P) _} (eq , rel) =
   eq-trans 
-    (eq-· eq-refl eq) 
+    (eq-ξ-· eq-refl eq) 
   (eq-trans 
     eq-Π 
   (eq-trans 
     eq-map 
-    (eq-row (reify-⟦⟧≈ᵣ (map-Π n P rel))))) , 
+    (eq-⦅⦆ (reify-⟦⟧≈ᵣ (map-Π n P rel))))) , 
   refl-⟦⟧≈ᵣ (map-Π {nl = nl} n P rel)
 sound-Π {κ₁ = R[ κ ]} {nl = nl} ρ {v} {l ▹ τ} (eq , rel) = 
-  (eq-trans (eq-· eq-refl eq) (eq-trans eq-Π (eq-trans eq-▹$ (eq-▹ eq-refl (reify-⟦⟧≈ (sound-Π id rel)))))) , 
+  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Π (eq-trans eq-map-▹ (eq-▹ eq-refl (reify-⟦⟧≈ (sound-Π id rel)))))) , 
   (refl-⟦⟧≈ (sound-Π {nl = nl} id rel))
 sound-Π {κ₁ = R[ κ ]} {nl = nl} r {v} {(ρ₂ ∖ ρ₁) {nr}} (eq , rel₂ , rel₁) = 
   (eq-trans 
-    (eq-· eq-refl eq) 
+    (eq-ξ-· eq-refl eq) 
   (eq-trans 
     eq-Π 
   (eq-trans 
-    (eq-$ eq-refl (↻-⇑-reify-∖ ρ₂ ρ₁ {nr})) 
+    (eq-ξ-$ eq-refl (↻-⇑-reify-∖ ρ₂ ρ₁ {nr})) 
   (eq-trans 
-    eq-$-∖ 
+    eq-map-∖ 
   (eq-trans 
     (eq-∖ (eq-sym eq-Π) (eq-sym eq-Π)) 
   (eq-trans 
@@ -417,34 +417,34 @@ map-Π {nl = nl} (suc n) P ((refl , rel-fzero) , rel-fsuc) = (refl , sound-Π {n
 --------------------------------------------------------------------------------
 -- Consistency of Σ and ⟨Σ⟩ definition (identical to Π def'n above)
 
-sound-Σ {κ₁ = ★} ρ {v} {V} q = eq-· eq-refl (reify-⟦⟧≈ q)
+sound-Σ {κ₁ = ★} ρ {v} {V} q = eq-ξ-· eq-refl (reify-⟦⟧≈ q)
 sound-Σ {κ₁ = L} {nl = ()} ρ {v} {V} q
 sound-Σ {κ₁ = κ₁ `→ κ₂} ρ {v} {φ $ n} (f , eq , sound-f) r {v'} {V'} rel-v = 
   subst-⟦⟧≈ 
-    (eq-· (eq-· eq-refl (eq-sym (renₜ-≡ₜ r eq))) eq-refl) 
+    (eq-ξ-· (eq-ξ-· eq-refl (eq-sym (renₜ-≡ₜ r eq))) eq-refl) 
   (subst-⟦⟧≈ 
     (eq-sym eq-Σ-assoc)
     (sound-Σ id 
     (_ , 
     ((eq-trans 
-        (eq-· eq-β eq-refl) 
+        (eq-ξ-· eq-β eq-refl) 
     (eq-trans 
       eq-β 
     (eq-trans 
       eq-map-∘ 
-    (eq-$ 
+    (eq-ξ-$ 
       (eq-trans 
-        (eq-λ (eq-· 
-          (eq-λ (eq-· 
+        (eq-ξ-λ (eq-ξ-· 
+          (eq-ξ-λ (eq-ξ-· 
             eq-refl 
             (eq-trans 
               (inst (↻-liftₜ-weaken S v')) 
               eq-refl))) 
-          (eq-· 
+          (eq-ξ-· 
             (renₜ-≡ₜ S (inst (subₜ-weaken (renₜ r f) v'))) eq-refl))) 
         (eq-trans 
-          (eq-λ eq-β) 
-        (eq-trans (eq-λ (eq-· eq-refl (inst (subₜ-weaken (renₜ S v') _)))) eq-refl)))
+          (eq-ξ-λ eq-β) 
+        (eq-trans (eq-ξ-λ (eq-ξ-· eq-refl (inst (subₜ-weaken (renₜ S v') _)))) eq-refl)))
       (eq-trans 
         (inst (subₜ-weaken (renₜ r (⇑ₙₑ n)) v')) 
         (eq-sym (inst (↻-ren-⇑ₙₑ r n)))))))) , 
@@ -457,56 +457,56 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} ρ {v} {φ $ n} (f , eq , sound-f) r {v'} {V
         subst-⟦⟧≈ 
           (eq-trans 
             (eq-trans 
-              (eq-· 
-                (eq-· 
+              (eq-ξ-· 
+                (eq-ξ-· 
                   (inst (trans (renₜ-id _) (renₜ-comp r r₁  f))) 
                   (inst (renₜ-id _))) 
                 eq-refl) 
-              (eq-· 
-                (eq-· (inst (subₜ-weaken-over-lift r₁ (renₜ r f) _)) eq-refl) 
+              (eq-ξ-· 
+                (eq-ξ-· (inst (subₜ-weaken-over-lift r₁ (renₜ r f) _)) eq-refl) 
                 (inst (subₜ-weaken-over-lift r₁ v' _)))) 
             (eq-sym eq-β)) 
           (sound-f (r₁ ∘ r) n id (ren-⟦⟧≈ r₁ rel-v))     
 sound-Σ {κ₁ = R[ κ ]} ρ {v} {φ $ n} (f , eq , sound-f) = 
   (`λ (weakenₜ Σ · (weakenₜ f · ` Z))) , 
-  (eq-trans (eq-· eq-refl eq) (eq-trans eq-Σ (eq-trans eq-map-∘ eq-refl))) , 
+  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Σ (eq-trans eq-map-∘ eq-refl))) , 
   λ r m → subst-⟦⟧≈ 
-    (eq-· eq-refl (eq-sym m)) 
+    (eq-ξ-· eq-refl (eq-sym m)) 
     (subst-⟦⟧≈ 
       (eq-sym eq-β) 
       (sound-Σ id 
         (subst-⟦⟧≈ 
-          (eq-· 
+          (eq-ξ-· 
             (inst (subₜ-weaken-over-lift r f (⇑ (η-norm _)))) 
             m)
           (sound-f r m))))
 sound-Σ {κ₁ = κ₁ `→ κ₂} ρ₁ {f} {row (n , P) _} (eq , rel) ρ₂ {v} {V} rel-v = 
   subst-⟦⟧≈ (eq-sym (eq-Σ-assoc)) (sound-Σ ρ₂ {renₜ ρ₂ f ?? v} 
   ((eq-trans 
-    (eq-· 
-      (eq-· 
+    (eq-ξ-· 
+      (eq-ξ-· 
         eq-refl 
         (renₜ-≡ₜ ρ₂ eq)) 
       eq-refl) 
   (eq-trans 
-    (eq-· eq-β eq-refl) 
+    (eq-ξ-· eq-β eq-refl) 
   (eq-trans 
     eq-β 
   (eq-trans 
     eq-map 
-  (eq-row 
+  (eq-⦅⦆ 
     (reify-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v))))))) , 
   refl-⟦⟧≈ᵣ (map-apply n P ρ₂ rel v V rel-v)))
 sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {V} rel-V = 
   subst-⟦⟧≈ (eq-sym (eq-Σ-assoc)) 
     (sound-Σ r₂ 
       ((eq-trans 
-        (eq-· (eq-· eq-refl (renₜ-≡ₜ r₂ eq)) eq-refl) 
-        (eq-trans (eq-· eq-β eq-refl) 
+        (eq-ξ-· (eq-ξ-· eq-refl (renₜ-≡ₜ r₂ eq)) eq-refl) 
+        (eq-trans (eq-ξ-· eq-β eq-refl) 
         (eq-trans 
           eq-β 
         (eq-trans 
-          eq-▹$ 
+          eq-map-▹ 
           (eq-▹ 
             (inst (trans (subₜ-weaken (renₜ r₂ (⇑ₙₑ l)) v) (sym (↻-ren-⇑ₙₑ r₂ l)))) 
             (eq-trans 
@@ -531,20 +531,20 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {l ▹ F} (eq , sound-F) r₂ {v} {
   
 sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v} {V} rel-V = 
   subst-⟦⟧≈ 
-    (eq-· (eq-· eq-refl (eq-sym (renₜ-≡ₜ r₂ (eq-trans (rel .fst) (↻-⇑-reify-∖ V₂ V₁ {nr}))))) eq-refl) 
+    (eq-ξ-· (eq-ξ-· eq-refl (eq-sym (renₜ-≡ₜ r₂ (eq-trans (rel .fst) (↻-⇑-reify-∖ V₂ V₁ {nr}))))) eq-refl) 
   (subst-⟦⟧≈ 
     (eq-sym eq-Σ-assoc) 
   (sound-Σ r₂ 
     (eq-trans 
       (eq-trans 
-        (eq-· eq-β eq-refl) 
+        (eq-ξ-· eq-β eq-refl) 
       (eq-trans 
           eq-β 
       (eq-trans 
-        eq-$-∖ 
+        eq-map-∖ 
       (eq-∖ 
         (eq-trans 
-          (eq-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₂))) v))) 
+          (eq-ξ-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₂))) v))) 
           (reify-⟦⟧≈ 
             {V = apply V ⟨$⟩ renSem r₂ V₂} 
             (cong-$⟦⟧≈ 
@@ -555,7 +555,7 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v}
               (sound-apply v V rel-V) 
               (ren-⟦⟧≈ r₂ (rel .snd .fst))))) 
         ((eq-trans 
-          (eq-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₁))) v))) 
+          (eq-ξ-$ eq-refl (inst (subₜ-weaken (renₜ r₂ (⇑ (reify V₁))) v))) 
           (reify-⟦⟧≈ 
             {V = apply V ⟨$⟩ renSem r₂ V₁} 
             (cong-$⟦⟧≈ 
@@ -574,25 +574,25 @@ sound-Σ {κ₁ = κ₁ `→ κ₂} r₁ {f} {(V₂ ∖ V₁) {nr}} rel r₂ {v}
                  (renₜ r₂ (⇑ (reify V₁))) (renSem r₂ V₁) (sound-apply v V rel-V) (ren-⟦⟧≈ r₂ (rel .snd .snd)))))))
 sound-Σ {κ₁ = R[ κ ]} {nl = nl} ρ {v} {row (n , P) _} (eq , rel) =
   eq-trans 
-    (eq-· eq-refl eq) 
+    (eq-ξ-· eq-refl eq) 
   (eq-trans 
     eq-Σ 
   (eq-trans 
     eq-map 
-    (eq-row (reify-⟦⟧≈ᵣ (map-Σ n P rel))))) , 
+    (eq-⦅⦆ (reify-⟦⟧≈ᵣ (map-Σ n P rel))))) , 
   refl-⟦⟧≈ᵣ (map-Σ {nl = nl} n P rel)
 sound-Σ {κ₁ = R[ κ ]} {nl = nl} ρ {v} {l ▹ τ} (eq , rel) = 
-  (eq-trans (eq-· eq-refl eq) (eq-trans eq-Σ (eq-trans eq-▹$ (eq-▹ eq-refl (reify-⟦⟧≈ (sound-Σ id rel)))))) , 
+  (eq-trans (eq-ξ-· eq-refl eq) (eq-trans eq-Σ (eq-trans eq-map-▹ (eq-▹ eq-refl (reify-⟦⟧≈ (sound-Σ id rel)))))) , 
   (refl-⟦⟧≈ (sound-Σ {nl = nl} id rel))
 sound-Σ {κ₁ = R[ κ ]} {nl = nl} r {v} {(ρ₂ ∖ ρ₁) {nr}} (eq , rel₂ , rel₁) = 
   (eq-trans 
-    (eq-· eq-refl eq) 
+    (eq-ξ-· eq-refl eq) 
   (eq-trans 
     eq-Σ 
   (eq-trans 
-    (eq-$ eq-refl (↻-⇑-reify-∖ ρ₂ ρ₁ {nr})) 
+    (eq-ξ-$ eq-refl (↻-⇑-reify-∖ ρ₂ ρ₁ {nr})) 
   (eq-trans 
-    eq-$-∖ 
+    eq-map-∖ 
   (eq-trans 
     (eq-∖ (eq-sym eq-Σ) (eq-sym eq-Σ)) 
   (eq-trans 
@@ -629,7 +629,7 @@ fund-⟦⟧≈-map-app : ∀ {Δ₂ : KEnv} {κ₁ : Kind} (n : ℕ) (P : Fin n 
 
 fund-⟦⟧≈-map-app zero P _ _ _ = tt
 fund-⟦⟧≈-map-app (suc n) P τ₁ (rel-fzero , rel-fsuc) {σ} e =
-  (refl , (subst-⟦⟧≈ (eq-· (inst (renₜ-id (sub σ τ₁))) eq-refl) (fund-⟦⟧≈ τ₁ e id (rel-fzero .snd)))) ,
+  (refl , (subst-⟦⟧≈ (eq-ξ-· (inst (renₜ-id (sub σ τ₁))) eq-refl) (fund-⟦⟧≈ τ₁ e id (rel-fzero .snd)))) ,
   fund-⟦⟧≈-map-app n (P ∘ fsuc) τ₁ rel-fsuc e
 
 --------------------------------------------------------------------------------
@@ -637,7 +637,7 @@ fund-⟦⟧≈-map-app (suc n) P τ₁ (rel-fzero , rel-fsuc) {σ} e =
           
 fund-⟦⟧≈Pred : ∀ (π : Pred (Type Δ₁ R[ κ ])){σ : Substitutionₜ Δ₁ Δ₂}{η : SemEnv Δ₁ Δ₂} → 
           ⟦ σ ⟧≈ₑ η → (sub σ π) ≡ₚ ⇑ₚ (⟦ π ⟧ₚ η)           
-fund-⟦⟧≈Pred (ρ₁ · ρ₂ ~ ρ₃) e = (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₁ e)) eq-· (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₂ e)) ~ (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₃ e))
+fund-⟦⟧≈Pred (ρ₁ · ρ₂ ~ ρ₃) e = (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₁ e)) eq-ξ-· (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₂ e)) ~ (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₃ e))
 fund-⟦⟧≈Pred (ρ₁ ≲ ρ₂) e = (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₁ e)) eq-≲ (reify-⟦⟧≈ (fund-⟦⟧≈ ρ₂ e))
 
 --------------------------------------------------------------------------------
@@ -656,45 +656,45 @@ fund-⟦⟧≈ (`λ τ) {σ} {η} e ρ {v} {V} q =
       (fund-⟦⟧≈ τ (extend-⟦⟧≈ (ren-⟦⟧≈ ρ ∘ e) q)))
 fund-⟦⟧≈ (τ₁ · τ₂) {σ} {η} e  = 
   subst-⟦⟧≈ 
-    (eq-· (inst (renₜ-id (sub σ τ₁))) eq-refl) 
+    (eq-ξ-· (inst (renₜ-id (sub σ τ₁))) eq-refl) 
     (fund-⟦⟧≈ τ₁ e id (fund-⟦⟧≈ τ₂ e))
-fund-⟦⟧≈ (τ₁ `→ τ₂) {σ} {η} e = eq-→ (fund-⟦⟧≈ τ₁ e) (fund-⟦⟧≈ τ₂ e)
-fund-⟦⟧≈ (`∀ τ) {σ} {η} e = eq-∀ (fund-⟦⟧≈ τ {liftsₜ σ} {lifte η} (weaken-⟦⟧≈ e))
-fund-⟦⟧≈ (μ τ) {σ} {η} e = eq-μ
+fund-⟦⟧≈ (τ₁ `→ τ₂) {σ} {η} e = eq-ξ-→ (fund-⟦⟧≈ τ₁ e) (fund-⟦⟧≈ τ₂ e)
+fund-⟦⟧≈ (`∀ τ) {σ} {η} e = eq-ξ-∀ (fund-⟦⟧≈ τ {liftsₜ σ} {lifte η} (weaken-⟦⟧≈ e))
+fund-⟦⟧≈ (μ τ) {σ} {η} e = eq-ξ-μ
     (eq-trans 
         (eq-η {f = sub σ τ}) 
-        (eq-λ (fund-⟦⟧≈ τ e S eq-refl)))
-fund-⟦⟧≈ (π ⇒ τ) {σ} {η} e = eq-⇒ (fund-⟦⟧≈Pred π e) (fund-⟦⟧≈ τ e)
-fund-⟦⟧≈ (# ξ) {σ} {η} e = eq-# (fund-⟦⟧≈ ξ e)
+        (eq-ξ-λ (fund-⟦⟧≈ τ e S eq-refl)))
+fund-⟦⟧≈ (π ⇒ τ) {σ} {η} e = eq-ξ-⇒ (fund-⟦⟧≈Pred π e) (fund-⟦⟧≈ τ e)
+fund-⟦⟧≈ (# ξ) {σ} {η} e = eq-ξ-# (fund-⟦⟧≈ ξ e)
 fund-⟦⟧≈ (lab l) {σ} {η} e = eq-refl
 fund-⟦⟧≈ (Π {notLabel = nl}) {σ} {η} e = sound-Π {nl = nl}
 fund-⟦⟧≈ Σ {σ} {η} e = sound-Σ
 fund-⟦⟧≈ (τ₁ $ τ₂) {σ} {η} e with ⟦ τ₂ ⟧ₜ η | inspect (λ x → ⟦ x ⟧ₜ η) τ₂ | fund-⟦⟧≈ τ₂ e 
 ... | row (n , P) _ | [[ eq ]] | eqₜ , rel = 
     (eq-trans 
-      (eq-$ 
+      (eq-ξ-$ 
         eq-refl
         eqₜ) 
     (eq-trans 
       eq-map 
-      (eq-row (reify-⟦⟧≈ᵣ (fund-⟦⟧≈-map-app n P τ₁ rel e) )))) , 
+      (eq-⦅⦆ (reify-⟦⟧≈ᵣ (fund-⟦⟧≈-map-app n P τ₁ rel e) )))) , 
     refl-⟦⟧≈ᵣ (fund-⟦⟧≈-map-app n P τ₁ rel e)  
 ... | l ▹ τ | [[ eq ]] | eqₜ , rel = 
   (eq-trans 
-    (eq-$ eq-refl eqₜ) 
+    (eq-ξ-$ eq-refl eqₜ) 
     (eq-trans 
-      eq-▹$ 
+      eq-map-▹ 
       (eq-▹ 
         eq-refl 
         (eq-trans 
-          (eq-· 
+          (eq-ξ-· 
             (inst (sym (renₜ-id (sub σ τ₁)))) 
             eq-refl) 
           (reify-⟦⟧≈ (fund-⟦⟧≈ τ₁ e id rel)))))) , 
   refl-⟦⟧≈ (fund-⟦⟧≈ τ₁ e id rel)
 fund-⟦⟧≈  {Δ₂ = Δ₂} ( _$_ {κ₁ = κ₁} {κ₂ = κ₂} τ₁ τ₂) {σ} {η} e | (ρ₂ ∖ ρ₁) {nr} | [[ eq ]] | t-eq , rel₂ , rel₁ = 
   (eq-trans 
-    (eq-$ eq-refl t-eq) 
+    (eq-ξ-$ eq-refl t-eq) 
     (cong-$⟦⟧≈ (sub σ τ₁) (⟦ τ₁ ⟧ₜ η) (⇑ (reify ((ρ₂ ∖ ρ₁) {nr}))) ((ρ₂ ∖ ρ₁) {nr}) (fund-⟦⟧≈ τ₁ e) (eq-refl , rel₂ , rel₁) .fst)) , 
     refl-⟦⟧≈ (cong-$⟦⟧≈ (sub σ τ₁) (⟦ τ₁ ⟧ₜ η) (⇑ (reify ρ₂)) ρ₂ (fund-⟦⟧≈ τ₁ e) rel₂) , 
     refl-⟦⟧≈ (cong-$⟦⟧≈ (sub σ τ₁) (⟦ τ₁ ⟧ₜ η) (⇑ (reify ρ₁)) ρ₁ (fund-⟦⟧≈ τ₁ e) rel₁)
@@ -702,7 +702,7 @@ fund-⟦⟧≈ (τ₁ $ τ₂) {σ} {η} e | φ $ n | [[ eq ]] | (f , eq-f , rel
 ... | F | rel-F = cong-$⟦⟧≈ (sub σ τ₁) F (sub σ τ₂) (φ $ n) rel-F (f , eq-f , rel-f)
 fund-⟦⟧≈ (⦅ xs ⦆ oxs) {σ} {η} e with fund-⟦⟧≈ᵣ xs e
 fund-⟦⟧≈ (⦅ [] ⦆ tt) {σ} {η} e | tt = eq-refl , tt
-fund-⟦⟧≈ (⦅ (l , τ) ∷ xs ⦆ oxs) {σ} {η} e | ((refl , ih-τ) , ih-xs) = eq-row (eq-cons refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e)) (reify-⟦⟧≈ᵣ ih-xs)) , ((refl , refl-⟦⟧≈ ih-τ) , refl-⟦⟧≈ᵣ ih-xs)
+fund-⟦⟧≈ (⦅ (l , τ) ∷ xs ⦆ oxs) {σ} {η} e | ((refl , ih-τ) , ih-xs) = eq-⦅⦆ (eq-cons refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e)) (reify-⟦⟧≈ᵣ ih-xs)) , ((refl , refl-⟦⟧≈ ih-τ) , refl-⟦⟧≈ᵣ ih-xs)
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e with ⟦ ρ₂ ⟧ₜ η | fund-⟦⟧≈ ρ₂ e 
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | φ $ n | (f , eq-f , rel-f) with 
   ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
@@ -711,8 +711,8 @@ fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | φ $ n | (f , eq-f , rel-f) with
   (g , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-g) , rel-g)
 ... | x₂ ▹ x₃  | ih' = (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (ih' .fst)) , ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f) , (eq-refl , (ih' .snd)))
 ... | row ρ x₂ | ih' = 
-  (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (eq-trans (ih' .fst) (eq-row reflᵣ))) , 
-  ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)  , ((eq-row reflᵣ) , (ih' .snd)))
+  (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (eq-trans (ih' .fst) (eq-⦅⦆ reflᵣ))) , 
+  ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)  , ((eq-⦅⦆ reflᵣ) , (ih' .snd)))
 ... | c ∖ c₁   | ih' = 
     (eq-∖ (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) (ih' .fst)) , 
     ((f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f) , (eq-refl , (ih' .snd .fst) , (ih' .snd .snd)))
@@ -721,32 +721,32 @@ fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | x₁ ▹ x₂ | (eq , rel) with �
    eq-∖ eq (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
     (eq-refl , rel) , (f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)
 ... | x₂ ▹ x₃  | ih' = eq-∖ eq (ih' .fst) , (eq-refl , rel) , (eq-refl , (ih' .snd))
-... | row ρ x₂ | ih' = eq-∖ eq (eq-trans (ih' .fst) (eq-row reflᵣ)) , (eq-refl , rel) , (eq-row reflᵣ , (ih' .snd))
+... | row ρ x₂ | ih' = eq-∖ eq (eq-trans (ih' .fst) (eq-⦅⦆ reflᵣ)) , (eq-refl , rel) , (eq-⦅⦆ reflᵣ , (ih' .snd))
 ... | c ∖ c₁   | ih' = eq-∖ eq (ih' .fst) , (eq-refl , rel) , (eq-refl , (ih' .snd))
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | row (n , P) oP | ih with ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
 ... | φ $ n    | (f , eq-f , rel-f) = 
-  eq-∖ (eq-trans (ih .fst) (eq-row reflᵣ)) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
-  ((eq-row reflᵣ , (ih .snd)) , f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)
-... | x₂ ▹ x₃  | ih' = eq-∖ (eq-trans (ih .fst) (eq-row reflᵣ)) (ih' .fst) , ((eq-row reflᵣ , (ih .snd)) , (eq-refl , (ih' .snd)))
+  eq-∖ (eq-trans (ih .fst) (eq-⦅⦆ reflᵣ)) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
+  ((eq-⦅⦆ reflᵣ , (ih .snd)) , f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f)
+... | x₂ ▹ x₃  | ih' = eq-∖ (eq-trans (ih .fst) (eq-⦅⦆ reflᵣ)) (ih' .fst) , ((eq-⦅⦆ reflᵣ , (ih .snd)) , (eq-refl , (ih' .snd)))
 ... | row (m , Q) oQ | ih' = 
   eq-trans 
     (eq-∖ (ih .fst) (ih' .fst)) 
     (eq-trans 
       (eq-compl {ozs = fromWitness (ordered-∖s {xs = ⇑ᵣ (reifyRow (n , P))}
                 {ys = ⇑ᵣ (reifyRow (m , Q))} (⇑ₒ {ρ = reifyRow⃗ n P} (reifyRowOrdered {ρ = n , P} oP)))}) 
-      (eq-row (reify-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))))) , 
+      (eq-⦅⦆ (reify-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))))) , 
   refl-⟦⟧≈ᵣ (cong-compl⟦⟧≈ (ih .snd) (ih' .snd))
-... | c ∖ c₁   | ih' = eq-∖ (eq-trans (ih .fst) (eq-row reflᵣ)) (ih' .fst) , ((eq-row reflᵣ , (ih .snd)) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
+... | c ∖ c₁   | ih' = eq-∖ (eq-trans (ih .fst) (eq-⦅⦆ reflᵣ)) (ih' .fst) , ((eq-⦅⦆ reflᵣ , (ih .snd)) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
 fund-⟦⟧≈ (ρ₂ ∖ ρ₁) {σ} {η} e | c ∖ c₁ | ih with ⟦ ρ₁ ⟧ₜ η | fund-⟦⟧≈ ρ₁ e 
 ... | φ $ n    | (f , eq-f , rel-f) = 
   eq-∖ (ih .fst) (reifyConsistentKripkeNE-≡ₜ eq-f rel-f) , 
   ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (f , eq-sym (reifyConsistentKripkeNE-≡ₜ eq-refl rel-f) , rel-f))
 ... | x₂ ▹ x₃  | ih' = eq-∖ (ih .fst) (ih' .fst) , ((eq-refl , (ih .snd)) , (eq-refl , (ih' .snd)))
-... | row ρ x₂ | ih' = eq-trans (eq-∖ (ih .fst) (ih' .fst)) (eq-∖ eq-refl (eq-row reflᵣ)) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-row reflᵣ , (ih' .snd)))
+... | row ρ x₂ | ih' = eq-trans (eq-∖ (ih .fst) (ih' .fst)) (eq-∖ eq-refl (eq-⦅⦆ reflᵣ)) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-⦅⦆ reflᵣ , (ih' .snd)))
 ... | c ∖ c₁   | ih' = eq-∖ (ih .fst) (ih' .fst) , ((eq-refl , ((ih .snd .fst) , (ih .snd .snd))) , (eq-refl , ((ih' .snd .fst) , (ih' .snd .snd))))
 fund-⟦⟧≈ (l ▹ τ) {σ} {η} e with ⟦ l ⟧ₜ η | fund-⟦⟧≈ l e
 ... | ne x₁ | ih = (eq-▹ ih (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) , refl-⟦⟧≈ (fund-⟦⟧≈ τ e)
-... | lab l' | ih = eq-trans (eq-▹ eq-refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) (eq-labTy ih) , 
+... | lab l' | ih = eq-trans (eq-▹ eq-refl (reify-⟦⟧≈ (fund-⟦⟧≈ τ e))) (eq-▹-⦅⦆ ih) , 
                     (refl , (refl-⟦⟧≈ (fund-⟦⟧≈ τ e))) , 
                     tt
 
