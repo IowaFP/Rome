@@ -18,9 +18,8 @@ open import Rome.Types.Renaming using (liftₜ ; Renamingₜ)
 infixr 6 _▹ⁿ_
 data NormalType (Δ : KEnv) : Kind → Set
 
-IsNeutral IsNormal : NormalType Δ κ → Set 
+IsNeutral : NormalType Δ κ → Set 
 isNeutral? : ∀ (τ : NormalType Δ κ) → Dec (IsNeutral τ)
-isNormal? : ∀ (τ : NormalType Δ κ) → Dec (IsNormal τ)
 
 notRowLiteralNF : NormalType Δ R[ κ ] → Set 
 notRowLiteralNFs? : ∀ (τ₁ τ₂ : NormalType Δ R[ κ ]) → Dec (notRowLiteralNF τ₁ or notRowLiteralNF τ₂)
@@ -126,7 +125,7 @@ data NormalType Δ where
          NormalType Δ R[ κ ]
 
 --------------------------------------------------------------------------------
--- IsNeutral and IsNormal predicates
+-- IsNeutral predicate
 
 IsNeutral (ne x) = ⊤ 
 IsNeutral _ = ⊥
@@ -145,24 +144,6 @@ isNeutral? (Π x) = no λ ()
 isNeutral? (Σ x) = no λ ()
 isNeutral? (c ∖ c₁) = no λ ()
 isNeutral? ((φ $ n)) = no λ ()
-
-IsNormal (ne x)     = ⊥
-IsNormal _     = ⊤
-
-isNormal? (ne x) = no λ ()
-isNormal? (l ▹ⁿ τ) = yes tt
-isNormal? (`λ x) = yes tt
-isNormal? (x `→ x₁) = yes tt
-isNormal? (`∀ x) = yes tt
-isNormal? (μ x) = yes tt
-isNormal? (π ⇒ x) = yes tt
-isNormal? (⦅ ρ ⦆ ω) = yes tt
-isNormal? (lab l) = yes tt
-isNormal? (# l) = yes tt
-isNormal? (Π x) = yes tt
-isNormal? (Σ x) = yes tt
-isNormal? (ρ₂ ∖ ρ₁) = yes tt
-isNormal? ((φ $ n)) = yes tt                
 
 --------------------------------------------------------------------------------
 -- Ordered predicate
