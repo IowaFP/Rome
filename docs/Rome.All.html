@@ -72,50 +72,51 @@
 <a id="2133" class="Keyword">open</a> <a id="2138" class="Keyword">import</a> <a id="2145" href="Rome.NormalTypes.Properties.Decidability.html" class="Module">Rome.NormalTypes.Properties.Decidability</a>
 <a id="2186" class="Keyword">open</a> <a id="2191" class="Keyword">import</a> <a id="2198" href="Rome.NormalTypes.Properties.Renaming.html" class="Module">Rome.NormalTypes.Properties.Renaming</a>
 <a id="2235" class="Keyword">open</a> <a id="2240" class="Keyword">import</a> <a id="2247" href="Rome.NormalTypes.Properties.Substitution.html" class="Module">Rome.NormalTypes.Properties.Substitution</a>
+<a id="2288" class="Keyword">open</a> <a id="2293" class="Keyword">import</a> <a id="2300" href="Rome.NormalTypes.Properties.Normality.html" class="Module">Rome.NormalTypes.Properties.Normality</a>
 
-<a id="2289" class="Comment">--------------------------------------------------------------------------------</a>
-<a id="2370" class="Comment">-- ./Prelude:</a>
+<a id="2339" class="Comment">--------------------------------------------------------------------------------</a>
+<a id="2420" class="Comment">-- ./Prelude:</a>
 
-<a id="2385" class="Keyword">open</a> <a id="2390" class="Keyword">import</a> <a id="2397" href="Rome.Prelude.Base.html" class="Module">Rome.Prelude.Base</a> <a id="2415" class="Keyword">public</a>
-<a id="2422" class="Keyword">open</a> <a id="2427" class="Keyword">import</a> <a id="2434" href="Rome.Prelude.Containment.html" class="Module">Rome.Prelude.Containment</a> <a id="2459" class="Keyword">public</a>
-<a id="2466" class="Keyword">open</a> <a id="2471" class="Keyword">import</a> <a id="2478" href="Rome.Prelude.Groupoids.html" class="Module">Rome.Prelude.Groupoids</a> <a id="2501" class="Keyword">public</a>
-<a id="2508" class="Keyword">open</a> <a id="2513" class="Keyword">import</a> <a id="2520" href="Rome.Prelude.Homotopies.html" class="Module">Rome.Prelude.Homotopies</a> <a id="2544" class="Keyword">public</a>
-<a id="2551" class="Keyword">open</a> <a id="2556" class="Keyword">import</a> <a id="2563" href="Rome.Prelude.RowSyntax.html" class="Module">Rome.Prelude.RowSyntax</a> <a id="2586" class="Keyword">public</a>
+<a id="2435" class="Keyword">open</a> <a id="2440" class="Keyword">import</a> <a id="2447" href="Rome.Prelude.Base.html" class="Module">Rome.Prelude.Base</a> <a id="2465" class="Keyword">public</a>
+<a id="2472" class="Keyword">open</a> <a id="2477" class="Keyword">import</a> <a id="2484" href="Rome.Prelude.Containment.html" class="Module">Rome.Prelude.Containment</a> <a id="2509" class="Keyword">public</a>
+<a id="2516" class="Keyword">open</a> <a id="2521" class="Keyword">import</a> <a id="2528" href="Rome.Prelude.Groupoids.html" class="Module">Rome.Prelude.Groupoids</a> <a id="2551" class="Keyword">public</a>
+<a id="2558" class="Keyword">open</a> <a id="2563" class="Keyword">import</a> <a id="2570" href="Rome.Prelude.Homotopies.html" class="Module">Rome.Prelude.Homotopies</a> <a id="2594" class="Keyword">public</a>
+<a id="2601" class="Keyword">open</a> <a id="2606" class="Keyword">import</a> <a id="2613" href="Rome.Prelude.RowSyntax.html" class="Module">Rome.Prelude.RowSyntax</a> <a id="2636" class="Keyword">public</a>
 
-<a id="2594" class="Comment">----------------------------------------</a>
-<a id="2635" class="Comment">-- ./Prelude/GVars:</a>
+<a id="2644" class="Comment">----------------------------------------</a>
+<a id="2685" class="Comment">-- ./Prelude/GVars:</a>
 
-<a id="2656" class="Keyword">open</a> <a id="2661" class="Keyword">import</a> <a id="2668" href="Rome.Prelude.GVars.Levels.html" class="Module">Rome.Prelude.GVars.Levels</a> <a id="2694" class="Keyword">public</a>
-<a id="2701" class="Keyword">open</a> <a id="2706" class="Keyword">import</a> <a id="2713" href="Rome.Prelude.GVars.Sets.html" class="Module">Rome.Prelude.GVars.Sets</a> <a id="2737" class="Keyword">public</a>
+<a id="2706" class="Keyword">open</a> <a id="2711" class="Keyword">import</a> <a id="2718" href="Rome.Prelude.GVars.Levels.html" class="Module">Rome.Prelude.GVars.Levels</a> <a id="2744" class="Keyword">public</a>
+<a id="2751" class="Keyword">open</a> <a id="2756" class="Keyword">import</a> <a id="2763" href="Rome.Prelude.GVars.Sets.html" class="Module">Rome.Prelude.GVars.Sets</a> <a id="2787" class="Keyword">public</a>
 
-<a id="2745" class="Comment">--------------------------------------------------------------------------------</a>
-<a id="2826" class="Comment">-- ./Semantics:</a>
+<a id="2795" class="Comment">--------------------------------------------------------------------------------</a>
+<a id="2876" class="Comment">-- ./Semantics:</a>
 
-<a id="2843" class="Keyword">open</a> <a id="2848" class="Keyword">import</a> <a id="2855" href="Rome.Semantics.Reduction.html" class="Module">Rome.Semantics.Reduction</a> <a id="2880" class="Keyword">public</a>
+<a id="2893" class="Keyword">open</a> <a id="2898" class="Keyword">import</a> <a id="2905" href="Rome.Semantics.Reduction.html" class="Module">Rome.Semantics.Reduction</a> <a id="2930" class="Keyword">public</a>
 
-<a id="2888" class="Comment">--------------------------------------------------------------------------------</a>
-<a id="2969" class="Comment">-- ./Terms:</a>
+<a id="2938" class="Comment">--------------------------------------------------------------------------------</a>
+<a id="3019" class="Comment">-- ./Terms:</a>
 
-<a id="2982" class="Keyword">open</a> <a id="2987" class="Keyword">import</a> <a id="2994" href="Rome.Terms.Entailment.html" class="Module">Rome.Terms.Entailment</a> <a id="3016" class="Keyword">public</a>
-<a id="3023" class="Keyword">open</a> <a id="3028" class="Keyword">import</a> <a id="3035" href="Rome.Terms.GVars.html" class="Module">Rome.Terms.GVars</a> <a id="3052" class="Keyword">public</a>
-<a id="3059" class="Keyword">open</a> <a id="3064" class="Keyword">import</a> <a id="3071" href="Rome.Terms.Renaming.html" class="Module">Rome.Terms.Renaming</a> <a id="3091" class="Keyword">public</a>
-<a id="3098" class="Keyword">open</a> <a id="3103" class="Keyword">import</a> <a id="3110" href="Rome.Terms.Substitution.html" class="Module">Rome.Terms.Substitution</a> <a id="3134" class="Keyword">public</a>
-<a id="3141" class="Keyword">open</a> <a id="3146" class="Keyword">import</a> <a id="3153" href="Rome.Terms.Syntax.html" class="Module">Rome.Terms.Syntax</a> <a id="3171" class="Keyword">public</a>
+<a id="3032" class="Keyword">open</a> <a id="3037" class="Keyword">import</a> <a id="3044" href="Rome.Terms.Entailment.html" class="Module">Rome.Terms.Entailment</a> <a id="3066" class="Keyword">public</a>
+<a id="3073" class="Keyword">open</a> <a id="3078" class="Keyword">import</a> <a id="3085" href="Rome.Terms.GVars.html" class="Module">Rome.Terms.GVars</a> <a id="3102" class="Keyword">public</a>
+<a id="3109" class="Keyword">open</a> <a id="3114" class="Keyword">import</a> <a id="3121" href="Rome.Terms.Renaming.html" class="Module">Rome.Terms.Renaming</a> <a id="3141" class="Keyword">public</a>
+<a id="3148" class="Keyword">open</a> <a id="3153" class="Keyword">import</a> <a id="3160" href="Rome.Terms.Substitution.html" class="Module">Rome.Terms.Substitution</a> <a id="3184" class="Keyword">public</a>
+<a id="3191" class="Keyword">open</a> <a id="3196" class="Keyword">import</a> <a id="3203" href="Rome.Terms.Syntax.html" class="Module">Rome.Terms.Syntax</a> <a id="3221" class="Keyword">public</a>
 
-<a id="3179" class="Comment">--------------------------------------------------------------------------------</a>
-<a id="3260" class="Comment">-- ./Types:</a>
+<a id="3229" class="Comment">--------------------------------------------------------------------------------</a>
+<a id="3310" class="Comment">-- ./Types:</a>
 
-<a id="3273" class="Keyword">open</a> <a id="3278" class="Keyword">import</a> <a id="3285" href="Rome.Types.Derivable.html" class="Module">Rome.Types.Derivable</a> <a id="3306" class="Keyword">public</a>
-<a id="3313" class="Keyword">open</a> <a id="3318" class="Keyword">import</a> <a id="3325" href="Rome.Types.Equivalence.html" class="Module">Rome.Types.Equivalence</a> <a id="3348" class="Keyword">public</a>
-<a id="3355" class="Keyword">open</a> <a id="3360" class="Keyword">import</a> <a id="3367" href="Rome.Types.Properties.html" class="Module">Rome.Types.Properties</a> <a id="3389" class="Keyword">public</a>
-<a id="3396" class="Keyword">open</a> <a id="3401" class="Keyword">import</a> <a id="3408" href="Rome.Types.Renaming.html" class="Module">Rome.Types.Renaming</a> <a id="3428" class="Keyword">public</a>
-<a id="3435" class="Keyword">open</a> <a id="3440" class="Keyword">import</a> <a id="3447" href="Rome.Types.Substitution.html" class="Module">Rome.Types.Substitution</a> <a id="3471" class="Keyword">public</a>
-<a id="3478" class="Keyword">open</a> <a id="3483" class="Keyword">import</a> <a id="3490" href="Rome.Types.Syntax.html" class="Module">Rome.Types.Syntax</a> <a id="3508" class="Keyword">public</a>
+<a id="3323" class="Keyword">open</a> <a id="3328" class="Keyword">import</a> <a id="3335" href="Rome.Types.Derivable.html" class="Module">Rome.Types.Derivable</a> <a id="3356" class="Keyword">public</a>
+<a id="3363" class="Keyword">open</a> <a id="3368" class="Keyword">import</a> <a id="3375" href="Rome.Types.Equivalence.html" class="Module">Rome.Types.Equivalence</a> <a id="3398" class="Keyword">public</a>
+<a id="3405" class="Keyword">open</a> <a id="3410" class="Keyword">import</a> <a id="3417" href="Rome.Types.Properties.html" class="Module">Rome.Types.Properties</a> <a id="3439" class="Keyword">public</a>
+<a id="3446" class="Keyword">open</a> <a id="3451" class="Keyword">import</a> <a id="3458" href="Rome.Types.Renaming.html" class="Module">Rome.Types.Renaming</a> <a id="3478" class="Keyword">public</a>
+<a id="3485" class="Keyword">open</a> <a id="3490" class="Keyword">import</a> <a id="3497" href="Rome.Types.Substitution.html" class="Module">Rome.Types.Substitution</a> <a id="3521" class="Keyword">public</a>
+<a id="3528" class="Keyword">open</a> <a id="3533" class="Keyword">import</a> <a id="3540" href="Rome.Types.Syntax.html" class="Module">Rome.Types.Syntax</a> <a id="3558" class="Keyword">public</a>
 
-<a id="3516" class="Comment">----------------------------------------</a>
-<a id="3557" class="Comment">-- ./Types/Properties:</a>
+<a id="3566" class="Comment">----------------------------------------</a>
+<a id="3607" class="Comment">-- ./Types/Properties:</a>
 
-<a id="3581" class="Keyword">open</a> <a id="3586" class="Keyword">import</a> <a id="3593" href="Rome.Types.Properties.Equivalence.html" class="Module">Rome.Types.Properties.Equivalence</a> <a id="3627" class="Keyword">public</a>
-<a id="3634" class="Keyword">open</a> <a id="3639" class="Keyword">import</a> <a id="3646" href="Rome.Types.Properties.Renaming.html" class="Module">Rome.Types.Properties.Renaming</a> <a id="3677" class="Keyword">public</a>
-<a id="3684" class="Keyword">open</a> <a id="3689" class="Keyword">import</a> <a id="3696" href="Rome.Types.Properties.Substitution.html" class="Module">Rome.Types.Properties.Substitution</a> <a id="3731" class="Keyword">public</a>
+<a id="3631" class="Keyword">open</a> <a id="3636" class="Keyword">import</a> <a id="3643" href="Rome.Types.Properties.Equivalence.html" class="Module">Rome.Types.Properties.Equivalence</a> <a id="3677" class="Keyword">public</a>
+<a id="3684" class="Keyword">open</a> <a id="3689" class="Keyword">import</a> <a id="3696" href="Rome.Types.Properties.Renaming.html" class="Module">Rome.Types.Properties.Renaming</a> <a id="3727" class="Keyword">public</a>
+<a id="3734" class="Keyword">open</a> <a id="3739" class="Keyword">import</a> <a id="3746" href="Rome.Types.Properties.Substitution.html" class="Module">Rome.Types.Properties.Substitution</a> <a id="3781" class="Keyword">public</a>
 </pre></body></html>

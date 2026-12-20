@@ -158,23 +158,29 @@ Canonicity of normal forms is given in:
 </a><a id="5122" class="Keyword">open</a> <a id="5127" class="Keyword">import</a> <a id="5134" href="Rome.Metatheory.Canonicity.html" class="Module">Rome.Metatheory.Canonicity</a> <a id="5161" class="Keyword">public</a>
 <a id="5168" class="Markup">``` 
 </a><a id="5173" class="Background">
+That NormalTypes are isomorphic to the subset of types in normal form is given by: 
+
+</a><a id="5259" class="Markup">```agda 
+</a><a id="5268" class="Keyword">open</a> <a id="5273" class="Keyword">import</a> <a id="5280" href="Rome.NormalTypes.Properties.Normality.html" class="Module">Rome.NormalTypes.Properties.Normality</a> <a id="5318" class="Keyword">public</a>
+<a id="5325" class="Markup">```
+</a><a id="5329" class="Background">
 ## Semantic Domain 
 
 The semantic domains and Normalization by Evaluation (NbE) machinery is all defined in `NbE`.
 
 The syntax and renaming of semantic types are defined in: 
 
-</a><a id="5350" class="Markup">```agda 
-</a><a id="5359" class="Keyword">open</a> <a id="5364" class="Keyword">import</a> <a id="5371" href="Rome.NbE.Syntax.html" class="Module">Rome.NbE.Syntax</a> <a id="5387" class="Keyword">public</a>
-<a id="5394" class="Keyword">open</a> <a id="5399" class="Keyword">import</a> <a id="5406" href="Rome.NbE.Renaming.html" class="Module">Rome.NbE.Renaming</a> <a id="5424" class="Keyword">public</a>
-<a id="5431" class="Markup">```
-</a><a id="5435" class="Background">
+</a><a id="5506" class="Markup">```agda 
+</a><a id="5515" class="Keyword">open</a> <a id="5520" class="Keyword">import</a> <a id="5527" href="Rome.NbE.Syntax.html" class="Module">Rome.NbE.Syntax</a> <a id="5543" class="Keyword">public</a>
+<a id="5550" class="Keyword">open</a> <a id="5555" class="Keyword">import</a> <a id="5562" href="Rome.NbE.Renaming.html" class="Module">Rome.NbE.Renaming</a> <a id="5580" class="Keyword">public</a>
+<a id="5587" class="Markup">```
+</a><a id="5591" class="Background">
 ### Normalization by Evaluatio reification, and evaluation are defined in: 
 
-</a><a id="5513" class="Markup">```agda 
-</a><a id="5522" class="Keyword">open</a> <a id="5527" class="Keyword">import</a> <a id="5534" href="Rome.NbE.Normalization.html" class="Module">Rome.NbE.Normalization</a> <a id="5557" class="Keyword">public</a>
-<a id="5564" class="Markup">``` 
-</a><a id="5569" class="Background">
+</a><a id="5669" class="Markup">```agda 
+</a><a id="5678" class="Keyword">open</a> <a id="5683" class="Keyword">import</a> <a id="5690" href="Rome.NbE.Normalization.html" class="Module">Rome.NbE.Normalization</a> <a id="5713" class="Keyword">public</a>
+<a id="5720" class="Markup">``` 
+</a><a id="5725" class="Background">
 ## Metatheory
 
 most main theorems and lemmas are housed in `Rome.Metatheory`.
@@ -187,67 +193,67 @@ Canonicity of Normal types is defined in `Rome.Metatheory.Canonicity` (above).
 
 Stability is defined and proven in: 
 
-</a><a id="5815" class="Markup">```agda
-</a><a id="5823" class="Keyword">open</a> <a id="5828" class="Keyword">import</a> <a id="5835" href="Rome.Metatheory.Stability.html" class="Module">Rome.Metatheory.Stability</a> <a id="5861" class="Keyword">public</a> 
-<a id="5869" class="Markup">``` 
-</a><a id="5874" class="Background">
+</a><a id="5971" class="Markup">```agda
+</a><a id="5979" class="Keyword">open</a> <a id="5984" class="Keyword">import</a> <a id="5991" href="Rome.Metatheory.Stability.html" class="Module">Rome.Metatheory.Stability</a> <a id="6017" class="Keyword">public</a> 
+<a id="6025" class="Markup">``` 
+</a><a id="6030" class="Background">
 ### Soundness 
 
 The soundness logical relation is defined in: 
 
-</a><a id="5939" class="Markup">```agda 
-</a><a id="5948" class="Keyword">open</a> <a id="5953" class="Keyword">import</a> <a id="5960" href="Rome.Metatheory.Soundness.Relation.html" class="Module">Rome.Metatheory.Soundness.Relation</a> <a id="5995" class="Keyword">public</a>
-<a id="6002" class="Markup">``` 
-</a><a id="6007" class="Background">
+</a><a id="6095" class="Markup">```agda 
+</a><a id="6104" class="Keyword">open</a> <a id="6109" class="Keyword">import</a> <a id="6116" href="Rome.Metatheory.Soundness.Relation.html" class="Module">Rome.Metatheory.Soundness.Relation</a> <a id="6151" class="Keyword">public</a>
+<a id="6158" class="Markup">``` 
+</a><a id="6163" class="Background">
 We require a great deal of commutativity lemmas to prove the fundamental lemma,
 which are given in: 
 
-</a><a id="6110" class="Markup">```agda 
-</a><a id="6119" class="Keyword">open</a> <a id="6124" class="Keyword">import</a> <a id="6131" href="Rome.Metatheory.Soundness.Commutativity.html" class="Module">Rome.Metatheory.Soundness.Commutativity</a> <a id="6171" class="Keyword">public</a>
-<a id="6178" class="Markup">``` 
-</a><a id="6183" class="Background">
+</a><a id="6266" class="Markup">```agda 
+</a><a id="6275" class="Keyword">open</a> <a id="6280" class="Keyword">import</a> <a id="6287" href="Rome.Metatheory.Soundness.Commutativity.html" class="Module">Rome.Metatheory.Soundness.Commutativity</a> <a id="6327" class="Keyword">public</a>
+<a id="6334" class="Markup">``` 
+</a><a id="6339" class="Background">
 We also require a great deal of congruence lemmas, given in: 
 
-</a><a id="6247" class="Markup">```agda 
-</a><a id="6256" class="Keyword">open</a> <a id="6261" class="Keyword">import</a> <a id="6268" href="Rome.Metatheory.Soundness.Congruence.html" class="Module">Rome.Metatheory.Soundness.Congruence</a> <a id="6305" class="Keyword">public</a>
-<a id="6312" class="Markup">``` 
-</a><a id="6317" class="Background">
+</a><a id="6403" class="Markup">```agda 
+</a><a id="6412" class="Keyword">open</a> <a id="6417" class="Keyword">import</a> <a id="6424" href="Rome.Metatheory.Soundness.Congruence.html" class="Module">Rome.Metatheory.Soundness.Congruence</a> <a id="6461" class="Keyword">public</a>
+<a id="6468" class="Markup">``` 
+</a><a id="6473" class="Background">
 Finally, the fundamental lemma and soundness claim are proven in: 
 
-</a><a id="6386" class="Markup">```agda 
-</a><a id="6395" class="Keyword">open</a> <a id="6400" class="Keyword">import</a> <a id="6407" href="Rome.Metatheory.Soundness.html" class="Module">Rome.Metatheory.Soundness</a> <a id="6433" class="Keyword">public</a> 
-<a id="6441" class="Markup">``` 
-</a><a id="6446" class="Background">
+</a><a id="6542" class="Markup">```agda 
+</a><a id="6551" class="Keyword">open</a> <a id="6556" class="Keyword">import</a> <a id="6563" href="Rome.Metatheory.Soundness.html" class="Module">Rome.Metatheory.Soundness</a> <a id="6589" class="Keyword">public</a> 
+<a id="6597" class="Markup">``` 
+</a><a id="6602" class="Background">
 ### Consistency
 
 The consistency logical relation is defined in: 
 
-</a><a id="6514" class="Markup">```agda 
-</a><a id="6523" class="Keyword">open</a> <a id="6528" class="Keyword">import</a> <a id="6535" href="Rome.Metatheory.Consistency.Relation.html" class="Module">Rome.Metatheory.Consistency.Relation</a> <a id="6572" class="Keyword">public</a>
-<a id="6579" class="Markup">``` 
-</a><a id="6584" class="Background">
+</a><a id="6670" class="Markup">```agda 
+</a><a id="6679" class="Keyword">open</a> <a id="6684" class="Keyword">import</a> <a id="6691" href="Rome.Metatheory.Consistency.Relation.html" class="Module">Rome.Metatheory.Consistency.Relation</a> <a id="6728" class="Keyword">public</a>
+<a id="6735" class="Markup">``` 
+</a><a id="6740" class="Background">
 The fundamental lemma and consistency are proven in: 
 
-</a><a id="6640" class="Markup">```agda 
-</a><a id="6649" class="Keyword">open</a> <a id="6654" class="Keyword">import</a> <a id="6661" href="Rome.Metatheory.Consistency.html" class="Module">Rome.Metatheory.Consistency</a> <a id="6689" class="Keyword">public</a> 
-<a id="6697" class="Markup">``` 
-</a><a id="6702" class="Background">
+</a><a id="6796" class="Markup">```agda 
+</a><a id="6805" class="Keyword">open</a> <a id="6810" class="Keyword">import</a> <a id="6817" href="Rome.Metatheory.Consistency.html" class="Module">Rome.Metatheory.Consistency</a> <a id="6845" class="Keyword">public</a> 
+<a id="6853" class="Markup">``` 
+</a><a id="6858" class="Background">
 ### Completeness 
 
 Completeness follows from consistency, which is shown in: 
 
-</a><a id="6782" class="Markup">```agda 
-</a><a id="6791" class="Keyword">open</a> <a id="6796" class="Keyword">import</a> <a id="6803" href="Rome.Metatheory.Completeness.html" class="Module">Rome.Metatheory.Completeness</a> <a id="6832" class="Keyword">public</a>
-<a id="6839" class="Markup">``` 
-</a><a id="6844" class="Background">
+</a><a id="6938" class="Markup">```agda 
+</a><a id="6947" class="Keyword">open</a> <a id="6952" class="Keyword">import</a> <a id="6959" href="Rome.Metatheory.Completeness.html" class="Module">Rome.Metatheory.Completeness</a> <a id="6988" class="Keyword">public</a>
+<a id="6995" class="Markup">``` 
+</a><a id="7000" class="Background">
 ### Normalization 
 
 That the step relation is normalizing is proven, at least in essence, by:
 
-</a><a id="6940" class="Markup">```agda
-</a><a id="6948" class="Keyword">open</a> <a id="6953" class="Keyword">import</a> <a id="6960" href="Rome.Metatheory.Normalization.html" class="Module">Rome.Metatheory.Normalization</a> <a id="6990" class="Keyword">public</a>
-<a id="6997" class="Markup">``` 
-</a><a id="7002" class="Background">
+</a><a id="7096" class="Markup">```agda
+</a><a id="7104" class="Keyword">open</a> <a id="7109" class="Keyword">import</a> <a id="7116" href="Rome.Metatheory.Normalization.html" class="Module">Rome.Metatheory.Normalization</a> <a id="7146" class="Keyword">public</a>
+<a id="7153" class="Markup">``` 
+</a><a id="7158" class="Background">
 We don&#39;t show, crucially, that if a type τ is in normal form then τ ↛...
 But I tinkered with this and believe it to be possible. The major impediment is that we do not define equivalence (≡ₜ) as the RST closure of a step-relation. So to prove that a given type does not step, we must restrict `_≡ₜ_`, via a recursive predicate, down to just the steps which are not reflexive, symmetric, or transitive. This gets sort of messy quickly, and is future work. 
 
@@ -258,47 +264,47 @@ This fact was pointed out by a reviewer, and in response I have dampened some cl
 Decidability of type equivalence follows from soundness, completeness,
 and the decidability of equality on normal forms:
 
-</a><a id="7878" class="Markup">```agda 
-</a><a id="7887" class="Keyword">open</a> <a id="7892" class="Keyword">import</a> <a id="7899" href="Rome.Metatheory.Decidability.html" class="Module">Rome.Metatheory.Decidability</a> <a id="7928" class="Keyword">public</a>
-<a id="7935" class="Markup">``` 
-</a><a id="7940" class="Background">
+</a><a id="8034" class="Markup">```agda 
+</a><a id="8043" class="Keyword">open</a> <a id="8048" class="Keyword">import</a> <a id="8055" href="Rome.Metatheory.Decidability.html" class="Module">Rome.Metatheory.Decidability</a> <a id="8084" class="Keyword">public</a>
+<a id="8091" class="Markup">``` 
+</a><a id="8096" class="Background">
 ## Terms
 
 Rome terms, renaming, and substitution are defined in:
 
-</a><a id="8007" class="Markup">```agda
-</a><a id="8015" class="Keyword">open</a> <a id="8020" class="Keyword">import</a> <a id="8027" href="Rome.Terms.Syntax.html" class="Module">Rome.Terms.Syntax</a> <a id="8045" class="Keyword">public</a>
-<a id="8052" class="Keyword">open</a> <a id="8057" class="Keyword">import</a> <a id="8064" href="Rome.Terms.Renaming.html" class="Module">Rome.Terms.Renaming</a> <a id="8084" class="Keyword">public</a>
-<a id="8091" class="Keyword">open</a> <a id="8096" class="Keyword">import</a> <a id="8103" href="Rome.Terms.Substitution.html" class="Module">Rome.Terms.Substitution</a> <a id="8127" class="Keyword">public</a>
-<a id="8134" class="Markup">```
-</a><a id="8138" class="Background">
+</a><a id="8163" class="Markup">```agda
+</a><a id="8171" class="Keyword">open</a> <a id="8176" class="Keyword">import</a> <a id="8183" href="Rome.Terms.Syntax.html" class="Module">Rome.Terms.Syntax</a> <a id="8201" class="Keyword">public</a>
+<a id="8208" class="Keyword">open</a> <a id="8213" class="Keyword">import</a> <a id="8220" href="Rome.Terms.Renaming.html" class="Module">Rome.Terms.Renaming</a> <a id="8240" class="Keyword">public</a>
+<a id="8247" class="Keyword">open</a> <a id="8252" class="Keyword">import</a> <a id="8259" href="Rome.Terms.Substitution.html" class="Module">Rome.Terms.Substitution</a> <a id="8283" class="Keyword">public</a>
+<a id="8290" class="Markup">```
+</a><a id="8294" class="Background">
 We also define some helpful generalized variables in:
 
-</a><a id="8194" class="Markup">```agda
-</a><a id="8202" class="Keyword">open</a> <a id="8207" class="Keyword">import</a> <a id="8214" href="Rome.Terms.GVars.html" class="Module">Rome.Terms.GVars</a> <a id="8231" class="Keyword">public</a>
-<a id="8238" class="Markup">```
-</a><a id="8242" class="Background">
+</a><a id="8350" class="Markup">```agda
+</a><a id="8358" class="Keyword">open</a> <a id="8363" class="Keyword">import</a> <a id="8370" href="Rome.Terms.GVars.html" class="Module">Rome.Terms.GVars</a> <a id="8387" class="Keyword">public</a>
+<a id="8394" class="Markup">```
+</a><a id="8398" class="Background">
 We define a number of helpful lemmata in [Entailment](./Terms/Entailment.agda) 
 concerning, effectively, that evidence in empty contexts have literal types. For example, given (v : Evidence ∅ (ρ₁ ≲ ρ₂)), we may conclude that ρ₁ and ρ₂ are row literals. This is fairly crucial in our proof of progress.
 
-</a><a id="8546" class="Markup">```agda
-</a><a id="8554" class="Keyword">open</a> <a id="8559" class="Keyword">import</a> <a id="8566" href="Rome.Terms.Entailment.html" class="Module">Rome.Terms.Entailment</a> <a id="8588" class="Keyword">public</a>
-<a id="8595" class="Markup">```
-</a><a id="8599" class="Background">
+</a><a id="8702" class="Markup">```agda
+</a><a id="8710" class="Keyword">open</a> <a id="8715" class="Keyword">import</a> <a id="8722" href="Rome.Terms.Entailment.html" class="Module">Rome.Terms.Entailment</a> <a id="8744" class="Keyword">public</a>
+<a id="8751" class="Markup">```
+</a><a id="8755" class="Background">
 ### Semantics
 
 We define a reduction of evidence and of terms in:
 
-</a><a id="8667" class="Markup">```agda
-</a><a id="8675" class="Keyword">open</a> <a id="8680" class="Keyword">import</a> <a id="8687" href="Rome.Semantics.Reduction.html" class="Module">Rome.Semantics.Reduction</a> <a id="8712" class="Keyword">public</a>
-<a id="8719" class="Markup">```
-</a><a id="8723" class="Background">
+</a><a id="8823" class="Markup">```agda
+</a><a id="8831" class="Keyword">open</a> <a id="8836" class="Keyword">import</a> <a id="8843" href="Rome.Semantics.Reduction.html" class="Module">Rome.Semantics.Reduction</a> <a id="8868" class="Keyword">public</a>
+<a id="8875" class="Markup">```
+</a><a id="8879" class="Background">
 ### Progress
 
 Progress for evidence, records, and terms is proven in:
 
-</a><a id="8795" class="Markup">```agda
-</a><a id="8803" class="Keyword">open</a> <a id="8808" class="Keyword">import</a> <a id="8815" href="Rome.Metatheory.Progress.html" class="Module">Rome.Metatheory.Progress</a> <a id="8840" class="Keyword">public</a>
-<a id="8847" class="Markup">```
-</a><a id="8851" class="Background">
+</a><a id="8951" class="Markup">```agda
+</a><a id="8959" class="Keyword">open</a> <a id="8964" class="Keyword">import</a> <a id="8971" href="Rome.Metatheory.Progress.html" class="Module">Rome.Metatheory.Progress</a> <a id="8996" class="Keyword">public</a>
+<a id="9003" class="Markup">```
+</a><a id="9007" class="Background">
 </a></pre></body></html>
